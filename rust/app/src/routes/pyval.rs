@@ -526,6 +526,8 @@ pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, BodyFail>
     let text = decode_json_bytes(bytes)?;
     match parse(text) {
         Ok((_, true)) | Err(ParseFail::TooDeep) => Err(BodyFail::Delegate),
+        // `null` is not Undefined to FastAPI, but a None body counts as absent for a required parameter.
+        Ok((PyVal::Null, false)) => Ok(ReqBody::Missing),
         Ok((val, false)) => Ok(ReqBody::Json(val)),
         Err(ParseFail::IntTooLong) => Err(bad_body()),
         Err(ParseFail::Json(JsonError { msg, pos })) => {
