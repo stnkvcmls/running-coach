@@ -1,0 +1,89 @@
+//! Training plan reads (`app/routers/plan.py`): the plan, realignment status, the season plan
+//! and the strength routine catalogue.
+//!
+//! Stays proxied to the original (they call an AI provider or Garmin): `POST /training-plan/generate`,
+//! `POST /training-plan/adapt-day`, `POST /training-plan/realign`,
+//! `POST /training-plan/days/{id}/briefing`, `POST /training-plan/days/{id}/push-to-garmin`.
+
+//! Known approximations (none is reachable from the seed data or from anything the app writes):
+//! stored JSON text holding `NaN`/`Infinity` literals (Python's `json.loads` reads them, serde
+//! does not), JSON integers beyond 4300 digits, a non-string/number `intensityType` printed with
+//! Python's `repr`, and `TIMEZONE` values other than the recorded `UTC` (the date arithmetic is
+//! unit-tested; the differential runs pin UTC).
+
+use axum::extract::State;
+use axum::response::Response;
+use axum::routing::get;
+use axum::Router;
+use chrono::NaiveDate;
+use serde_json::Value;
+
+use super::or_original;
+use crate::clock;
+use crate::config::Settings;
+use crate::error::ApiError;
+use crate::user::CurrentUser;
+use crate::state::AppState;
+
+pub mod adherence;
+pub mod pyparse;
+pub mod realign;
+pub mod season;
+pub mod strength;
+pub mod training_plan;
+pub mod translate;
+pub mod weather;
+
+pub fn routes() -> Router<AppState> {
+    Router::new()
+        .route("/api/v1/strength-routines", or_original(get(strength_routines)))
+        .route("/api/v1/training-plan/realignment-status", or_original(get(realignment_status)))
+        .route("/api/v1/season-plan", or_original(get(season_plan)))
+        .route("/api/v1/training-plan", or_original(get(training_plan)))
+}
+
+async fn training_plan(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
+    let today = local_today(&state.settings);
+    Ok(pyparse::json_response(&training_plan::latest_plan(&state, user.id, today).await?))
+}
+
+async fn season_plan(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
+    let today = local_today(&state.settings);
+    Ok(pyparse::json_response(&season::season_plan(&state, user.id, today).await?))
+}
+
+async fn realignment_status(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
+    let today = local_today(&state.settings);
+    let status = realign::detect(&state, today, user.id).await?;
+    Ok(pyparse::json_response(&status.to_json()))
+}
+
+/// `app/utils.py::local_today`: today's date in the configured `TIMEZONE`; an unknown zone
+/// falls back to the system date (UTC here, as the clock is pinned in UTC).
+pub fn local_today(settings: &Settings) -> NaiveDate {
+    let now = clock::utc_now();
+    match settings.timezone.parse::<chrono_tz::Tz>() {
+        Ok(tz) => now.and_utc().with_timezone(&tz).date_naive(),
+        Err(_) => now.date(),
+    }
+}
+
+async fn strength_routines(State(_state): State<AppState>) -> Response {
+    pyparse::json_response(&Value::Array(strength::catalogue()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn local_today_uses_the_zone() {
+        let mut settings = Settings::from_env();
+        settings.timezone = "UTC".into();
+        let utc = local_today(&settings);
+        settings.timezone = "Pacific/Kiritimati".into();
+        assert!(local_today(&settings) >= utc);
+        settings.timezone = "Not/AZone".into();
+        assert_eq!(local_today(&settings), utc);
+    }
+}

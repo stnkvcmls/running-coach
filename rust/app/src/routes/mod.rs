@@ -15,8 +15,10 @@ pub mod coach;
 pub mod daily;
 pub mod export;
 pub mod notifications;
+pub mod plan;
 pub mod profile;
 pub mod pyval;
+pub mod races;
 pub mod trends;
 
 /// Methods this route does not handle yet go to the original instead of answering 405.
@@ -43,5 +45,7 @@ pub fn router() -> Router<AppState> {
     let router = group(router, "trends", trends::routes());
     let router = group(router, "profile", profile::routes());
     let router = group(router, "activities", activities::routes());
-    group(router, "export", export::routes())
+    let router = group(router, "export", export::routes());
+    let router = group(router, "plan", plan::routes());
+    group(router, "races", races::routes())
 }
