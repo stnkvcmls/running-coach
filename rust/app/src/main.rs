@@ -1,5 +1,12 @@
+mod clock;
+mod config;
+mod error;
+mod fmt;
 mod original;
+mod routes;
+mod state;
 mod units;
+mod user;
 
 use std::net::SocketAddr;
 
@@ -9,8 +16,10 @@ use original::shutdown_signal;
 #[tokio::main]
 async fn main() {
     original::report_fallbacks();
+    clock::init();
     let original = original::Original::start().await;
-    let app = units::router().with_state(original.clone());
+    let state = state::AppState::new(original.clone(), config::Settings::from_env());
+    let app = units::router(&state).with_state(state);
     let port = std::env::var("PORT")
         .ok()
         .and_then(|p| p.parse().ok())

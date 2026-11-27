@@ -1,0 +1,30 @@
+//! Ported routes, grouped. Every group can be sent back to the Python original at run time with
+//! `RC_ORIGINAL_<GROUP>=1` (the kill switch). A route that is ported for one method keeps
+//! proxying its other methods to the original, so a group can move one method at a time.
+
+use axum::Router;
+use axum::routing::MethodRouter;
+
+use crate::original;
+use crate::state::AppState;
+
+pub mod account;
+
+/// Methods this route does not handle yet go to the original instead of answering 405.
+pub fn or_original(route: MethodRouter<AppState>) -> MethodRouter<AppState> {
+    route.fallback(original::proxy)
+}
+
+fn killed(group: &str) -> bool {
+    std::env::var(format!("RC_ORIGINAL_{}", group.to_uppercase()))
+        .is_ok_and(|v| matches!(v.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+}
+
+fn group(router: Router<AppState>, name: &str, routes: Router<AppState>) -> Router<AppState> {
+    if killed(name) { router } else { router.merge(routes) }
+}
+
+pub fn router() -> Router<AppState> {
+    let router = Router::new();
+    group(router, "account", account::routes())
+}

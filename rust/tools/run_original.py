@@ -10,9 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REC = ROOT / "rust" / ".record"
 REC.mkdir(parents=True, exist_ok=True)
+# RC_DB_OVERRIDE (set by rust/tools/compare_routes.py) points the original at its own DB copy.
+_db = Path(os.environ.get("RC_DB_OVERRIDE") or REC / "running_coach.db")
 os.environ.update({
-    "DB_PATH": str(REC / "running_coach.db"),
-    "GARMIN_TOKEN_DIR": str(REC / "tokens"),
+    "DB_PATH": str(_db),
+    "GARMIN_TOKEN_DIR": str(_db.parent / "tokens"),
     "AUTH_ENABLED": "false",
     "BIND_HOST": "127.0.0.1",
     "GARMIN_EMAIL": "", "GARMIN_PASSWORD": "",

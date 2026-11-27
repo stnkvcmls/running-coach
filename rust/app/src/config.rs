@@ -1,0 +1,87 @@
+//! Settings, read from the environment the way `app/config.py` (pydantic-settings) does.
+//!
+//! Not replicated: the `.env` file the Python app also reads (the deployed image sets real
+//! environment variables; record/replay set them explicitly).
+
+use serde_json::{Map, Value, json};
+
+#[derive(Clone, Debug)]
+pub struct Settings {
+    pub db_path: String,
+    pub ai_model: String,
+    /// `{provider: [models]}` in the order the original lists them.
+    pub available_models: Map<String, Value>,
+    pub auth_enabled: bool,
+    pub dev_user_email: String,
+    pub garmin_email: String,
+    pub timezone: String,
+}
+
+fn env(name: &str) -> Option<String> {
+    std::env::var(name).ok()
+}
+
+/// pydantic's bool parsing for env values.
+fn parse_bool(raw: &str) -> Option<bool> {
+    match raw.trim().to_lowercase().as_str() {
+        "1" | "true" | "t" | "yes" | "y" | "on" => Some(true),
+        "0" | "false" | "f" | "no" | "n" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+fn default_models() -> Map<String, Value> {
+    let Value::Object(map) = json!({
+        "claude": ["claude-opus-4-8", "claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5-20251001"],
+        "gemini": [
+            "gemini-2.5-flash",
+            "gemini-3-flash-preview",
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash",
+            "gemma-4-26b-a4b-it",
+            "gemma-4-31b-it",
+        ],
+    }) else {
+        return Map::new();
+    };
+    map
+}
+
+impl Settings {
+    pub fn from_env() -> Self {
+        let available_models = env("AVAILABLE_MODELS")
+            .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
+            .and_then(|v| match v {
+                Value::Object(m) => Some(m),
+                _ => None,
+            })
+            .unwrap_or_else(default_models);
+        Self {
+            db_path: env("DB_PATH").unwrap_or_else(|| "/data/running_coach.db".to_string()),
+            ai_model: env("AI_MODEL").unwrap_or_else(|| "claude-sonnet-4-6".to_string()),
+            available_models,
+            auth_enabled: env("AUTH_ENABLED").and_then(|v| parse_bool(&v)).unwrap_or(false),
+            dev_user_email: env("DEV_USER_EMAIL").unwrap_or_default(),
+            garmin_email: env("GARMIN_EMAIL").unwrap_or_default(),
+            timezone: env("TIMEZONE").unwrap_or_else(|| "UTC".to_string()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bools_parse_like_pydantic() {
+        assert_eq!(parse_bool("True"), Some(true));
+        assert_eq!(parse_bool(" off "), Some(false));
+        assert_eq!(parse_bool("maybe"), None);
+    }
+
+    #[test]
+    fn default_models_keep_provider_order() {
+        let keys: Vec<_> = default_models().keys().cloned().collect();
+        assert_eq!(keys, ["claude", "gemini"]);
+    }
+}
