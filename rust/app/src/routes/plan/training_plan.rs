@@ -16,6 +16,13 @@ const RUN_TYPES: [&str; 5] = ["easy", "tempo", "long", "interval", "race"];
 /// A run must cover this share of a run day's target distance to count (`_shared.py:20`).
 const MATCH_MIN_DISTANCE_RATIO: f64 = 0.5;
 
+/// (id, activity_type, started_at, distance_m, avg_pace_min_km, splits_json).
+type ActivityRow = (i64, Option<String>, Option<String>, Option<f64>, Option<f64>, Option<String>);
+/// (id, generated_at, week_start, plan_weeks, phase, overview).
+type PlanRow = (i64, Option<String>, String, Option<i64>, Option<String>, Option<String>);
+/// A `training_plan_days` row in the order of the select below.
+type DayRow = (i64, String, String, i64, String, Option<f64>, Option<f64>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
+
 struct Day {
     id: i64,
     plan_id: i64,
@@ -93,10 +100,10 @@ fn select_activity<'a>(day: &Day, candidates: &'a [DayActivity]) -> Option<&'a D
         if !fulfils(&day.workout_type, category(a.activity_type.as_deref())) {
             continue;
         }
-        if let Some(t) = target {
-            if a.distance_m.unwrap_or(0.0) < t * MATCH_MIN_DISTANCE_RATIO {
-                continue;
-            }
+        if let Some(t) = target
+            && a.distance_m.unwrap_or(0.0) < t * MATCH_MIN_DISTANCE_RATIO
+        {
+            continue;
         }
         let gap = target.map_or(0.0, |t| (a.distance_m.unwrap_or(0.0) - t).abs());
         let started = a.started_at.unwrap_or(NaiveDateTime::MAX);
@@ -149,7 +156,7 @@ fn fuelling_guidance(duration_sec: f64, weight_kg: Option<f64>, heat_stress: boo
 }
 
 async fn day_activities(state: &AppState, user_id: i64, day: NaiveDate) -> Result<Vec<DayActivity>, ApiError> {
-    let rows: Vec<(i64, Option<String>, Option<String>, Option<f64>, Option<f64>, Option<String>)> = sqlx::query_as(
+    let rows: Vec<ActivityRow> = sqlx::query_as(
         "SELECT id, activity_type, CAST(started_at AS TEXT), distance_m, avg_pace_min_km, splits_json FROM activities \
          WHERE user_id = ? AND started_at >= ? AND started_at < ?",
     )
@@ -257,11 +264,11 @@ async fn day_json(
         .and_then(|r| strength::routine_for_week(r, day.week_number))
         .unwrap_or(Value::Null);
     let mut guidance = Value::Null;
-    if day.workout_type == "long" {
-        if let (Some(dist), Some(pace)) = (day.target_distance_m.filter(|d| *d != 0.0), day.target_pace_min_km.filter(|p| *p != 0.0)) {
-            let duration_sec = (dist / 1000.0) * pace * 60.0;
-            guidance = fuelling_guidance(duration_sec, profile.and_then(|p| p.weight_kg), heat_stress).unwrap_or(Value::Null);
-        }
+    if day.workout_type == "long"
+        && let (Some(dist), Some(pace)) = (day.target_distance_m.filter(|d| *d != 0.0), day.target_pace_min_km.filter(|p| *p != 0.0))
+    {
+        let duration_sec = (dist / 1000.0) * pace * 60.0;
+        guidance = fuelling_guidance(duration_sec, profile.and_then(|p| p.weight_kg), heat_stress).unwrap_or(Value::Null);
     }
     let (activity_id, activity_distance, score) = matched(state, user_id, day, today, profile).await?;
     Ok(json!({
@@ -287,7 +294,7 @@ async fn day_json(
 
 /// The `TrainingPlanResponse` for the user's most recent plan, or JSON `null`.
 pub async fn latest_plan(state: &AppState, user_id: i64, today: NaiveDate) -> Result<Value, ApiError> {
-    let plan: Option<(i64, Option<String>, String, Option<i64>, Option<String>, Option<String>)> = sqlx::query_as(
+    let plan: Option<PlanRow> = sqlx::query_as(
         "SELECT id, CAST(generated_at AS TEXT), CAST(week_start AS TEXT), plan_weeks, phase, overview FROM training_plans \
          WHERE user_id = ? ORDER BY generated_at DESC LIMIT 1",
     )
@@ -304,7 +311,7 @@ pub async fn latest_plan(state: &AppState, user_id: i64, today: NaiveDate) -> Re
     let profile = profile.map(|(weight_kg, threshold_pace_min_km)| Profile { weight_kg, threshold_pace_min_km });
     let heat_stress = weather::recent_heat_stress(state, today, user_id).await?;
 
-    let rows: Vec<(i64, String, String, i64, String, Option<f64>, Option<f64>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>)> =
+    let rows: Vec<DayRow> =
         sqlx::query_as(
             "SELECT id, CAST(day_date AS TEXT), day_of_week, week_number, workout_type, target_distance_m, target_pace_min_km, \
              target_pace_display, description, notes, week_theme, routine_id FROM training_plan_days \

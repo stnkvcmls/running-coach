@@ -4,9 +4,9 @@
 
 use axum::extract::{RawQuery, State};
 use axum::http::{StatusCode, Uri};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::get;
-use axum::{Json, Router};
+use axum::Router;
 use serde_json::{Value, json};
 
 use super::or_original;
@@ -100,6 +100,9 @@ async fn estimated_race_conditions(state: &AppState, user_id: i64) -> Result<(Op
     Ok((estimated_median(temps), estimated_median(dews)))
 }
 
+/// (title, date, distance_m, distance_label, goal_time_sec).
+type RaceDbRow = (Option<String>, String, Option<f64>, Option<String>, Option<i64>);
+
 struct Race {
     title: Option<String>,
     date: String,
@@ -108,12 +111,9 @@ struct Race {
     goal_time_sec: Option<i64>,
 }
 
-fn not_found(detail: &str) -> Response {
-    (StatusCode::NOT_FOUND, Json(json!({ "detail": detail }))).into_response()
-}
-
-fn unprocessable(detail: &str) -> Response {
-    (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({ "detail": detail }))).into_response()
+/// `HTTPException(422, detail=...)`.
+fn unprocessable(detail: &str) -> ApiError {
+    ApiError::Http(StatusCode::UNPROCESSABLE_ENTITY, detail.to_string())
 }
 
 async fn race_pacing(
@@ -122,7 +122,7 @@ async fn race_pacing(
     uri: Uri,
     RawQuery(query): RawQuery,
 ) -> Result<Response, ApiError> {
-    let Some(segment) = race_segment(&uri) else { return Ok(not_found("Not found")) };
+    let Some(segment) = race_segment(&uri) else { return Err(ApiError::not_found("Not found")) };
     let q = pyparse::query_params(query.as_deref());
 
     // Validation, in parameter order: race_id, strategy, split_unit, target_time_sec, temps.
@@ -179,7 +179,7 @@ async fn race_pacing(
     let IntParse::Ok(race_id) = race_id else {
         return Err(ApiError::Internal("race_id out of range".into()));
     };
-    let row: Option<(Option<String>, String, Option<f64>, Option<String>, Option<i64>)> = sqlx::query_as(
+    let row: Option<RaceDbRow> = sqlx::query_as(
         "SELECT title, CAST(date AS TEXT), distance_m, distance_label, goal_time_sec FROM garmin_calendar_events \
          WHERE id = ? AND user_id = ? AND event_type = 'race' LIMIT 1",
     )
@@ -187,11 +187,11 @@ async fn race_pacing(
     .bind(user.id)
     .fetch_optional(&state.db)
     .await?;
-    let Some((title, date, distance_m, distance_label, goal_time_sec)) = row else { return Ok(not_found("Race not found")) };
+    let Some((title, date, distance_m, distance_label, goal_time_sec)) = row else { return Err(ApiError::not_found("Race not found")) };
     let race = Race { title, date, distance_m, distance_label, goal_time_sec };
     let distance_m = match race.distance_m {
         Some(d) if d != 0.0 && d > 0.0 => d,
-        _ => return Ok(unprocessable("Race has no distance set")),
+        _ => return Err(unprocessable("Race has no distance set")),
     };
 
     // The CV model's prediction for this distance (None when the model call raised or has no fit).
@@ -210,7 +210,7 @@ async fn race_pacing(
                 source = "predicted";
                 m.predicted_time_sec.trunc()
             } else {
-                return Ok(unprocessable(
+                return Err(unprocessable(
                     "No target time available: set a goal time on the race or connect enough training data for a CV model prediction.",
                 ));
             }

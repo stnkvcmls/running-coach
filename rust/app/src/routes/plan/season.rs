@@ -11,6 +11,15 @@ use crate::error::ApiError;
 use crate::state::AppState;
 use crate::fmt::iso_datetime;
 
+/// (date, title, distance_m, priority) of a calendar race.
+type RaceRow = (String, Option<String>, Option<f64>, Option<String>);
+/// (id, generated_at, start_date, goal title, goal date, goal distance, peak km) of a stored plan.
+type PlanRow = (i64, Option<String>, String, Option<String>, String, Option<f64>, Option<f64>);
+/// The same without the id.
+type PlanByIdRow = (Option<String>, String, Option<String>, String, Option<f64>, Option<f64>);
+/// (week_number, week_start, phase, target_weekly_km, notes).
+type WeekDbRow = (i64, String, String, Option<f64>, Option<String>);
+
 struct GoalRace {
     date: NaiveDate,
     title: Option<String>,
@@ -78,15 +87,15 @@ fn build_weeks(goal: &GoalRace, start: NaiveDate, baseline_km: Option<f64>, peak
         if idx < ramp_weeks {
             phase = if idx < base_n { "base" } else if idx < base_n + build_n { "build" } else { "peak" };
             let mut t = None;
-            if ramp_weeks > 0 {
-                if let (Some(base), Some(peak)) = (baseline_km, peak_km) {
-                    let progress = (idx + 1) as f64 / ramp_weeks as f64;
-                    let mut v = base + (peak - base) * progress;
-                    if week_number % 4 == 0 {
-                        v *= 0.8;
-                    }
-                    t = Some(v);
+            if ramp_weeks > 0
+                && let (Some(base), Some(peak)) = (baseline_km, peak_km)
+            {
+                let progress = (idx + 1) as f64 / ramp_weeks as f64;
+                let mut v = base + (peak - base) * progress;
+                if week_number % 4 == 0 {
+                    v *= 0.8;
                 }
+                t = Some(v);
             }
             target = t;
             notes = match phase {
@@ -127,7 +136,7 @@ fn build_weeks(goal: &GoalRace, start: NaiveDate, baseline_km: Option<f64>, peak
 }
 
 async fn select_goal_race(state: &AppState, user_id: i64, reference: NaiveDate) -> Result<Option<GoalRace>, ApiError> {
-    let races: Vec<(String, Option<String>, Option<f64>, Option<String>)> = sqlx::query_as(
+    let races: Vec<RaceRow> = sqlx::query_as(
         "SELECT CAST(date AS TEXT), title, distance_m, priority FROM garmin_calendar_events \
          WHERE user_id = ? AND event_type = 'race' AND date >= ? ORDER BY date ASC",
     )
@@ -203,7 +212,7 @@ struct StoredPlan {
 }
 
 async fn latest_plan(state: &AppState, user_id: i64) -> Result<Option<StoredPlan>, ApiError> {
-    let row: Option<(i64, Option<String>, String, Option<String>, String, Option<f64>, Option<f64>)> = sqlx::query_as(
+    let row: Option<PlanRow> = sqlx::query_as(
         "SELECT id, CAST(generated_at AS TEXT), CAST(start_date AS TEXT), goal_race_title, CAST(goal_race_date AS TEXT), \
          goal_race_distance_m, peak_weekly_km FROM season_plans WHERE user_id = ? ORDER BY generated_at DESC LIMIT 1",
     )
@@ -267,7 +276,7 @@ async fn generate(state: &AppState, user_id: i64, reference: NaiveDate) -> Resul
 }
 
 async fn latest_by_id(state: &AppState, id: i64) -> Result<Option<StoredPlan>, ApiError> {
-    let row: Option<(Option<String>, String, Option<String>, String, Option<f64>, Option<f64>)> = sqlx::query_as(
+    let row: Option<PlanByIdRow> = sqlx::query_as(
         "SELECT CAST(generated_at AS TEXT), CAST(start_date AS TEXT), goal_race_title, CAST(goal_race_date AS TEXT), \
          goal_race_distance_m, peak_weekly_km FROM season_plans WHERE id = ?",
     )
@@ -290,22 +299,22 @@ async fn ensure(state: &AppState, user_id: i64, reference: NaiveDate) -> Result<
     let goal = select_goal_race(state, user_id, reference).await?;
     let existing = latest_plan(state, user_id).await?;
     let Some(goal) = goal else { return Ok(existing) };
-    if let Some(plan) = existing {
-        if stored_date(&plan.goal_race_date)? == goal.date {
-            return Ok(Some(plan));
-        }
+    if let Some(plan) = existing
+        && stored_date(&plan.goal_race_date)? == goal.date
+    {
+        return Ok(Some(plan));
     }
     generate(state, user_id, reference).await
 }
 
 fn date_json(text: &str) -> Result<Value, ApiError> {
-    Ok(Value::String(bind_date(stored_date(text)?)))
+    crate::fmt::iso_date(text).map(Value::String).ok_or_else(|| ApiError::Internal(format!("bad date {text:?}")))
 }
 
 /// The `SeasonPlanResponse` body, or JSON `null` when there is no goal race.
 pub async fn season_plan(state: &AppState, user_id: i64, today: NaiveDate) -> Result<Value, ApiError> {
     let Some(plan) = ensure(state, user_id, today).await? else { return Ok(Value::Null) };
-    let weeks: Vec<(i64, String, String, Option<f64>, Option<String>)> = sqlx::query_as(
+    let weeks: Vec<WeekDbRow> = sqlx::query_as(
         "SELECT week_number, CAST(week_start AS TEXT), phase, target_weekly_km, notes FROM season_plan_weeks \
          WHERE season_plan_id = ? AND user_id = ? ORDER BY week_start ASC",
     )

@@ -30,10 +30,10 @@ fn garmin_str(value: &Value) -> String {
         Value::String(s) => s.clone(),
         Value::Object(map) => {
             for (k, v) in map {
-                if k.ends_with("Key") {
-                    if let Value::String(s) = v {
-                        return s.clone();
-                    }
+                if k.ends_with("Key")
+                    && let Value::String(s) = v
+                {
+                    return s.clone();
                 }
             }
             map.values().find_map(|v| v.as_str().map(str::to_string)).unwrap_or_default()
@@ -146,10 +146,10 @@ fn parse_single_step(step: &Value) -> Res<Step> {
         };
         let empty = Value::Array(vec![]);
         let children = first_truthy(&[get("workoutSteps"), get("steps"), &empty]);
-        if let Value::Array(list) = children {
-            if !list.is_empty() {
-                nested = Some(list.iter().map(parse_single_step).collect::<Res<Vec<_>>>()?);
-            }
+        if let Value::Array(list) = children
+            && !list.is_empty()
+        {
+            nested = Some(list.iter().map(parse_single_step).collect::<Res<Vec<_>>>()?);
         }
     }
     Ok(Step {
@@ -251,7 +251,6 @@ struct Lap {
     duration: Option<f64>,
     intensity: String,
     is_rest: bool,
-    pace_sec: Option<f64>,
 }
 
 /// `str(x or "").upper()` for an `intensityType`.
@@ -265,7 +264,10 @@ fn intensity_of(value: &Value) -> String {
 
 /// The laps of a `splits_json` document: (distance, raw duration or 0, intensity) per lap with
 /// a positive numeric distance. `None` when there is no `lapDTOs` list.
-fn lap_dtos(splits_json: Option<&str>) -> Option<Vec<(f64, f64, String, Option<f64>)>> {
+/// One lap of a `lapDTOs` list: distance, duration (0 when unusable), intensity, usable duration.
+type RawLap = (f64, f64, String, Option<f64>);
+
+fn lap_dtos(splits_json: Option<&str>) -> Option<Vec<RawLap>> {
     let text = splits_json.filter(|t| !t.is_empty())?;
     let data: Value = serde_json::from_str(text).ok()?;
     let laps = data.as_object()?.get("lapDTOs")?.as_array()?;
@@ -328,7 +330,6 @@ fn ordered_laps(splits_json: Option<&str>) -> Vec<Lap> {
             distance,
             duration,
             is_rest: REST.contains(&intensity.as_str()),
-            pace_sec: duration.map(|d| d / (distance / 1000.0)),
             intensity,
         })
         .collect()
