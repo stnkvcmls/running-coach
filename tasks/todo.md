@@ -453,7 +453,7 @@ in place as reference + fallback until the lift. Everything new lives in `rust/`
 - [x] 2. Record the whole app: `app record --http` with `--effects http` (Garmin/Anthropic/Gemini/webhooks stubbed),
       `--db-reset`/`--db-dump` for SQLite, seeded from `perf/seed_perf_db.py` + tests; resolve noise (`order`/`lines`) with owner
 - [x] 3. Replay original = 100%; `app front-door` axum proxy scaffold; replay = 100%
-- [ ] 4. Port wave 0 in order: pure-logic modules first (training_load, pacing, intensity, threshold, adherence,
+- [~] 4. Port wave 0 in order (pure-logic crates DONE: 8 crates gated, see rust/MAP.md; routes/persistence next): pure-logic modules first (training_load, pacing, intensity, threshold, adherence,
       nutrition, records, streams, plan_days, utils) → persistence/models → routers by group → coach/AI → scheduler/sync glue
 - [ ] 5. Wire each group (`app wire`), replay, `gate`, update MAP.md, HANDOFF.md
 - [ ] 6. Garmin sidecar interface + wire; perf CLIs (`seed_perf_db`, `summary`)
