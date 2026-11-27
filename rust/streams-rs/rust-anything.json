@@ -1,0 +1,276 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/streams.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "streams-rs",
+  "exports": [
+    {
+      "name": "parse_streams",
+      "file": "app/streams.py",
+      "line": 91,
+      "params": [
+        {
+          "name": "details",
+          "ts_type": "dict | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, (number | undefined)[]> | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "minetti_factor",
+      "file": "app/streams.py",
+      "line": 180,
+      "params": [
+        {
+          "name": "grade",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "grade_adjusted_speed",
+      "file": "app/streams.py",
+      "line": 195,
+      "params": [
+        {
+          "name": "speed",
+          "ts_type": "(number | undefined)[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "elevation",
+          "ts_type": "(number | undefined)[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "distance",
+          "ts_type": "(number | undefined)[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(number | undefined)[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "mean_max_curve",
+      "file": "app/streams.py",
+      "line": 337,
+      "params": [
+        {
+          "name": "time",
+          "ts_type": "(number | undefined)[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "values",
+          "ts_type": "(number | undefined)[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "durations",
+          "ts_type": "int[]",
+          "optional": true,
+          "rest": false,
+          "default": "STANDARD_DURATIONS"
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_distance_efforts",
+      "file": "app/streams.py",
+      "line": 411,
+      "params": [
+        {
+          "name": "streams",
+          "ts_type": "Record<string, (number | undefined)[]>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "activity_type",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "Record<string, number>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_curves_from_details",
+      "file": "app/streams.py",
+      "line": 432,
+      "params": [
+        {
+          "name": "details",
+          "ts_type": "dict | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "activity_type",
+          "ts_type": "string | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "dict | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_early_mean_max_curve",
+      "file": "app/streams.py",
+      "line": 465,
+      "params": [
+        {
+          "name": "streams",
+          "ts_type": "Record<string, (number | undefined)[]>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fatigue_offset_sec",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "durations",
+          "ts_type": "int[]",
+          "optional": true,
+          "rest": false,
+          "default": "STANDARD_DURATIONS"
+        }
+      ],
+      "returns": "Record<string, dict>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_aerobic_metrics",
+      "file": "app/streams.py",
+      "line": 497,
+      "params": [
+        {
+          "name": "streams",
+          "ts_type": "Record<string, (number | undefined)[]>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "tuple",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_aerobic_metrics_from_details",
+      "file": "app/streams.py",
+      "line": 586,
+      "params": [
+        {
+          "name": "details",
+          "ts_type": "dict | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "tuple",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "compute_late_mean_max_curve",
+      "file": "app/streams.py",
+      "line": 596,
+      "params": [
+        {
+          "name": "streams",
+          "ts_type": "Record<string, (number | undefined)[]>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fatigue_offset_sec",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "durations",
+          "ts_type": "int[]",
+          "optional": true,
+          "rest": false,
+          "default": "STANDARD_DURATIONS"
+        }
+      ],
+      "returns": "Record<string, dict>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "backfill_missing_aerobic_metrics",
+      "file": "app/streams.py",
+      "line": 632,
+      "reason": "takes a DB session or ORM object; ported with the routes against sqlx"
+    },
+    {
+      "name": "backfill_missing_curves",
+      "file": "app/streams.py",
+      "line": 664,
+      "reason": "takes a DB session or ORM object; ported with the routes against sqlx"
+    },
+    {
+      "name": "backfill_missing_distance_efforts",
+      "file": "app/streams.py",
+      "line": 718,
+      "reason": "takes a DB session or ORM object; ported with the routes against sqlx"
+    }
+  ]
+}

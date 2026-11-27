@@ -29,7 +29,7 @@ Proof = record/diff/gate on the crate; consumed later by the Rust route handlers
 | app/intensity.py | 210 | open |
 | app/utils.py | 228 | open |
 | app/records.py | 459 | open |
-| app/streams.py | 760 | open |
+| app/streams.py -> rust/streams-rs | 760 | done: gate passed, 1558/1558 (2026-11-27); 3 backfill_* kept in Python (DB). Port written by a Claude subagent: Gemini quota exhausted |
 | app/training_load.py | 767 | open |
 | app/adherence.py | 827 | open |
 | app/threshold.py | 1251 | open |
