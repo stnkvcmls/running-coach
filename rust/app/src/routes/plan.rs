@@ -23,6 +23,7 @@ pub mod pyparse;
 pub mod realign;
 pub mod season;
 pub mod strength;
+pub mod weather;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
