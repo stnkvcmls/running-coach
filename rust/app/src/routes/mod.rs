@@ -9,9 +9,11 @@ use crate::original;
 use crate::state::AppState;
 
 pub mod account;
+pub mod activities;
 pub mod calendar;
 pub mod coach;
 pub mod daily;
+pub mod export;
 pub mod notifications;
 pub mod profile;
 pub mod pyval;
@@ -39,5 +41,7 @@ pub fn router() -> Router<AppState> {
     let router = group(router, "coach", coach::routes());
     let router = group(router, "notifications", notifications::routes());
     let router = group(router, "trends", trends::routes());
-    group(router, "profile", profile::routes())
+    let router = group(router, "profile", profile::routes());
+    let router = group(router, "activities", activities::routes());
+    group(router, "export", export::routes())
 }
