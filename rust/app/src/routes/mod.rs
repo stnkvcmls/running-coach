@@ -9,6 +9,9 @@ use crate::original;
 use crate::state::AppState;
 
 pub mod account;
+pub mod coach;
+pub mod notifications;
+pub mod pyval;
 
 /// Methods this route does not handle yet go to the original instead of answering 405.
 pub fn or_original(route: MethodRouter<AppState>) -> MethodRouter<AppState> {
@@ -26,5 +29,7 @@ fn group(router: Router<AppState>, name: &str, routes: Router<AppState>) -> Rout
 
 pub fn router() -> Router<AppState> {
     let router = Router::new();
-    group(router, "account", account::routes())
+    let router = group(router, "account", account::routes());
+    let router = group(router, "coach", coach::routes());
+    group(router, "notifications", notifications::routes())
 }
