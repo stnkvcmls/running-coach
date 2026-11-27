@@ -49,3 +49,35 @@ for the pattern: `rust/app/src/routes/account.rs`.
 ## Out of scope for the first pass (stay proxied to Python)
 Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/realign, briefings), Garmin
 (sync, push-to-garmin, credentials), web push sending, the JWT auth path, and the scheduler.
+
+## Traps found by the first route groups (2026-11-27)
+1. **GET handlers can write.** `/today` and the trends routes extend `daily_load_series`, the
+   `training_load_watermark`, backfill aerobic metrics / distance efforts / personal records and memo rows
+   (`perfcurve_range`). Grep for `db.commit()` reachable from every GET and reproduce the writes exactly (formats,
+   rounding, `computed_at`), or Python reads wrong rows afterwards.
+2. **pydantic lax parsing for query/path ints**: trim whitespace, optional sign, single underscores between digits,
+   optional `.0+` fraction; no exponents, no non-ASCII digits. The last duplicate query key wins; a bare `?page` is "".
+   The 422 echoes the raw string. `strptime("%Y-%m-%d")` accepts `2026-6-3` and rejects year 0.
+3. **Body validation**: a non-JSON Content-Type is validated as a string (`model_attributes_type`); a JSON `null` or
+   empty body counts as missing; 422 bodies, "There was an error parsing the body" and JSON error positions come from
+   Python's `json` module (ported in `daily/validate.rs`, `profile/pybody.rs` and `routes/pyval.rs`: THREE copies, to be
+   merged into one shared module). Floats in bodies print with Python `repr` (`1e+22`, `1e-05`), not Rust's.
+4. **FastAPI resolves dependencies (user upsert) before reporting a 422**: take `CurrentUser` first.
+5. **CPython 3.12 `sum()` over floats is compensated (Neumaier)**: plain `+=` differs in the last bits. Use the shared
+   `py_sum`.
+6. **SQLAlchemy only writes (and bumps `updated_at`) when a value actually changed**: a no-op PUT/POST must not touch it.
+7. **axum 0.8 panics at startup** if two groups register the same path and both wrap it in `or_original` (two fallbacks
+   cannot merge). Only one group may wrap a shared path.
+8. **Inputs a port cannot reproduce** (lone surrogates, UTF-16/32 bodies, `%2F` in ids, NaN in bodies) are handed to the
+   original from inside the handler (`pyval::serve` / `Fail::Delegate`) instead of answering wrongly. Do not follow a
+   delegated write with an order-sensitive read: the original child uses its own clock.
+9. **HEAD on a GET route**: axum answers it, FastAPI answers 405. Not yet handled (applies to every `get(...)`).
+10. **Timestamps from "now"**: the two servers' pinned clocks tick from different start moments, so output derived from
+    `utcnow()` can never byte-match. `compare_routes.py --mask-now` masks timestamps within an hour of the pin;
+    `rust/tools/trends_inject_check.py` masks only the window fields of `/performance-curve` and also injects synthetic
+    streams (the seed streams are too short to exercise decoupling, distance efforts and PR rebuilds).
+11. **Worktree runs**: `frontend/dist` and `.venv2` are untracked, so copy/point to the main checkout's (`RC_VENV`);
+    `replay.sh` rewrites the tracked `rust/app-cases/replay-report.md` (revert before committing); do not set
+    `PYTHONIOENCODING` during replay (recorded effects expect the cp1250 failure on emoji); a leftover Python server
+    holding `rust/.record/running_coach.db` makes `reset_db.py` fail with PermissionError; the shared scratchpad folder
+    is shared between agents, use unique names.

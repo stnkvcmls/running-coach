@@ -41,3 +41,17 @@ Proof = record/diff/gate on the crate; consumed later by the Rust route handlers
 
 ## Functions kept out of the crates (not provable at function level)
 JSONL recordings cannot express `date`/`datetime` values or ORM/dataclass objects, so these are ported with the route groups and proven by `app replay`: `utils.calculate_age`, `utils.local_today` (clock), `training_load.compute_readiness`, `threshold.resolve_comparison_window`, all of `records.py`, and every function taking a DB session (see above).
+
+## Route groups (rust/app/src/routes, ADR-011; proof = replay + rust/tools/requests/<group>.txt via compare_routes.py)
+| Group | Routes | State |
+| --- | --- | --- |
+| account | GET me, settings, ai-config | done (merged) |
+| daily + calendar | GET today, daily-summaries(+id), insights, jobs(+retry), calendar, calendar/week, calendar-events/{id}; POST daily-checkin | done (merged): 504 compare requests identical. POST /sync/* stays proxied (Garmin) |
+| trends | GET training-load, wellness-trends, intensity-trends, aerobic-trends, performance-curve, personal-records | done (merged): 346 requests + 40 injected streams identical (compare-window start/end masked to the day: ticking clocks) |
+| coach + notifications | chat GET/DELETE, coach-memory CRUD, notification-preferences, push-subscriptions, push/vapid-public-key | done (merged): 282 requests identical; POST /chat stays proxied (AI) |
+| profile | POST ai-config, athlete-profile GET/POST, zones GET/PUT | done (merged): 146 requests identical. health-detail stays proxied (reads Garmin sync canary state held in the Python process) |
+| activities + export | activities list/detail/rpe, export | in progress (agent) |
+| plan + races | training-plan, season-plan, strength-routines, pacing | in progress (agent) |
+| still Python | POST chat/analyze/generate/adapt/realign/briefing (AI), sync/*, garmin-credentials*, push-to-garmin, threshold-estimate*, health-detail, JWT auth, scheduler | open (needs effect recordings first) |
+
+Debt: three copies of the Python-json/pydantic validation port (daily/validate.rs, profile/pybody.rs, routes/pyval.rs); a shared Python-float repr; HEAD-on-GET parity; `compare_routes.make_db` migrates the default DB path (harmless).
