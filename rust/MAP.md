@@ -51,7 +51,9 @@ JSONL recordings cannot express `date`/`datetime` values or ORM/dataclass object
 | coach + notifications | chat GET/DELETE, coach-memory CRUD, notification-preferences, push-subscriptions, push/vapid-public-key | done (merged): 282 requests identical; POST /chat stays proxied (AI) |
 | profile | POST ai-config, athlete-profile GET/POST, zones GET/PUT | done (merged): 146 requests identical. health-detail stays proxied (reads Garmin sync canary state held in the Python process) |
 | activities + export | GET activities, activities/{id} (incl. its two on-read writes), PATCH rpe, export activities/insights | done (merged): 1123 requests identical + 3 mutated-seed runs of 915 (synthetic GPS/weather/streams/plan matches; rust/tools/compare_activities_mutated.py). Garmin GPS download on detail is handed to the original; POST analyze stays proxied (AI) |
-| plan + races | training-plan, season-plan, strength-routines, pacing | in progress (agent) |
+| plan + races | GET training-plan, realignment-status, season-plan (writes on read), strength-routines, races/{id}/pacing | done (merged): 167 requests at 7 clock pins + scenario runs on modified data (rust/tools/compare_plan.py, requests/plan-*.sql); the six POSTs (generate/adapt-day/realign/briefing/push-to-garmin/pacing push) stay proxied (AI/Garmin) |
 | still Python | POST chat/analyze/generate/adapt/realign/briefing (AI), sync/*, garmin-credentials*, push-to-garmin, threshold-estimate*, health-detail, JWT auth, scheduler | open (needs effect recordings first) |
 
 Debt: three copies of the Python-json/pydantic validation port (daily/validate.rs, profile/pybody.rs, routes/pyval.rs); a shared Python-float repr; HEAD-on-GET parity; `compare_routes.make_db` migrates the default DB path (harmless).
+
+State after merging all six groups (2026-11-28): replay 120/120, fallback rate 9.2% (11/120), 154 unit tests, clippy clean. The remaining fallbacks are the AI/Garmin/health-detail/POST-chat style cases.
