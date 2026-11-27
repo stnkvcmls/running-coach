@@ -13,6 +13,7 @@ pub mod calendar;
 pub mod coach;
 pub mod daily;
 pub mod notifications;
+pub mod profile;
 pub mod pyval;
 pub mod trends;
 
@@ -37,5 +38,6 @@ pub fn router() -> Router<AppState> {
     let router = group(router, "calendar", calendar::routes());
     let router = group(router, "coach", coach::routes());
     let router = group(router, "notifications", notifications::routes());
-    group(router, "trends", trends::routes())
+    let router = group(router, "trends", trends::routes());
+    group(router, "profile", profile::routes())
 }
