@@ -10,7 +10,10 @@ use crate::state::AppState;
 
 pub mod account;
 pub mod calendar;
+pub mod coach;
 pub mod daily;
+pub mod notifications;
+pub mod pyval;
 pub mod trends;
 
 /// Methods this route does not handle yet go to the original instead of answering 405.
@@ -32,5 +35,7 @@ pub fn router() -> Router<AppState> {
     let router = group(router, "account", account::routes());
     let router = group(router, "daily", daily::routes());
     let router = group(router, "calendar", calendar::routes());
+    let router = group(router, "coach", coach::routes());
+    let router = group(router, "notifications", notifications::routes());
     group(router, "trends", trends::routes())
 }

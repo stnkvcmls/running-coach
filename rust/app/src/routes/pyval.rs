@@ -1,0 +1,963 @@
+//! What FastAPI + pydantic 2 do with a request, reproduced for the ported routes: Python's own
+//! `json.loads` (error texts and positions, NaN/Infinity, exact big ints, duplicate keys), the
+//! body/query/path validation errors (`{"detail":[{"type","loc","msg","input"[,"ctx"]}]}`) and the
+//! `Python repr` of floats that those errors echo back.
+//!
+//! Sources: CPython `Modules/_json.c` (scanner), `fastapi/routing.py` (body reading),
+//! `pydantic-core` lax-mode rules for `str`, `bool`, `int`. Differentially tested against the
+//! real `json.loads` by `tests/pyjson_fixtures.jsonl` (made by `rust/tools/gen_pyjson_fixtures.py`).
+
+use std::fmt::Write as _;
+
+use axum::body::{Body, Bytes};
+use axum::extract::{Request, State};
+use axum::http::{HeaderMap, StatusCode, Uri, header};
+use axum::response::{IntoResponse, Response};
+
+use crate::error::ApiError;
+use crate::state::AppState;
+use crate::user::CurrentUser;
+
+/// A Python value as `json.loads` makes it. Dict keeps first-insertion order, last value wins.
+#[derive(Clone, Debug, PartialEq)]
+pub enum PyVal {
+    Null,
+    Bool(bool),
+    /// Canonical decimal text of a Python int (`-0` is `0`).
+    Int(String),
+    Float(f64),
+    Str(String),
+    List(Vec<PyVal>),
+    Dict(Vec<(String, PyVal)>),
+}
+
+impl PyVal {
+    pub fn get(&self, key: &str) -> Option<&PyVal> {
+        match self {
+            PyVal::Dict(items) => items.iter().find(|(k, _)| k == key).map(|(_, v)| v),
+            _ => None,
+        }
+    }
+
+    /// Python truthiness (`bool(x)`).
+    pub fn truthy(&self) -> bool {
+        match self {
+            PyVal::Null => false,
+            PyVal::Bool(b) => *b,
+            PyVal::Int(digits) => digits != "0",
+            PyVal::Float(f) => *f != 0.0,
+            PyVal::Str(s) => !s.is_empty(),
+            PyVal::List(l) => !l.is_empty(),
+            PyVal::Dict(d) => !d.is_empty(),
+        }
+    }
+}
+
+/// `json.JSONDecodeError(msg, doc, pos)`.
+#[derive(Debug, PartialEq)]
+pub struct JsonError {
+    pub msg: &'static str,
+    pub pos: usize,
+}
+
+/// Why `parse` did not produce a value.
+#[derive(Debug, PartialEq)]
+pub enum ParseFail {
+    Json(JsonError),
+    /// An int literal over Python's 4300-digit limit: `ValueError`, not a `JSONDecodeError`.
+    IntTooLong,
+    /// Nesting deeper than this port follows (Python raises `RecursionError` at its own depth).
+    TooDeep,
+}
+
+const MAX_DEPTH: usize = 150;
+const MAX_INT_DIGITS: usize = 4300;
+
+struct Scanner<'a> {
+    s: &'a [char],
+    /// A `\uD800`-style lone surrogate was seen (a Python str holds it; a Rust String cannot).
+    surrogate: bool,
+}
+
+fn err<T>(msg: &'static str, pos: usize) -> Result<T, ParseFail> {
+    Err(ParseFail::Json(JsonError { msg, pos }))
+}
+
+fn is_ws(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r')
+}
+
+fn hex_digit(c: char) -> Option<u32> {
+    c.to_digit(16)
+}
+
+impl Scanner<'_> {
+    fn len(&self) -> usize {
+        self.s.len()
+    }
+
+    fn skip_ws(&self, mut idx: usize) -> usize {
+        while idx < self.len() && is_ws(self.s[idx]) {
+            idx += 1;
+        }
+        idx
+    }
+
+    fn starts_with(&self, idx: usize, word: &str) -> bool {
+        word.chars().enumerate().all(|(i, c)| self.s.get(idx + i) == Some(&c))
+    }
+
+    fn at(&self, idx: usize) -> Option<char> {
+        self.s.get(idx).copied()
+    }
+
+    /// `scan_once_unicode`: the value at `idx` and the index just after it.
+    fn value(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
+        let Some(c) = self.at(idx) else { return err("Expecting value", idx) };
+        match c {
+            '"' => self.string(idx + 1).map(|(s, next)| (PyVal::Str(s), next)),
+            '{' => self.object(idx + 1, depth + 1),
+            '[' => self.array(idx + 1, depth + 1),
+            'n' if self.starts_with(idx, "null") => Ok((PyVal::Null, idx + 4)),
+            't' if self.starts_with(idx, "true") => Ok((PyVal::Bool(true), idx + 4)),
+            'f' if self.starts_with(idx, "false") => Ok((PyVal::Bool(false), idx + 5)),
+            'N' if self.starts_with(idx, "NaN") => Ok((PyVal::Float(f64::NAN), idx + 3)),
+            'I' if self.starts_with(idx, "Infinity") => Ok((PyVal::Float(f64::INFINITY), idx + 8)),
+            '-' if self.starts_with(idx, "-Infinity") => Ok((PyVal::Float(f64::NEG_INFINITY), idx + 9)),
+            _ => self.number(idx),
+        }
+    }
+
+    /// `_match_number_unicode`.
+    fn number(&self, start: usize) -> Result<(PyVal, usize), ParseFail> {
+        let end_idx = self.len() as isize - 1;
+        let digit = |i: usize| self.at(i).is_some_and(|c| c.is_ascii_digit());
+        let mut idx = start;
+        if self.at(idx) == Some('-') {
+            idx += 1;
+            if idx as isize > end_idx {
+                return err("Expecting value", start);
+            }
+        }
+        match self.at(idx) {
+            Some('1'..='9') => {
+                idx += 1;
+                while digit(idx) {
+                    idx += 1;
+                }
+            }
+            Some('0') => idx += 1,
+            _ => return err("Expecting value", start),
+        }
+        let mut is_float = false;
+        if (idx as isize) < end_idx && self.at(idx) == Some('.') && digit(idx + 1) {
+            is_float = true;
+            idx += 2;
+            while digit(idx) {
+                idx += 1;
+            }
+        }
+        if (idx as isize) < end_idx && matches!(self.at(idx), Some('e' | 'E')) {
+            let e_start = idx;
+            idx += 1;
+            if (idx as isize) < end_idx && matches!(self.at(idx), Some('-' | '+')) {
+                idx += 1;
+            }
+            while digit(idx) {
+                idx += 1;
+            }
+            if digit(idx - 1) {
+                is_float = true;
+            } else {
+                idx = e_start;
+            }
+        }
+        let text: String = self.s[start..idx].iter().collect();
+        if is_float {
+            Ok((PyVal::Float(text.parse::<f64>().unwrap_or(f64::NAN)), idx))
+        } else {
+            let (neg, digits) = text.strip_prefix('-').map_or((false, text.as_str()), |d| (true, d));
+            if digits.len() > MAX_INT_DIGITS {
+                return Err(ParseFail::IntTooLong);
+            }
+            let canonical = if digits == "0" { "0".to_string() } else if neg { format!("-{digits}") } else { digits.to_string() };
+            Ok((PyVal::Int(canonical), idx))
+        }
+    }
+
+    /// `scanstring_unicode` for the string whose opening quote is just before `end`.
+    fn string(&mut self, mut end: usize) -> Result<(String, usize), ParseFail> {
+        let begin = end - 1;
+        let mut out = String::new();
+        loop {
+            let mut next = end;
+            let mut stop = None;
+            while next < self.len() {
+                let d = self.s[next];
+                if d == '"' || d == '\\' {
+                    stop = Some(d);
+                    break;
+                }
+                if (d as u32) <= 0x1f {
+                    return err("Invalid control character at", next);
+                }
+                next += 1;
+            }
+            let Some(c) = stop else { return err("Unterminated string starting at", begin) };
+            out.extend(&self.s[end..next]);
+            next += 1;
+            if c == '"' {
+                return Ok((out, next));
+            }
+            if next == self.len() {
+                return err("Unterminated string starting at", begin);
+            }
+            let esc = self.s[next];
+            if esc != 'u' {
+                end = next + 1;
+                out.push(match esc {
+                    '"' => '"',
+                    '\\' => '\\',
+                    '/' => '/',
+                    'b' => '\u{8}',
+                    'f' => '\u{c}',
+                    'n' => '\n',
+                    'r' => '\r',
+                    't' => '\t',
+                    _ => return err("Invalid \\escape", end - 2),
+                });
+                continue;
+            }
+            next += 1;
+            end = next + 4;
+            if end >= self.len() {
+                return err("Invalid \\uXXXX escape", next - 1);
+            }
+            let mut c = self.hex4(next, end)?;
+            if (0xD800..0xDC00).contains(&c) && end + 6 < self.len() && self.s[end] == '\\' && self.s[end + 1] == 'u' {
+                let c2 = self.hex4(end + 2, end + 6)?;
+                if (0xDC00..0xE000).contains(&c2) {
+                    c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+                    end += 6;
+                }
+            }
+            match char::from_u32(c) {
+                Some(ch) => out.push(ch),
+                None => {
+                    self.surrogate = true;
+                    out.push(char::REPLACEMENT_CHARACTER);
+                }
+            }
+        }
+    }
+
+    /// Four hex digits at `from..to`; the error points at the `u` of the escape (`to - 5`).
+    fn hex4(&self, from: usize, to: usize) -> Result<u32, ParseFail> {
+        let mut c = 0;
+        for i in from..to {
+            let Some(d) = self.at(i).and_then(hex_digit) else { return err("Invalid \\uXXXX escape", to - 5) };
+            c = (c << 4) | d;
+        }
+        Ok(c)
+    }
+
+    /// `_parse_object_unicode`, `idx` just after the `{`.
+    fn object(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
+        if depth > MAX_DEPTH {
+            return Err(ParseFail::TooDeep);
+        }
+        let mut idx = self.skip_ws(idx);
+        let mut items: Vec<(String, PyVal)> = Vec::new();
+        if self.at(idx) != Some('}') {
+            loop {
+                if self.at(idx) != Some('"') {
+                    return err("Expecting property name enclosed in double quotes", idx);
+                }
+                let (key, next) = self.string(idx + 1)?;
+                idx = self.skip_ws(next);
+                if self.at(idx) != Some(':') {
+                    return err("Expecting ':' delimiter", idx);
+                }
+                idx = self.skip_ws(idx + 1);
+                let (val, next) = self.value(idx, depth)?;
+                match items.iter_mut().find(|(k, _)| *k == key) {
+                    Some(slot) => slot.1 = val,
+                    None => items.push((key, val)),
+                }
+                idx = self.skip_ws(next);
+                if self.at(idx) == Some('}') {
+                    break;
+                }
+                if self.at(idx) != Some(',') {
+                    return err("Expecting ',' delimiter", idx);
+                }
+                idx = self.skip_ws(idx + 1);
+            }
+        }
+        Ok((PyVal::Dict(items), idx + 1))
+    }
+
+    /// `_parse_array_unicode`, `idx` just after the `[`.
+    fn array(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
+        if depth > MAX_DEPTH {
+            return Err(ParseFail::TooDeep);
+        }
+        let mut idx = self.skip_ws(idx);
+        let mut items = Vec::new();
+        if self.at(idx) != Some(']') {
+            loop {
+                let (val, next) = self.value(idx, depth)?;
+                items.push(val);
+                idx = self.skip_ws(next);
+                if self.at(idx) == Some(']') {
+                    break;
+                }
+                if self.at(idx) != Some(',') {
+                    return err("Expecting ',' delimiter", idx);
+                }
+                idx = self.skip_ws(idx + 1);
+            }
+        }
+        Ok((PyVal::List(items), idx + 1))
+    }
+}
+
+/// `json.loads(text)`; the flag says a lone surrogate was decoded (see `Scanner::surrogate`).
+pub fn parse(text: &str) -> Result<(PyVal, bool), ParseFail> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut scanner = Scanner { s: &chars, surrogate: false };
+    let start = scanner.skip_ws(0);
+    let (val, end) = scanner.value(start, 0)?;
+    let end = scanner.skip_ws(end);
+    if end != chars.len() {
+        return err("Extra data", end);
+    }
+    Ok((val, scanner.surrogate))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Output: Python's `json.dumps(..., ensure_ascii=False, separators=(",", ":"), allow_nan=False)`.
+
+/// `repr(float)`.
+pub fn float_repr(x: f64) -> String {
+    if x == 0.0 {
+        return if x.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
+    }
+    let sci = format!("{:e}", x.abs());
+    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
+    let exp: i32 = exp.parse().unwrap_or(0);
+    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    let decpt = exp + 1;
+    let sign = if x < 0.0 { "-" } else { "" };
+    let n = digits.len() as i32;
+    let body = if decpt <= -4 || decpt > 16 {
+        let (first, rest) = digits.split_at(1);
+        let point = if rest.is_empty() { String::new() } else { format!(".{rest}") };
+        format!("{first}{point}e{}{:02}", if exp < 0 { '-' } else { '+' }, exp.abs())
+    } else if decpt <= 0 {
+        format!("0.{}{digits}", "0".repeat((-decpt) as usize))
+    } else if decpt >= n {
+        format!("{digits}{}.0", "0".repeat((decpt - n) as usize))
+    } else {
+        let (int, frac) = digits.split_at(decpt as usize);
+        format!("{int}.{frac}")
+    };
+    format!("{sign}{body}")
+}
+
+/// A response value as JSON text; `Err` for NaN/Infinity (`allow_nan=False` -> a 500).
+pub fn dumps(v: &PyVal, out: &mut String) -> Result<(), ()> {
+    match v {
+        PyVal::Null => out.push_str("null"),
+        PyVal::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        PyVal::Int(digits) => out.push_str(digits),
+        PyVal::Float(f) if f.is_finite() => out.push_str(&float_repr(*f)),
+        PyVal::Float(_) => return Err(()),
+        PyVal::Str(s) => out.push_str(&serde_json::to_string(s).map_err(|_| ())?),
+        PyVal::List(items) => {
+            out.push('[');
+            for (i, item) in items.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                dumps(item, out)?;
+            }
+            out.push(']');
+        }
+        PyVal::Dict(items) => {
+            out.push('{');
+            for (i, (k, item)) in items.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&serde_json::to_string(k).map_err(|_| ())?);
+                out.push(':');
+                dumps(item, out)?;
+            }
+            out.push('}');
+        }
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------------
+// Validation errors.
+
+#[derive(Clone, Debug)]
+pub enum Loc {
+    Key(String),
+    Pos(usize),
+}
+
+/// One entry of FastAPI's 422 `detail`.
+#[derive(Clone, Debug)]
+pub struct VErr {
+    pub typ: &'static str,
+    pub loc: Vec<Loc>,
+    pub msg: &'static str,
+    pub input: PyVal,
+    /// Raw JSON text of `ctx`.
+    pub ctx: Option<String>,
+}
+
+impl VErr {
+    pub fn new(typ: &'static str, loc: &[Loc], msg: &'static str, input: PyVal) -> Self {
+        Self { typ, loc: loc.to_vec(), msg, input, ctx: None }
+    }
+}
+
+pub fn key(name: &str) -> Loc {
+    Loc::Key(name.to_string())
+}
+
+/// The 422 response for `errors`; a NaN/Infinity echoed back makes Python answer 500.
+pub fn unprocessable(errors: &[VErr]) -> Result<Response, ApiError> {
+    let mut out = String::from("{\"detail\":[");
+    for (i, e) in errors.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        let loc: Vec<String> = e
+            .loc
+            .iter()
+            .map(|l| match l {
+                Loc::Key(k) => serde_json::to_string(k).unwrap_or_default(),
+                Loc::Pos(p) => p.to_string(),
+            })
+            .collect();
+        let _ = write!(out, "{{\"type\":\"{}\",\"loc\":[{}],\"msg\":\"{}\",\"input\":", e.typ, loc.join(","), e.msg);
+        dumps(&e.input, &mut out).map_err(|()| ApiError::Internal("non-finite float in a validation error".into()))?;
+        if let Some(ctx) = &e.ctx {
+            let _ = write!(out, ",\"ctx\":{ctx}");
+        }
+        out.push('}');
+    }
+    out.push_str("]}");
+    Ok(json_response(StatusCode::UNPROCESSABLE_ENTITY, out))
+}
+
+pub fn json_response(status: StatusCode, body: String) -> Response {
+    (status, [(header::CONTENT_TYPE, "application/json")], Body::from(body)).into_response()
+}
+
+// ---------------------------------------------------------------------------------------------
+// The request body, as `fastapi/routing.py` reads it.
+
+#[derive(Debug)]
+pub enum ReqBody {
+    /// No body bytes: a required body parameter is "missing" (`input: null`).
+    Missing,
+    Json(PyVal),
+    /// A body whose content type is not JSON arrives as the raw bytes.
+    Raw(String),
+}
+
+
+/// `email.message` view of a content type: is it `application/json` or `application/*+json`?
+fn is_json_type(value: &str) -> bool {
+    let essence = value.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    match essence.split_once('/') {
+        Some(("application", sub)) => sub == "json" || sub.ends_with("+json"),
+        _ => false,
+    }
+}
+
+fn bad_body() -> Fail {
+    Fail::Reply(Box::new(ApiError::bad_request("There was an error parsing the body").into_response()))
+}
+
+/// The bytes `json.loads` would decode as UTF-8, or why not. UTF-16/32 (BOM or NUL pattern) and
+/// surrogate-bearing UTF-8 (`surrogatepass`) are left to the original.
+fn decode_json_bytes(bytes: &[u8]) -> Result<&str, Fail> {
+    let utf16_32_bom = bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) || bytes.starts_with(&[0, 0, 0xFE, 0xFF]);
+    let nul_pattern = match bytes {
+        [a, b, _, _, ..] | [a, b] => *a == 0 || *b == 0,
+        _ => false,
+    };
+    if utf16_32_bom || nul_pattern {
+        return Err(Fail::Delegate);
+    }
+    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
+    match std::str::from_utf8(bytes) {
+        Ok(text) => Ok(text),
+        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => Err(Fail::Delegate),
+        Err(_) => Err(bad_body()),
+    }
+}
+
+/// `fastapi/routing.py`: read the request body for a body parameter.
+pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, Fail> {
+    if bytes.is_empty() {
+        return Ok(ReqBody::Missing);
+    }
+    let content_type = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("");
+    if !content_type.is_empty() && !is_json_type(content_type) {
+        return Ok(ReqBody::Raw(String::from_utf8(bytes.to_vec()).map_err(|_| {
+            Fail::Api(ApiError::Internal("non-UTF-8 body echoed in a validation error".into()))
+        })?));
+    }
+    let text = decode_json_bytes(bytes)?;
+    match parse(text) {
+        Ok((_, true)) | Err(ParseFail::TooDeep) => Err(Fail::Delegate),
+        // `null` is not Undefined to FastAPI, but a None body counts as absent for a required parameter.
+        Ok((PyVal::Null, false)) => Ok(ReqBody::Missing),
+        Ok((val, false)) => Ok(ReqBody::Json(val)),
+        Err(ParseFail::IntTooLong) => Err(bad_body()),
+        Err(ParseFail::Json(JsonError { msg, pos })) => {
+            let mut e = VErr::new("json_invalid", &[key("body"), Loc::Pos(pos)], "JSON decode error", PyVal::Dict(vec![]));
+            e.ctx = Some(format!("{{\"error\":{}}}", serde_json::to_string(msg).unwrap_or_default()));
+            Err(invalid(&[e]))
+        }
+    }
+}
+
+/// A required model body: its fields as a dict, or the pydantic errors for "missing"/"not a dict".
+pub fn model_body(body: &ReqBody) -> Result<&[(String, PyVal)], Vec<VErr>> {
+    let at = [key("body")];
+    match body {
+        ReqBody::Missing => Err(vec![VErr::new("missing", &at, "Field required", PyVal::Null)]),
+        ReqBody::Json(PyVal::Dict(items)) => Ok(items),
+        ReqBody::Json(other) => Err(vec![model_attributes_type(&at, other.clone())]),
+        ReqBody::Raw(text) => Err(vec![model_attributes_type(&at, PyVal::Str(text.clone()))]),
+    }
+}
+
+fn model_attributes_type(loc: &[Loc], input: PyVal) -> VErr {
+    VErr::new("model_attributes_type", loc, "Input should be a valid dictionary or object to extract fields from", input)
+}
+
+pub fn field<'a>(items: &'a [(String, PyVal)], name: &str) -> Option<&'a PyVal> {
+    items.iter().find(|(k, _)| k == name).map(|(_, v)| v)
+}
+
+/// Field `name` of the dict `items` (at `loc`) is required.
+pub fn missing(loc: &[Loc], name: &str, whole: &[(String, PyVal)]) -> VErr {
+    let mut at = loc.to_vec();
+    at.push(key(name));
+    VErr::new("missing", &at, "Field required", PyVal::Dict(whole.to_vec()))
+}
+
+pub fn v_str(v: &PyVal, loc: &[Loc], name: &str) -> Result<String, VErr> {
+    match v {
+        PyVal::Str(s) => Ok(s.clone()),
+        other => {
+            let mut at = loc.to_vec();
+            at.push(key(name));
+            Err(VErr::new("string_type", &at, "Input should be a valid string", other.clone()))
+        }
+    }
+}
+
+/// pydantic lax `bool`.
+pub fn v_bool(v: &PyVal, at: &[Loc]) -> Result<bool, VErr> {
+    const PARSING: &str = "Input should be a valid boolean, unable to interpret input";
+    let parsing = || VErr::new("bool_parsing", at, PARSING, v.clone());
+    match v {
+        PyVal::Bool(b) => Ok(*b),
+        PyVal::Int(digits) => match digits.parse::<i64>() {
+            Ok(0) => Ok(false),
+            Ok(1) => Ok(true),
+            Ok(_) => Err(parsing()),
+            Err(_) => Err(VErr::new("bool_type", at, "Input should be a valid boolean", v.clone())),
+        },
+        PyVal::Float(f) if *f == 0.0 => Ok(false),
+        PyVal::Float(f) if *f == 1.0 => Ok(true),
+        PyVal::Float(f) if f.is_finite() && f.fract() == 0.0 => Err(parsing()),
+        PyVal::Str(s) => match s.to_lowercase().as_str() {
+            "0" | "off" | "f" | "false" | "n" | "no" => Ok(false),
+            "1" | "on" | "t" | "true" | "y" | "yes" => Ok(true),
+            _ => Err(parsing()),
+        },
+        other => Err(VErr::new("bool_type", at, "Input should be a valid boolean", other.clone())),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Path and query values.
+
+/// A parsed pydantic lax `int` from text: sign and canonical digits (any size).
+#[derive(Debug, PartialEq)]
+pub struct BigInt {
+    pub negative: bool,
+    pub digits: String,
+}
+
+impl BigInt {
+    pub fn to_i64(&self) -> Option<i64> {
+        let text = if self.negative { format!("-{}", self.digits) } else { self.digits.clone() };
+        text.parse().ok()
+    }
+
+    /// Compare with a small integer.
+    pub fn cmp_i64(&self, other: i64) -> std::cmp::Ordering {
+        match self.to_i64() {
+            Some(v) => v.cmp(&other),
+            None if self.negative => std::cmp::Ordering::Less,
+            None => std::cmp::Ordering::Greater,
+        }
+    }
+}
+
+pub enum IntFail {
+    Parsing,
+    TooLong,
+}
+
+/// pydantic-core lax `int` from a str: trimmed, optional sign, digits with single underscores
+/// between them, optionally `.` and only zeros (`"1.0"`); no exponent, no other digits.
+pub fn parse_int_str(raw: &str) -> Result<BigInt, IntFail> {
+    let s = raw.trim();
+    if s.len() > MAX_INT_DIGITS {
+        return Err(IntFail::TooLong);
+    }
+    let (negative, rest) = match s.as_bytes().first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let (int_part, frac) = match rest.split_once('.') {
+        Some((i, f)) => (i, Some(f)),
+        None => (rest, None),
+    };
+    if frac.is_some_and(|f| f.is_empty() || !f.bytes().all(|b| b == b'0')) {
+        return Err(IntFail::Parsing);
+    }
+    let groups: Vec<&str> = int_part.split('_').collect();
+    if groups.iter().any(|g| g.is_empty() || !g.bytes().all(|b| b.is_ascii_digit())) {
+        return Err(IntFail::Parsing);
+    }
+    let joined: String = groups.concat();
+    let trimmed = joined.trim_start_matches('0');
+    let digits = if trimmed.is_empty() { "0".to_string() } else { trimmed.to_string() };
+    Ok(BigInt { negative: negative && digits != "0", digits })
+}
+
+/// The `int_parsing` / `int_parsing_size` error for a path or query value.
+pub fn int_error(fail: &IntFail, loc: &[Loc], raw: &str) -> VErr {
+    match fail {
+        IntFail::Parsing => VErr::new(
+            "int_parsing",
+            loc,
+            "Input should be a valid integer, unable to parse string as an integer",
+            PyVal::Str(raw.to_string()),
+        ),
+        IntFail::TooLong => VErr::new(
+            "int_parsing_size",
+            loc,
+            "Unable to parse input string as an integer, exceeded maximum size",
+            PyVal::Str(raw.to_string()),
+        ),
+    }
+}
+
+/// `ge`/`le` bound errors for an int query parameter.
+pub fn int_bound_errors(value: &BigInt, ge: i64, le: i64, loc: &[Loc], raw: &str) -> Option<VErr> {
+    let input = PyVal::Str(raw.to_string());
+    if value.cmp_i64(ge).is_lt() {
+        let mut e = VErr::new("greater_than_equal", loc, "Input should be greater than or equal to 1", input);
+        e.ctx = Some(format!("{{\"ge\":{ge}}}"));
+        return Some(e);
+    }
+    if value.cmp_i64(le).is_gt() {
+        let mut e = VErr::new("less_than_equal", loc, "Input should be less than or equal to 200", input);
+        e.ctx = Some(format!("{{\"le\":{le}}}"));
+        return Some(e);
+    }
+    None
+}
+
+fn percent_decode(raw: &str, plus_is_space: bool) -> String {
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' if i + 2 < bytes.len() && bytes[i + 1].is_ascii_hexdigit() && bytes[i + 2].is_ascii_hexdigit() => {
+                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("00");
+                out.push(u8::from_str_radix(hex, 16).unwrap_or(0));
+                i += 3;
+            }
+            b'+' if plus_is_space => {
+                out.push(b' ');
+                i += 1;
+            }
+            b => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// A path segment as Starlette hands it to the endpoint (percent-decoded, bad UTF-8 replaced).
+pub fn decode_path_segment(raw: &str) -> String {
+    percent_decode(raw, false)
+}
+
+/// `request.query_params.get(name)`: `parse_qsl(keep_blank_values=True)`, the last value wins.
+pub fn query_param(query: Option<&str>, name: &str) -> Option<String> {
+    let mut found = None;
+    for pair in query.unwrap_or("").split('&').filter(|p| !p.is_empty()) {
+        let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
+        if percent_decode(k, true) == name {
+            found = Some(percent_decode(v, true));
+        }
+    }
+    found
+}
+
+// ---------------------------------------------------------------------------------------------
+// Running a handler with the whole request in hand, so it can hand the request to the original.
+
+/// Everything a handler reads from the request.
+pub struct Ctx {
+    pub state: AppState,
+    pub user: CurrentUser,
+    pub uri: Uri,
+    pub headers: HeaderMap,
+    pub body: Bytes,
+}
+
+impl Ctx {
+    pub fn query(&self, name: &str) -> Option<String> {
+        query_param(self.uri.query(), name)
+    }
+
+    /// The last path segment, decoded the way Starlette hands it over.
+    pub fn last_segment(&self) -> String {
+        decode_path_segment(self.uri.path().rsplit('/').next().unwrap_or(""))
+    }
+
+    pub fn body(&self) -> Result<ReqBody, Fail> {
+        read_body(&self.headers, &self.body)
+    }
+}
+
+/// Why a handler did not produce its normal answer.
+pub enum Fail {
+    Api(ApiError),
+    /// A ready response (a 422, a 400).
+    Reply(Box<Response>),
+    /// Let the Python original answer this request.
+    Delegate,
+}
+
+impl From<ApiError> for Fail {
+    fn from(e: ApiError) -> Self {
+        Fail::Api(e)
+    }
+}
+
+impl From<sqlx::Error> for Fail {
+    fn from(e: sqlx::Error) -> Self {
+        Fail::Api(e.into())
+    }
+}
+
+/// 422 with these errors (or the 500 Python answers when an error echoes NaN/Infinity).
+pub fn invalid(errors: &[VErr]) -> Fail {
+    unprocessable(errors).map_or_else(Fail::Api, |r| Fail::Reply(Box::new(r)))
+}
+
+pub fn json_ok(body: &serde_json::Value) -> Response {
+    json_response(StatusCode::OK, body.to_string())
+}
+
+/// Reads the request, runs `handler`, and turns its `Fail` into the right response.
+pub async fn serve<F, Fut>(state: AppState, user: CurrentUser, req: Request, handler: F) -> Response
+where
+    F: FnOnce(Ctx) -> Fut,
+    Fut: std::future::Future<Output = Result<Response, Fail>>,
+{
+    let (parts, body) = req.into_parts();
+    let Ok(body) = axum::body::to_bytes(body, usize::MAX).await else {
+        return (StatusCode::BAD_REQUEST, "unreadable request body").into_response();
+    };
+    let ctx = Ctx { state: state.clone(), user, uri: parts.uri.clone(), headers: parts.headers.clone(), body: body.clone() };
+    match handler(ctx).await {
+        Ok(response) => response,
+        Err(Fail::Reply(response)) => *response,
+        Err(Fail::Api(e)) => e.into_response(),
+        Err(Fail::Delegate) => {
+            let again = Request::from_parts(parts, Body::from(body));
+            crate::original::proxy(State(state.original.clone()), again).await
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn jerr(text: &str) -> (String, usize) {
+        match parse(text) {
+            Err(ParseFail::Json(JsonError { msg, pos })) => (msg.to_string(), pos),
+            other => panic!("expected a JSON error for {text:?}, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn json_errors_match_cpython() {
+        assert_eq!(jerr("not json"), ("Expecting value".into(), 0));
+        assert_eq!(jerr("{\"a\":1"), ("Expecting ',' delimiter".into(), 6));
+        assert_eq!(jerr("{\"a\" 1}"), ("Expecting ':' delimiter".into(), 5));
+        assert_eq!(jerr("{'a':1}"), ("Expecting property name enclosed in double quotes".into(), 1));
+        assert_eq!(jerr("{\"a\":1,}"), ("Expecting property name enclosed in double quotes".into(), 7));
+        assert_eq!(jerr("[1,]"), ("Expecting value".into(), 3));
+        assert_eq!(jerr("\"abc"), ("Unterminated string starting at".into(), 0));
+        assert_eq!(jerr("\"a\nb\""), ("Invalid control character at".into(), 2));
+        assert_eq!(jerr("\"\\x\""), ("Invalid \\escape".into(), 1));
+        assert_eq!(jerr("\"\\u12\""), ("Invalid \\uXXXX escape".into(), 2));
+        assert_eq!(jerr("1 2"), ("Extra data".into(), 2));
+        assert_eq!(jerr(""), ("Expecting value".into(), 0));
+    }
+
+    #[test]
+    fn json_values_match_cpython() {
+        let (v, s) = parse("{\"a\":1,\"b\":[1.5,-0,1e2,NaN],\"a\":\"x\"}").unwrap();
+        assert!(!s);
+        let PyVal::Dict(items) = v else { panic!() };
+        assert_eq!(items[0], ("a".into(), PyVal::Str("x".into())));
+        let PyVal::List(l) = &items[1].1 else { panic!() };
+        assert_eq!(l[1], PyVal::Int("0".into()));
+        assert_eq!(l[2], PyVal::Float(100.0));
+        assert!(matches!(l[3], PyVal::Float(f) if f.is_nan()));
+        assert_eq!(parse("\"\\ud83d\\ude00\"").unwrap().0, PyVal::Str("\u{1F600}".into()));
+        assert!(parse("\"\\ud800\"").unwrap().1);
+        assert_eq!(parse("12345678901234567890123").unwrap().0, PyVal::Int("12345678901234567890123".into()));
+    }
+
+    /// `json.dumps(v, ensure_ascii=False, separators=(",", ":"))`, NaN and Infinity as Python spells them.
+    fn dump_like_python(v: &PyVal) -> String {
+        match v {
+            PyVal::Float(f) if f.is_nan() => "NaN".into(),
+            PyVal::Float(f) if f.is_infinite() => (if *f > 0.0 { "Infinity" } else { "-Infinity" }).into(),
+            PyVal::List(items) => format!("[{}]", items.iter().map(dump_like_python).collect::<Vec<_>>().join(",")),
+            PyVal::Dict(items) => format!(
+                "{{{}}}",
+                items
+                    .iter()
+                    .map(|(k, v)| format!("{}:{}", serde_json::to_string(k).unwrap_or_default(), dump_like_python(v)))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            other => {
+                let mut out = String::new();
+                dumps(other, &mut out).expect("finite");
+                out
+            }
+        }
+    }
+
+    /// 4000 inputs (seeds and mutations) run through the real `json.loads`.
+    #[test]
+    fn parser_agrees_with_cpython_on_fixtures() {
+        let fixtures = include_str!("pyjson_fixtures.jsonl");
+        let mut checked = 0;
+        for line in fixtures.lines() {
+            let case: serde_json::Value = serde_json::from_str(line).expect("fixture line");
+            let input = case["in"].as_str().expect("input");
+            let got = parse(input);
+            if let Some(err) = case.get("err") {
+                let want = (err[0].as_str().unwrap_or(""), err[1].as_u64().unwrap_or(0) as usize);
+                match got {
+                    Err(ParseFail::Json(JsonError { msg, pos })) => assert_eq!((msg, pos), want, "{input:?}"),
+                    other => panic!("{input:?}: want error {want:?}, got {other:?}"),
+                }
+            } else if case.get("toolong").is_some() {
+                assert_eq!(got, Err(ParseFail::IntTooLong), "{input:?}");
+            } else if case.get("surrogate").is_some() {
+                assert!(matches!(got, Ok((_, true))), "{input:?}: {got:?}");
+            } else {
+                let (value, surrogate) = got.unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
+                assert!(!surrogate, "{input:?}");
+                assert_eq!(dump_like_python(&value), case["ok"].as_str().unwrap_or(""), "{input:?}");
+            }
+            checked += 1;
+        }
+        assert!(checked >= 4000);
+    }
+
+    #[test]
+    fn float_repr_is_python() {
+        for (x, want) in [
+            (1.0, "1.0"),
+            (-0.0, "-0.0"),
+            (1e16, "1e+16"),
+            (1e15, "1000000000000000.0"),
+            (1.5e-7, "1.5e-07"),
+            (0.0001, "0.0001"),
+            (0.00001, "1e-05"),
+            (123456789012345678.0, "1.2345678901234568e+17"),
+            (1.25, "1.25"),
+            (100.0, "100.0"),
+            (1e100, "1e+100"),
+        ] {
+            assert_eq!(float_repr(x), want);
+        }
+    }
+
+    #[test]
+    fn ints_follow_pydantic() {
+        let ok = |s: &str| parse_int_str(s).ok().and_then(|b| b.to_i64());
+        assert_eq!(ok("5"), Some(5));
+        assert_eq!(ok(" +1_0 "), Some(10));
+        assert_eq!(ok("1.00"), Some(1));
+        assert_eq!(ok("-0"), Some(0));
+        for bad in ["", "+", "1__0", "_1", "1_", "1.", ".0", "1.5", "1e1", "0x10", "١", "1.0_0"] {
+            assert!(parse_int_str(bad).is_err(), "{bad:?}");
+        }
+        assert_eq!(parse_int_str("99999999999999999999").ok().and_then(|b| b.to_i64()), None);
+    }
+
+    #[test]
+    fn bools_follow_pydantic() {
+        let at = [key("x")];
+        assert_eq!(v_bool(&PyVal::Str("TRUE".into()), &at).ok(), Some(true));
+        assert_eq!(v_bool(&PyVal::Float(-0.0), &at).ok(), Some(false));
+        assert_eq!(v_bool(&PyVal::Int("2".into()), &at).unwrap_err().typ, "bool_parsing");
+        assert_eq!(v_bool(&PyVal::Int("12345678901234567890".into()), &at).unwrap_err().typ, "bool_type");
+        assert_eq!(v_bool(&PyVal::Float(1.5), &at).unwrap_err().typ, "bool_type");
+        assert_eq!(v_bool(&PyVal::Float(1e16), &at).unwrap_err().typ, "bool_parsing");
+        assert_eq!(v_bool(&PyVal::Str(" yes".into()), &at).unwrap_err().typ, "bool_parsing");
+    }
+
+    #[test]
+    fn queries_decode_like_starlette() {
+        assert_eq!(query_param(Some("a=1&limit=2&limit=3"), "limit").as_deref(), Some("3"));
+        assert_eq!(query_param(Some("limit"), "limit").as_deref(), Some(""));
+        assert_eq!(query_param(Some("limit=%2B5+"), "limit").as_deref(), Some("+5 "));
+        assert_eq!(query_param(Some("limit=%FF"), "limit").as_deref(), Some("\u{FFFD}"));
+        assert_eq!(query_param(None, "limit"), None);
+    }
+
+    #[test]
+    fn json_content_types() {
+        assert!(is_json_type("application/json"));
+        assert!(is_json_type("Application/JSON; charset=utf-8"));
+        assert!(is_json_type("application/vnd.api+json"));
+        assert!(!is_json_type("text/json"));
+        assert!(!is_json_type("application/x-www-form-urlencoded"));
+    }
+}
