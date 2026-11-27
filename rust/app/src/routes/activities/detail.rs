@@ -494,7 +494,9 @@ pub async fn detail(
 
     let (wx_pace, wx_penalty, wx_description) = weather_pace_info(weather.as_ref(), get_f(&row, "avg_pace_min_km")?)?;
 
-    records::ensure_backfilled(&state, user.id).await?;
+    if !records::ensure_backfilled(&state, user.id).await? {
+        return Ok(original::proxy(State(state.original.clone()), req).await);
+    }
     let personal_records = records::for_activity(&state, user.id, id).await?;
 
     let f = |c: &str| get_f(&row, c).map(opt_f);

@@ -360,7 +360,10 @@ async fn backfill_distance_efforts(state: &AppState, user_id: i64) -> Result<i64
 }
 
 /// `ensure_records_backfilled`.
-pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<(), ApiError> {
+/// Whether the request may go on: `false` where the source raises midway through the re-mine. There the
+/// original answers from the half-built records of its open session (never committed), which cannot be
+/// reproduced here, so the caller hands the request to the original.
+pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<bool, ApiError> {
     let status: Option<(i64, Option<String>)> =
         sqlx::query_as("SELECT id, value FROM sync_status WHERE user_id = ? AND key = ? LIMIT 1")
             .bind(user_id)
@@ -372,7 +375,7 @@ pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<(), Api
         None => 0,
     };
     if current >= BACKFILL_VERSION {
-        return Ok(());
+        return Ok(true);
     }
     let has_history: Option<i64> =
         sqlx::query_scalar("SELECT id FROM activities WHERE user_id = ? AND started_at IS NOT NULL LIMIT 1")
@@ -382,14 +385,14 @@ pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<(), Api
     if has_history.is_some() {
         let updated = backfill_distance_efforts(state, user_id).await?;
         if updated >= DISTANCE_EFFORTS_CHUNK {
-            return Ok(()); // more activities likely still need recomputing
+            return Ok(true); // more activities likely still need recomputing
         }
         let mut tx = state.db.begin().await?;
         if rebuild(&mut tx, user_id).await? {
             tx.commit().await?;
         } else {
             tx.rollback().await?;
-            return Ok(()); // leave the version stale so the next request retries
+            return Ok(false);
         }
     }
     let now = clock::db_timestamp(clock::utc_now());
@@ -412,7 +415,7 @@ pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<(), Api
                 .await?;
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 #[cfg(test)]
