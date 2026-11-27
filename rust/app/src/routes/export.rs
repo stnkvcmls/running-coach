@@ -27,18 +27,18 @@ enum Format {
 }
 
 /// `format: str = Query("csv", pattern="^(csv|json)$")`.
-fn format_param(raw: Option<&str>) -> Result<Format, Response> {
+fn format_param(raw: Option<&str>) -> Result<Format, Vec<Value>> {
     let params = pyval::query_params(raw);
     match params.iter().find(|(k, _)| k == "format").map_or("csv", |(_, v)| v.as_str()) {
         "csv" => Ok(Format::Csv),
         "json" => Ok(Format::Json),
-        other => Err(unprocessable(vec![json!({
+        other => Err(vec![json!({
             "type": "string_pattern_mismatch",
             "loc": ["query", "format"],
             "msg": "String should match pattern '^(csv|json)$'",
             "input": other,
             "ctx": { "pattern": "^(csv|json)$" },
-        })])),
+        })]),
     }
 }
 
@@ -84,7 +84,7 @@ async fn export_activities(
 ) -> Result<Response, ApiError> {
     let format = match format_param(raw.as_deref()) {
         Ok(f) => f,
-        Err(r) => return Ok(r),
+        Err(errors) => return Ok(unprocessable(errors)),
     };
     let sql = format!("SELECT {SUMMARY_COLUMNS} FROM activities WHERE user_id = ? ORDER BY started_at DESC");
     let rows = sqlx::query(&sql).bind(user.id).fetch_all(&state.db).await?;
@@ -149,7 +149,7 @@ async fn export_insights(
 ) -> Result<Response, ApiError> {
     let format = match format_param(raw.as_deref()) {
         Ok(f) => f,
-        Err(r) => return Ok(r),
+        Err(errors) => return Ok(unprocessable(errors)),
     };
     let rows = sqlx::query(
         "SELECT id, created_at, trigger_type, trigger_id, content, summary, category FROM insights \

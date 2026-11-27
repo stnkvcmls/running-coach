@@ -73,16 +73,24 @@ fn weather_field<'a>(data: &'a Map<String, Value>, keys: &[&str]) -> Option<&'a 
     keys.iter().find_map(|k| data.get(*k).filter(|v| !v.is_null()))
 }
 
-/// `weather_pace_info`: `(adjusted pace, penalty s/km, description)`.
+/// `(adjusted pace, penalty s/km, description)`.
+type WeatherInfo = (Option<f64>, Option<f64>, Option<String>);
+
+/// `weather_pace_info`.
 pub fn weather_pace_info(
     weather: Option<&Value>,
     avg_pace: Option<f64>,
-) -> Result<(Option<f64>, Option<f64>, Option<String>), ApiError> {
+) -> Result<WeatherInfo, ApiError> {
     let none = Ok((None, None, None));
     let (Some(weather), Some(avg)) = (weather.filter(|w| truthy(w)), avg_pace) else { return none };
     let data = match weather {
         Value::Object(o) => o,
         Value::Array(_) => return none, // no key can be found in a list of dicts
+        // `"temp" in "text"` is a substring test: a hit then fails on `data["temp"]`.
+        Value::String(s) => {
+            let keys = ["temp", "temperature", "apparentTemperature", "dewPoint", "dew_point"];
+            return if keys.iter().any(|k| s.contains(k)) { fail("weather text") } else { none };
+        }
         _ => return fail("weather of an unsupported type"),
     };
     let (raw_temp, raw_dp) = (weather_field(data, &["temp", "temperature", "apparentTemperature"]), weather_field(data, &["dewPoint", "dew_point"]));
