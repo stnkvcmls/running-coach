@@ -1,0 +1,3 @@
+# plan group: GET /strength-routines
+GET /api/v1/strength-routines
+GET /api/v1/strength-routines?x=1

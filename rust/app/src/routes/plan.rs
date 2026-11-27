@@ -1,0 +1,55 @@
+//! Training plan reads (`app/routers/plan.py`): the plan, realignment status, the season plan
+//! and the strength routine catalogue.
+//!
+//! Stays proxied to the original (they call an AI provider or Garmin): `POST /training-plan/generate`,
+//! `POST /training-plan/adapt-day`, `POST /training-plan/realign`,
+//! `POST /training-plan/days/{id}/briefing`, `POST /training-plan/days/{id}/push-to-garmin`.
+
+use axum::extract::State;
+use axum::response::Response;
+use axum::routing::get;
+use axum::Router;
+use chrono::NaiveDate;
+use serde_json::Value;
+
+use super::or_original;
+use crate::clock;
+use crate::config::Settings;
+use crate::state::AppState;
+
+pub mod pyparse;
+pub mod strength;
+
+pub fn routes() -> Router<AppState> {
+    Router::new().route("/api/v1/strength-routines", or_original(get(strength_routines)))
+}
+
+/// `app/utils.py::local_today`: today's date in the configured `TIMEZONE`; an unknown zone
+/// falls back to the system date (UTC here, as the clock is pinned in UTC).
+pub fn local_today(settings: &Settings) -> NaiveDate {
+    let now = clock::utc_now();
+    match settings.timezone.parse::<chrono_tz::Tz>() {
+        Ok(tz) => now.and_utc().with_timezone(&tz).date_naive(),
+        Err(_) => now.date(),
+    }
+}
+
+async fn strength_routines(State(_state): State<AppState>) -> Response {
+    pyparse::json_response(&Value::Array(strength::catalogue()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn local_today_uses_the_zone() {
+        let mut settings = Settings::from_env();
+        settings.timezone = "UTC".into();
+        let utc = local_today(&settings);
+        settings.timezone = "Pacific/Kiritimati".into();
+        assert!(local_today(&settings) >= utc);
+        settings.timezone = "Not/AZone".into();
+        assert_eq!(local_today(&settings), utc);
+    }
+}
