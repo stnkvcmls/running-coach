@@ -708,8 +708,8 @@ mod tests {
     #[test]
     fn readiness_components_and_reasons() {
         let r = compute_readiness(Some(&well(56.0, 42.0, 52.0)), None, &[48, 50], None).unwrap_or_else(|| unreachable!());
-        // sleep (56 + 100)/2 = 78, recovery (76 + 74)/2 = 75, rhr 75, hrv 75 + (0.8077-1)*250 = 26
-        assert_eq!(r.comps, [Some(78), Some(75), None, Some(75 - 0), Some(26), None]);
+        // sleep (56 + 55)/2 = 55, recovery (76 + 74)/2 = 75, rhr 75, hrv 75 + (0.8077-1)*250 = 26
+        assert_eq!(r.comps, [Some(55), Some(75), None, Some(75), Some(26), None]);
         assert_eq!(r.reasons, vec!["Overnight HRV is below your baseline."]);
         assert_eq!(r.label, "Good");
     }

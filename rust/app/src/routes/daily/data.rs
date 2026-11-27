@@ -134,6 +134,27 @@ impl Act {
         }
     }
 
+    #[cfg(test)]
+    pub fn blank(id: i64) -> Self {
+        Self {
+            id,
+            garmin_id: None,
+            activity_type: None,
+            name: None,
+            started_at: None,
+            duration_sec: None,
+            distance_m: None,
+            avg_hr: None,
+            max_hr: None,
+            avg_pace_min_km: None,
+            calories: None,
+            elevation_gain: None,
+            workout_tag: None,
+            matched_plan_day_id: None,
+            personal_records: None,
+        }
+    }
+
     pub fn to_value(&self) -> Result<Value, Reject> {
         Ok(json!({
             "id": self.id,

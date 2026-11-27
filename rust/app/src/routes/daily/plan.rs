@@ -208,7 +208,7 @@ pub fn suggest_adaptation(
     }
 
     if wtype == "easy" && ready.score >= 86 && !risk_high {
-        let suggested = target.map(|t| (t * 1.15).min(t + 2000.0).round_ties_even() as i64);
+        let suggested = target.map(|t| (t * (1.0 + 0.15)).min(t + 2000.0).round_ties_even() as i64);
         return Some(suggestion(
             plan,
             "upgrade",
@@ -239,7 +239,7 @@ mod tests {
     }
 
     fn act(id: i64, kind: &str, dist: f64, started: &str) -> Act {
-        let mut a = Act::from_row_default(id);
+        let mut a = Act::blank(id);
         a.activity_type = Some(kind.to_string());
         a.distance_m = Some(dist);
         a.started_at = Some(started.to_string());

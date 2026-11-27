@@ -12,7 +12,7 @@ use crate::error::ApiError;
 /// What a handler can fail with: an `ApiError`, or a ready-made response (422 with pydantic's body).
 pub enum Reject {
     Api(ApiError),
-    Resp(Response),
+    Resp(Box<Response>),
 }
 
 impl From<ApiError> for Reject {
@@ -31,7 +31,7 @@ impl IntoResponse for Reject {
     fn into_response(self) -> Response {
         match self {
             Self::Api(e) => e.into_response(),
-            Self::Resp(r) => r,
+            Self::Resp(r) => *r,
         }
     }
 }
@@ -77,9 +77,9 @@ pub fn field_error(kind: &str, loc: &[Loc], msg: &str, input_json: &str, ctx: Op
 
 pub fn unprocessable(errors: &[String]) -> Reject {
     let body = format!("{{\"detail\":[{}]}}", errors.join(","));
-    Reject::Resp(
+    Reject::Resp(Box::new(
         (StatusCode::UNPROCESSABLE_ENTITY, [("content-type", "application/json")], body).into_response(),
-    )
+    ))
 }
 
 // ---- query strings and path segments ----------------------------------------------------------
@@ -92,7 +92,7 @@ pub fn percent_decode(s: &str, plus: bool) -> String {
     while i < b.len() {
         match b[i] {
             b'+' if plus => out.push(b' '),
-            b'%' if i + 2 < b.len() + 0 && b[i + 1].is_ascii_hexdigit() && b[i + 2].is_ascii_hexdigit() => {
+            b'%' if i + 2 < b.len() && b[i + 1].is_ascii_hexdigit() && b[i + 2].is_ascii_hexdigit() => {
                 let h = std::str::from_utf8(&b[i + 1..i + 3]).unwrap_or("00");
                 out.push(u8::from_str_radix(h, 16).unwrap_or(0));
                 i += 2;
@@ -809,8 +809,17 @@ fn checkin_int(name: &'static str, v: Option<&J>) -> Result<Option<i64>, Option<
                 None,
             )));
         }
-        J::Float(x) if x.abs() < 1e30 => Int::Small(*x as i128),
-        J::Float(x) => Int::Huge { neg: *x < 0.0 },
+        // A whole float beyond the i64 range is refused by pydantic's float-to-int path.
+        J::Float(x) if *x >= 9_223_372_036_854_775_808.0 || *x < -9_223_372_036_854_775_808.0 => {
+            return Err(Some(field_error(
+                "int_parsing_size",
+                &loc,
+                "Unable to parse input string as an integer, exceeded maximum size",
+                &input()?,
+                None,
+            )));
+        }
+        J::Float(x) => Int::Small(*x as i128),
         J::Str(s, lone) => match str_to_int(s) {
             Ok(i) => i,
             Err(_) if *lone => return Err(None),
@@ -1032,7 +1041,19 @@ mod tests {
         assert!(outcome("{\"soreness_note\": 5}").starts_with("resp 422"));
         assert!(outcome("null").starts_with("resp 422"));
         assert!(outcome("{\"a\": 1}").contains("soreness: None"));
-        assert!(outcome("\u{ff}").starts_with("api Http(400"));
+        let bad = parse_checkin_body(b"{\"a\":\"\xff\"}", None);
+        assert!(matches!(bad, BodyOutcome::Reject(Reject::Api(ApiError::Http(StatusCode::BAD_REQUEST, _)))));
+        assert!(matches!(parse_checkin_body(b"\xff\xfe{\x00}\x00", None), BodyOutcome::Proxy));
+    }
+
+    #[test]
+    fn local_today_follows_the_timezone_setting() {
+        let utc = local_today("UTC");
+        let ahead = local_today("Pacific/Kiritimati"); // UTC+14
+        let behind = local_today("Pacific/Pago_Pago"); // UTC-11
+        assert!((ahead - utc).num_days() == 0 || (ahead - utc).num_days() == 1);
+        assert!((utc - behind).num_days() == 0 || (utc - behind).num_days() == 1);
+        assert_eq!(local_today("Not/AZone"), utc);
     }
 
     #[test]

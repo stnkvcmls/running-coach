@@ -128,7 +128,8 @@ async fn calendar_week(State(state): State<AppState>, user: CurrentUser, uri: Ur
 async fn calendar_event(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     let seg = percent_decode(req.uri().path().rsplit('/').next().unwrap_or(""), false);
     if seg.contains('/') {
-        return crate::original::proxy(State(state.original.clone()), req).await;
+        // Starlette decodes %2F before routing: no route matches, the API catch-all answers.
+        return ApiError::not_found("Not found").into_response();
     }
     let id = match int_param("path", "event_id", &seg, None, None) {
         Err(e) => return unprocessable(&[e]).into_response(),

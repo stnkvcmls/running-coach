@@ -27,7 +27,7 @@ pub(super) mod validate;
 use data::{Act, categorize, checkin_value, date_str, event_value, f, i, insight_value, km1, midnight, parse_date_col, py_sum, s, summary_value};
 use load::{Taps, Wellness};
 use validate::{
-    BodyOutcome, Int, Loc, Reject, add_days, field_error, int_param, local_today, parse_checkin_body, parse_query,
+    BodyOutcome, Int, Reject, add_days, int_param, local_today, parse_checkin_body, parse_query,
     percent_decode, py_strip, query_last, strptime_ymd, unprocessable,
 };
 
@@ -535,7 +535,8 @@ async fn daily_detail(State(state): State<AppState>, user: CurrentUser, req: Req
         Ok(v) => v,
         Err(r) => return r.into_response(),
     }) else {
-        return proxy(&state, req).await;
+        // Starlette decodes %2F before routing: no route matches, the API catch-all answers.
+        return ApiError::not_found("Not found").into_response();
     };
     match detail_body(&state, user.id, id).await {
         Ok(v) => Json(v).into_response(),
@@ -630,7 +631,7 @@ fn job_value(r: &sqlx::sqlite::SqliteRow) -> Result<Value, Reject> {
 async fn get_job(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     let id = match path_id("job_id", path_segment(req.uri())) {
         Ok(Some(id)) => id,
-        Ok(None) => return proxy(&state, req).await,
+        Ok(None) => return ApiError::not_found("Not found").into_response(),
         Err(r) => return r.into_response(),
     };
     let result: Result<Value, Reject> = async {
@@ -723,10 +724,5 @@ mod tests {
         assert_eq!(parse_date_param(Some(""), today), today);
         assert_eq!(parse_date_param(None, today), today);
         assert_eq!(parse_date_param(Some("2026-06-10"), today), NaiveDate::from_ymd_opt(2026, 6, 10).unwrap_or_default());
-    }
-
-    #[allow(dead_code)]
-    fn unused(_: &[&str]) -> String {
-        field_error("x", &[Loc::S("y")], "m", "null", None)
     }
 }

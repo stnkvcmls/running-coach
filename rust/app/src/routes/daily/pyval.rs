@@ -7,7 +7,7 @@
 
 #![allow(dead_code)]
 
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
 const MAX_SAFE_INT: i64 = 9_007_199_254_740_991;
 /// Nesting depth at which Python's JSON decoder gives up with a `RecursionError` (approximate).
@@ -742,7 +742,7 @@ pub(super) fn parse_step_target(step: &[(String, Py)]) -> Result<(&'static str, 
 }
 
 /// One pydantic field error, rendered the way `ValidationError.__str__` does.
-struct FieldError {
+pub(super) struct FieldError {
     field: &'static str,
     msg: &'static str,
     kind: &'static str,
