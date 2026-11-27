@@ -6,7 +6,7 @@ States: open | claimed by <session> <date> | done
 
 ## Setup
 - [x] Branch feat/rust-rewrite, DECISIONS.md, GLOSSARY.md, MAP.md (2026-11-27)
-- [~] Research (rust/research/*.md): anthropic, gemini, apscheduler, pytz, garminconnect written by Gemini (UNVERIFIED, read before porting units that depend on them); fernet, jwt-cloudflare-access, web-push NOT written (agy run denied) - open
+- [~] Research (rust/research/*.md): anthropic, gemini, apscheduler, pytz, garminconnect written by Gemini (UNVERIFIED, read before porting units that depend on them); fernet, jwt-cloudflare-access, web-push written 2026-11-27 (repo-usage facts and crate versions checked against the code and crates.io; feature-flag/API-behaviour claims such as jsonwebtoken `rust_crypto` and the web-push error mapping NOT yet verified - check before the auth/push units)
 - [x] app record + replay original: 120/120, stable (2026-11-27); see ADR-010, rust/tools/record.sh
 - [x] app front-door: `rust/app` axum proxy, replay 120/120, fallback 100% (2026-11-27)
 

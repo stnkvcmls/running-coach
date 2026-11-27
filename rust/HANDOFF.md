@@ -5,7 +5,7 @@
 **Next:** claim a first router group in MAP.md and port it (suggested order: pure-logic modules `training_load`, `pacing`, `intensity`, `threshold`, `adherence`, `nutrition`, `records`, `streams`, `plan_days`, `utils`, then persistence/models, then routers).
 
 **Open / blocked**
-- Research NOT written (agy run denied): `fernet.md`, `jwt-cloudflare-access.md`, `web-push.md`. Needed before auth, Garmin-credential and push routes. Do not port those without them.
+- Research written by Gemini 2026-11-27: `fernet.md`, `jwt-cloudflare-access.md`, `web-push.md`. Repo facts and crate versions verified; crate feature/API-behaviour claims are not. Verify the ones you rely on before auth, Garmin-credential and push routes.
 - Written by Gemini, UNVERIFIED beyond a spot-check of the scheduler table: `anthropic.md`, `gemini.md`, `apscheduler.md`, `pytz.md`, `garminconnect.md`. Read the one you depend on and check its citations; docs.rs claims (tokio-cron-scheduler weekday numbering, chrono-tz `case-insensitive`, MissedTickBehavior) were not verified.
 - Gemini (agy) works only in `--mode accept-edits` with no shell; `--yolo` was refused by the permission classifier. Use it for file-writing tasks, not for anything that needs commands.
 - Garmin/AI/push/weather paths are not exercised by the recording (no creds; ADR-010).
