@@ -1,3 +1,6 @@
 # Recorded app cases are compared byte for byte; never convert line endings.
 rust/app-cases/** -text
 rust/tools/inputs.jsonl -text
+rust/*-rs/cases.jsonl -text
+rust/*-rs/recorded-from.json -text
+rust/*-rs/test-inputs.jsonl -text
