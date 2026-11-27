@@ -34,9 +34,18 @@ use axum::Router;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/ai-config", or_original(post(set_ai_config)))
+        .route("/api/v1/ai-config", ai_config_post())
         .route("/api/v1/athlete-profile", or_original(get(get_profile).post(set_profile)))
         .route("/api/v1/zones", or_original(get(get_zones).put(put_zones)))
+}
+
+/// `GET /ai-config` lives in `account`, whose route already carries the proxy fallback, and axum
+/// refuses to merge two method routers that both have one. So this route has none while the
+/// account group is mounted; with the account group sent back to the original
+/// (`RC_ORIGINAL_ACCOUNT`) it needs its own so GET is not answered 405.
+fn ai_config_post() -> axum::routing::MethodRouter<AppState> {
+    let route = post(set_ai_config);
+    if super::killed("account") { or_original(route) } else { route }
 }
 
 // ---------------------------------------------------------------- request bodies

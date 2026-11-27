@@ -17,6 +17,7 @@ Environment: RC_VENV overrides the folder holding the project's virtualenv (work
 import argparse
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -25,6 +26,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,10 +101,31 @@ def parse_requests(path: Path):
     return out
 
 
+_TS = re.compile(rb"(\d{4}-\d\d-\d\d)([T ])(\d\d:\d\d:\d\d)(\.\d+)?")
+
+
+def mask_now(answer):
+    """Replace timestamps in [PIN, PIN + 1h) with [now]; seed-data timestamps stay literal."""
+    status, ctype, body = answer
+    start = datetime.strptime(PIN, "%Y-%m-%d %H:%M:%S")
+
+    def swap(m):
+        try:
+            at = datetime.strptime(f"{m.group(1).decode()} {m.group(3).decode()}", "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return m.group(0)
+        return b"[now]" if start <= at < start + timedelta(hours=1) else m.group(0)
+
+    return status, ctype, _TS.sub(swap, body)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("requests")
     ap.add_argument("--show", type=int, default=5, help="differences to print in full")
+    ap.add_argument("--mask-now", action="store_true",
+                    help="treat timestamps within an hour after the pinned clock as equal: both servers tick "
+                         "from the pin but started at different moments, so 'now' differs by seconds")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     args = ap.parse_args()
     reqs = parse_requests(Path(args.requests))
@@ -133,6 +156,8 @@ def main():
             after = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             served_by_rust = after == before
             rust_served += served_by_rust
+            if args.mask_now:
+                a, b = mask_now(a), mask_now(b)
             if a != b:
                 diffs.append((method, path, body, a, b, served_by_rust))
         print(f"{len(reqs)} requests: {len(reqs) - len(diffs)} identical, {len(diffs)} different; "

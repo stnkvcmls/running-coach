@@ -1,0 +1,168 @@
+# Requests for the "profile" group. Run with --mask-now (POSTs stamp "now", which differs between the two servers):
+#   .venv2/Scripts/python.exe rust/tools/compare_routes.py rust/tools/requests/profile.txt --mask-now
+# GET /health-detail stays with the original (in-memory canary state): one request to prove it still answers alike.
+
+GET /api/v1/health-detail
+GET /api/v1/ai-config
+GET /api/v1/athlete-profile
+GET /api/v1/zones
+
+# --- ai-config POST: valid, repeat (no-op), switch, 400s
+POST /api/v1/ai-config {"provider": "claude", "model": "claude-sonnet-4-6"}
+GET /api/v1/ai-config
+POST /api/v1/ai-config {"provider": "gemini", "model": "gemini-2.5-flash"}
+GET /api/v1/ai-config
+POST /api/v1/ai-config {"provider": "gemini", "model": "gemini-2.5-flash"}
+POST /api/v1/ai-config {"provider": "claude", "model": "claude-opus-4-8", "extra": [1, 2]}
+GET /api/v1/ai-config
+POST /api/v1/ai-config {"provider": "nope", "model": "x"}
+POST /api/v1/ai-config {"provider": "claude", "model": "gemini-2.5-flash"}
+POST /api/v1/ai-config {"provider": "", "model": ""}
+POST /api/v1/ai-config {"provider": "claué", "model": "éè"}
+POST /api/v1/ai-config {"provider": "claude", "model": "x\"y\\z"}
+GET /api/v1/ai-config
+
+# --- ai-config POST: 422 shapes
+POST /api/v1/ai-config
+POST /api/v1/ai-config {}
+POST /api/v1/ai-config []
+POST /api/v1/ai-config "x"
+POST /api/v1/ai-config null
+POST /api/v1/ai-config 5
+POST /api/v1/ai-config true
+POST /api/v1/ai-config 1.5
+POST /api/v1/ai-config {"provider": null, "model": 5}
+POST /api/v1/ai-config {"provider": true, "model": 1.5}
+POST /api/v1/ai-config {"provider": ["a"], "model": {"a": 1, "b": [1, 2.5, null, "s"]}}
+POST /api/v1/ai-config {"provider": "claude"}
+POST /api/v1/ai-config {"model": "claude-opus-4-8", "other": 1.0}
+POST /api/v1/ai-config {"provider": 1e22, "model": 0.00001}
+POST /api/v1/ai-config {"provider": 12345678901234567890, "model": -0}
+POST /api/v1/ai-config {"provider": "claude", "provider": 5, "model": "x"}
+
+# --- ai-config POST: invalid JSON (positions and messages)
+POST /api/v1/ai-config {bad
+POST /api/v1/ai-config {"provider": "claude", "model": "x",}
+POST /api/v1/ai-config {"provider": "claude" "model": "x"}
+POST /api/v1/ai-config {"provider" "claude"}
+POST /api/v1/ai-config {"provider": }
+POST /api/v1/ai-config {"provider": "claude
+POST /api/v1/ai-config {"provider": "cl\xaude"}
+POST /api/v1/ai-config {"provider": "claude"} trailing
+POST /api/v1/ai-config [1,]
+POST /api/v1/ai-config [01]
+POST /api/v1/ai-config nul
+POST /api/v1/ai-config {"é": 1, "b" 2}
+POST /api/v1/ai-config {"a": "\u12G4"}
+POST /api/v1/ai-config {"a": 1.}
+POST /api/v1/ai-config {"a": -}
+POST /api/v1/ai-config '{"provider": "claude"}'
+POST /api/v1/ai-config {"provider": NaN, "model": "x"}
+POST /api/v1/ai-config {"provider": "\ud800", "model": "x"}
+GET /api/v1/ai-config
+
+# --- athlete-profile POST: no-ops keep updated_at
+POST /api/v1/athlete-profile {}
+GET /api/v1/athlete-profile
+POST /api/v1/athlete-profile {"max_hr": 190, "resting_hr": 48}
+POST /api/v1/athlete-profile {"name": "Someone Else", "date_of_birth": "2000-01-01", "weight_kg": 90.5}
+POST /api/v1/athlete-profile {"threshold_hr": 170.0, "weekly_mileage_km": null, "unknown": {"a": 1}}
+GET /api/v1/athlete-profile
+
+# --- athlete-profile POST: changes
+POST /api/v1/athlete-profile {"max_hr": 186, "resting_hr": 50, "runs_per_week": 5}
+GET /api/v1/athlete-profile
+POST /api/v1/athlete-profile {"goal_race": "Valencia Marathon", "goal_race_date": "2026-12-06", "injury_history": "", "available_days": "[\"Mon\",\"Wed\",\"Sun\"]", "long_run_day": "Sunday", "race_times_json": "{\"marathon\":\"3:30:00\"}"}
+POST /api/v1/athlete-profile {"training_volume": "steady", "difficulty": "balanced", "running_ability": "advanced", "elevation_profile": "rolling", "weekly_mileage_km": 62.5, "longest_run_km": 32, "target_weekly_km": 70}
+POST /api/v1/athlete-profile {"threshold_pace_min_km": 4.25, "threshold_hr": 172, "threshold_power": 310}
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_hr": null, "goal_race": null, "training_preferences": "café ☃ \"quoted\" back\\slash \u0001 tab\t"}
+GET /api/v1/athlete-profile
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_pace_min_km": null, "threshold_power": null}
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_pace_min_km": 0, "threshold_hr": 0, "threshold_power": 0}
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_pace_min_km": -4.3, "threshold_hr": -170, "threshold_power": -300}
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_pace_min_km": 4.3, "threshold_hr": 170, "threshold_power": 300}
+GET /api/v1/zones
+
+# --- athlete-profile POST: lax coercions pydantic accepts
+POST /api/v1/athlete-profile {"max_hr": "188", "resting_hr": " 49 ", "runs_per_week": true, "threshold_power": "00305"}
+POST /api/v1/athlete-profile {"max_hr": 190.0, "weekly_mileage_km": "55.5", "longest_run_km": ".5", "target_weekly_km": "7."}
+POST /api/v1/athlete-profile {"threshold_pace_min_km": 5, "weekly_mileage_km": true, "longest_run_km": false}
+POST /api/v1/athlete-profile {"max_hr": "+12", "resting_hr": "-0", "runs_per_week": "5.0"}
+POST /api/v1/athlete-profile {"target_weekly_km": 1e22, "longest_run_km": 1e-7, "weekly_mileage_km": 123456789012345678}
+POST /api/v1/athlete-profile {"threshold_hr": 1e3, "max_hr": 99999999999999999999}
+POST /api/v1/athlete-profile {"weight_kg": NaN, "name": "x"}
+POST /api/v1/athlete-profile {"weight_kg": "nan"}
+POST /api/v1/athlete-profile {"max_hr": "1e3"}
+POST /api/v1/athlete-profile {"date_of_birth": "2026-06-23T00:00:00", "goal_race_date": "2027-01-01"}
+GET /api/v1/athlete-profile
+
+# --- athlete-profile POST: 422 shapes
+POST /api/v1/athlete-profile
+POST /api/v1/athlete-profile []
+POST /api/v1/athlete-profile null
+POST /api/v1/athlete-profile "x"
+POST /api/v1/athlete-profile {"name": 5, "weight_kg": "abc", "threshold_hr": 1.5, "max_hr": "170x", "date_of_birth": "nope", "runs_per_week": [], "goal_race": ["x"], "target_weekly_km": {"a": 1}}
+POST /api/v1/athlete-profile {"threshold_hr": [], "max_hr": {}, "resting_hr": "", "runs_per_week": " "}
+POST /api/v1/athlete-profile {"weight_kg": [], "threshold_pace_min_km": {}, "weekly_mileage_km": "", "longest_run_km": "x y", "target_weekly_km": "1,5"}
+POST /api/v1/athlete-profile {"date_of_birth": [], "goal_race_date": {}}
+POST /api/v1/athlete-profile {"date_of_birth": true, "goal_race_date": 5}
+POST /api/v1/athlete-profile {"date_of_birth": "", "goal_race_date": "2026-02-30"}
+POST /api/v1/athlete-profile {"date_of_birth": "0000-01-01", "goal_race_date": "20260623"}
+POST /api/v1/athlete-profile {"runs_per_week": 5.5, "threshold_hr": -0.5, "max_hr": 1e30}
+POST /api/v1/athlete-profile {"name": "dup", "name": 5}
+POST /api/v1/athlete-profile {"name": 7, "goal_race": 8, "injury_history": 9, "weekly_availability": 1.5, "training_preferences": true, "training_volume": [], "difficulty": {}, "running_ability": 1, "elevation_profile": 2, "available_days": 3, "long_run_day": 4, "race_times_json": 5}
+POST /api/v1/athlete-profile {bad
+POST /api/v1/athlete-profile {"max_hr": 1,}
+POST /api/v1/athlete-profile {"name": "unterminated
+GET /api/v1/athlete-profile
+
+# --- zones PUT: sequences
+GET /api/v1/zones
+PUT /api/v1/zones {"zones": []}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 1, "zone_name": "Easy Jog", "zone_color": "#111111"}]}
+GET /api/v1/zones
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 2, "min_pct": 80, "max_pct": 91.5}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "pace", "zone_number": 1, "min_pct": null}, {"zone_type": "power", "zone_number": 5, "max_pct": 120.25, "zone_name": "Sprint"}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 3, "min_pct": 90.123456, "max_pct": 95.05}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 3, "zone_name": null, "zone_color": null, "min_pct": null}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 4, "zone_name": ""}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 4, "zone_name": "twice"}, {"zone_type": "hr", "zone_number": 4, "zone_name": "again", "max_pct": 100}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "swim", "zone_number": 1, "zone_name": "ghost"}, {"zone_type": "hr", "zone_number": 99, "zone_name": "ghost"}, {"zone_type": "hr", "zone_number": -1}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 5.0, "zone_name": "Five"}, {"zone_type": "hr", "zone_number": "2", "zone_color": "#abcdef"}, {"zone_type": "pace", "zone_number": true, "zone_name": "One"}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 1, "min_pct": "81", "max_pct": " 82.5 "}], "extra": 1}
+GET /api/v1/zones
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 1, "min_pct": 1e22, "max_pct": 0.00001}]}
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_hr": 0}
+GET /api/v1/zones
+POST /api/v1/athlete-profile {"threshold_hr": 171, "threshold_pace_min_km": 4.37, "threshold_power": 299}
+GET /api/v1/zones
+PUT /api/v1/zones {"zones": [{"zone_type": "pace", "zone_number": 3, "min_pct": 100.5, "max_pct": 106.7}]}
+GET /api/v1/zones
+
+# --- zones PUT: 422 shapes and fallbacks
+PUT /api/v1/zones
+PUT /api/v1/zones {}
+PUT /api/v1/zones []
+PUT /api/v1/zones null
+PUT /api/v1/zones 5
+PUT /api/v1/zones {"zones": null}
+PUT /api/v1/zones {"zones": {}}
+PUT /api/v1/zones {"zones": "x"}
+PUT /api/v1/zones {"zones": [1, "a", null, [], true, 2.5]}
+PUT /api/v1/zones {"zones": [{}]}
+PUT /api/v1/zones {"zones": [{"zone_type": 1, "zone_number": "x", "zone_name": 5, "zone_color": [], "min_pct": "abc", "max_pct": []}]}
+PUT /api/v1/zones {"zones": [{"zone_type": null, "zone_number": null}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 1.5}, {"zone_type": "hr"}, {"zone_number": 1}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 1, "min_pct": "nan"}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 1, "max_pct": NaN}]}
+PUT /api/v1/zones {"zones": [{"zone_type": "hr", "zone_number": 99999999999999999999}]}
+PUT /api/v1/zones {bad
+PUT /api/v1/zones {"zones": [}
+GET /api/v1/zones
+GET /api/v1/athlete-profile
