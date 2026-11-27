@@ -472,13 +472,6 @@ pub enum ReqBody {
     Raw(String),
 }
 
-pub enum BodyFail {
-    /// Answer with this (422 `json_invalid`, 400 "There was an error parsing the body", ...).
-    Reply(Result<Response, ApiError>),
-    /// A case this port does not follow (UTF-16/32 bodies, lone surrogates, extreme nesting):
-    /// the original answers it.
-    Delegate,
-}
 
 /// `email.message` view of a content type: is it `application/json` or `application/*+json`?
 fn is_json_type(value: &str) -> bool {
@@ -489,43 +482,43 @@ fn is_json_type(value: &str) -> bool {
     }
 }
 
-fn bad_body() -> BodyFail {
-    BodyFail::Reply(Ok(ApiError::bad_request("There was an error parsing the body").into_response()))
+fn bad_body() -> Fail {
+    Fail::Reply(Box::new(ApiError::bad_request("There was an error parsing the body").into_response()))
 }
 
 /// The bytes `json.loads` would decode as UTF-8, or why not. UTF-16/32 (BOM or NUL pattern) and
 /// surrogate-bearing UTF-8 (`surrogatepass`) are left to the original.
-fn decode_json_bytes(bytes: &[u8]) -> Result<&str, BodyFail> {
+fn decode_json_bytes(bytes: &[u8]) -> Result<&str, Fail> {
     let utf16_32_bom = bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) || bytes.starts_with(&[0, 0, 0xFE, 0xFF]);
     let nul_pattern = match bytes {
         [a, b, _, _, ..] | [a, b] => *a == 0 || *b == 0,
         _ => false,
     };
     if utf16_32_bom || nul_pattern {
-        return Err(BodyFail::Delegate);
+        return Err(Fail::Delegate);
     }
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     match std::str::from_utf8(bytes) {
         Ok(text) => Ok(text),
-        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => Err(BodyFail::Delegate),
+        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => Err(Fail::Delegate),
         Err(_) => Err(bad_body()),
     }
 }
 
 /// `fastapi/routing.py`: read the request body for a body parameter.
-pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, BodyFail> {
+pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, Fail> {
     if bytes.is_empty() {
         return Ok(ReqBody::Missing);
     }
     let content_type = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("");
     if !content_type.is_empty() && !is_json_type(content_type) {
         return Ok(ReqBody::Raw(String::from_utf8(bytes.to_vec()).map_err(|_| {
-            BodyFail::Reply(Err(ApiError::Internal("non-UTF-8 body echoed in a validation error".into())))
+            Fail::Api(ApiError::Internal("non-UTF-8 body echoed in a validation error".into()))
         })?));
     }
     let text = decode_json_bytes(bytes)?;
     match parse(text) {
-        Ok((_, true)) | Err(ParseFail::TooDeep) => Err(BodyFail::Delegate),
+        Ok((_, true)) | Err(ParseFail::TooDeep) => Err(Fail::Delegate),
         // `null` is not Undefined to FastAPI, but a None body counts as absent for a required parameter.
         Ok((PyVal::Null, false)) => Ok(ReqBody::Missing),
         Ok((val, false)) => Ok(ReqBody::Json(val)),
@@ -533,7 +526,7 @@ pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, BodyFail>
         Err(ParseFail::Json(JsonError { msg, pos })) => {
             let mut e = VErr::new("json_invalid", &[key("body"), Loc::Pos(pos)], "JSON decode error", PyVal::Dict(vec![]));
             e.ctx = Some(format!("{{\"error\":{}}}", serde_json::to_string(msg).unwrap_or_default()));
-            Err(BodyFail::Reply(unprocessable(&[e])))
+            Err(invalid(&[e]))
         }
     }
 }
@@ -757,10 +750,7 @@ impl Ctx {
     }
 
     pub fn body(&self) -> Result<ReqBody, Fail> {
-        read_body(&self.headers, &self.body).map_err(|fail| match fail {
-            BodyFail::Reply(reply) => reply.map_or_else(Fail::Api, Fail::Reply),
-            BodyFail::Delegate => Fail::Delegate,
-        })
+        read_body(&self.headers, &self.body)
     }
 }
 
@@ -768,7 +758,7 @@ impl Ctx {
 pub enum Fail {
     Api(ApiError),
     /// A ready response (a 422, a 400).
-    Reply(Response),
+    Reply(Box<Response>),
     /// Let the Python original answer this request.
     Delegate,
 }
@@ -787,7 +777,7 @@ impl From<sqlx::Error> for Fail {
 
 /// 422 with these errors (or the 500 Python answers when an error echoes NaN/Infinity).
 pub fn invalid(errors: &[VErr]) -> Fail {
-    unprocessable(errors).map_or_else(Fail::Api, Fail::Reply)
+    unprocessable(errors).map_or_else(Fail::Api, |r| Fail::Reply(Box::new(r)))
 }
 
 pub fn json_ok(body: &serde_json::Value) -> Response {
@@ -807,7 +797,7 @@ where
     let ctx = Ctx { state: state.clone(), user, uri: parts.uri.clone(), headers: parts.headers.clone(), body: body.clone() };
     match handler(ctx).await {
         Ok(response) => response,
-        Err(Fail::Reply(response)) => response,
+        Err(Fail::Reply(response)) => *response,
         Err(Fail::Api(e)) => e.into_response(),
         Err(Fail::Delegate) => {
             let again = Request::from_parts(parts, Body::from(body));
@@ -856,6 +846,57 @@ mod tests {
         assert_eq!(parse("\"\\ud83d\\ude00\"").unwrap().0, PyVal::Str("\u{1F600}".into()));
         assert!(parse("\"\\ud800\"").unwrap().1);
         assert_eq!(parse("12345678901234567890123").unwrap().0, PyVal::Int("12345678901234567890123".into()));
+    }
+
+    /// `json.dumps(v, ensure_ascii=False, separators=(",", ":"))`, NaN and Infinity as Python spells them.
+    fn dump_like_python(v: &PyVal) -> String {
+        match v {
+            PyVal::Float(f) if f.is_nan() => "NaN".into(),
+            PyVal::Float(f) if f.is_infinite() => (if *f > 0.0 { "Infinity" } else { "-Infinity" }).into(),
+            PyVal::List(items) => format!("[{}]", items.iter().map(dump_like_python).collect::<Vec<_>>().join(",")),
+            PyVal::Dict(items) => format!(
+                "{{{}}}",
+                items
+                    .iter()
+                    .map(|(k, v)| format!("{}:{}", serde_json::to_string(k).unwrap_or_default(), dump_like_python(v)))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            other => {
+                let mut out = String::new();
+                dumps(other, &mut out).expect("finite");
+                out
+            }
+        }
+    }
+
+    /// 4000 inputs (seeds and mutations) run through the real `json.loads`.
+    #[test]
+    fn parser_agrees_with_cpython_on_fixtures() {
+        let fixtures = include_str!("pyjson_fixtures.jsonl");
+        let mut checked = 0;
+        for line in fixtures.lines() {
+            let case: serde_json::Value = serde_json::from_str(line).expect("fixture line");
+            let input = case["in"].as_str().expect("input");
+            let got = parse(input);
+            if let Some(err) = case.get("err") {
+                let want = (err[0].as_str().unwrap_or(""), err[1].as_u64().unwrap_or(0) as usize);
+                match got {
+                    Err(ParseFail::Json(JsonError { msg, pos })) => assert_eq!((msg, pos), want, "{input:?}"),
+                    other => panic!("{input:?}: want error {want:?}, got {other:?}"),
+                }
+            } else if case.get("toolong").is_some() {
+                assert_eq!(got, Err(ParseFail::IntTooLong), "{input:?}");
+            } else if case.get("surrogate").is_some() {
+                assert!(matches!(got, Ok((_, true))), "{input:?}: {got:?}");
+            } else {
+                let (value, surrogate) = got.unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
+                assert!(!surrogate, "{input:?}");
+                assert_eq!(dump_like_python(&value), case["ok"].as_str().unwrap_or(""), "{input:?}");
+            }
+            checked += 1;
+        }
+        assert!(checked >= 4000);
     }
 
     #[test]

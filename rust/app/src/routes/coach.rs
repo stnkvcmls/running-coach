@@ -330,3 +330,29 @@ async fn delete_memory_inner(ctx: Ctx) -> Result<Response, Fail> {
     Ok(json_ok(&json!({ "deleted": true })))
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shaped(text: &str) -> Result<Value, &'static str> {
+        match actions(Some(text.to_string())) {
+            Ok(v) => Ok(v),
+            Err(Fail::Delegate) => Err("delegate"),
+            Err(_) => Err("error"),
+        }
+    }
+
+    #[test]
+    fn actions_follow_the_chat_action_model() {
+        assert_eq!(actions(None).ok(), Some(Value::Null));
+        assert_eq!(actions(Some(String::new())).ok(), Some(Value::Null));
+        let one = shaped("[{\"summary\":\"s\",\"type\":\"t\",\"status\":\"ok\",\"extra\":1}]").unwrap();
+        assert_eq!(one.to_string(), "[{\"type\":\"t\",\"status\":\"ok\",\"job_id\":null,\"summary\":\"s\"}]");
+        let job = shaped("[{\"type\":\"t\",\"status\":\"s\",\"job_id\":7,\"summary\":\"x\"}]").unwrap();
+        assert_eq!(job[0]["job_id"], 7);
+        assert_eq!(shaped("[{\"type\":\"t\"}]"), Err("delegate"));
+        assert_eq!(shaped("{\"type\":\"t\"}"), Err("delegate"));
+        assert_eq!(shaped("not json"), Err("error"));
+    }
+}
+
