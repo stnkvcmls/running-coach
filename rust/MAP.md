@@ -50,7 +50,7 @@ JSONL recordings cannot express `date`/`datetime` values or ORM/dataclass object
 | trends | GET training-load, wellness-trends, intensity-trends, aerobic-trends, performance-curve, personal-records | done (merged): 346 requests + 40 injected streams identical (compare-window start/end masked to the day: ticking clocks) |
 | coach + notifications | chat GET/DELETE, coach-memory CRUD, notification-preferences, push-subscriptions, push/vapid-public-key | done (merged): 282 requests identical; POST /chat stays proxied (AI) |
 | profile | POST ai-config, athlete-profile GET/POST, zones GET/PUT | done (merged): 146 requests identical. health-detail stays proxied (reads Garmin sync canary state held in the Python process) |
-| activities + export | activities list/detail/rpe, export | in progress (agent) |
+| activities + export | GET activities, activities/{id} (incl. its two on-read writes), PATCH rpe, export activities/insights | done (merged): 1123 requests identical + 3 mutated-seed runs of 915 (synthetic GPS/weather/streams/plan matches; rust/tools/compare_activities_mutated.py). Garmin GPS download on detail is handed to the original; POST analyze stays proxied (AI) |
 | plan + races | training-plan, season-plan, strength-routines, pacing | in progress (agent) |
 | still Python | POST chat/analyze/generate/adapt/realign/briefing (AI), sync/*, garmin-credentials*, push-to-garmin, threshold-estimate*, health-detail, JWT auth, scheduler | open (needs effect recordings first) |
 

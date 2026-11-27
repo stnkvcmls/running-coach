@@ -81,3 +81,7 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
     `PYTHONIOENCODING` during replay (recorded effects expect the cp1250 failure on emoji); a leftover Python server
     holding `rust/.record/running_coach.db` makes `reset_db.py` fail with PermissionError; the shared scratchpad folder
     is shared between agents, use unique names.
+12. **Python's json dump prints floats as `1e-05` and `1e+16`**, serde_json as `1e-5` and `1e16`: serialize responses that can hold such floats through a Python-style writer (`activities::pyval::dumps`), not axum's `Json`. serde_json needs the `float_roundtrip` feature or it can parse a float one ulp off from Python.
+13. **Read numeric DB columns with `try_get_unchecked`**: sqlx's checked path rejects an INTEGER stored in a REAL column (SQLite is dynamically typed, SQLAlchemy does not care).
+14. **Plain seed data does not reach many branches** (no GPS routes, hot weather, usable aerobic streams, plan-day matches, personal records): prove them with a differential run on a mutated copy of the seed (rust/tools/compare_activities_mutated.py, rust/tools/trends_inject_check.py).
+15. Invalid JSON bodies answer 422 before any path/query error; an int outside i64 reaching a SQLite bind is a 500.
