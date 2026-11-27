@@ -1,0 +1,378 @@
+{"fn": "safe_json_loads", "args": ["é"], "ok": null}
+{"fn": "safe_json_loads", "args": ["tab\tseparated  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["abc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a.b.c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a..b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbulkey_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ΣΊΣΥΦΟΣ"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ns:key.patha..b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["😀"], "ok": null}
+{"fn": "safe_json_loads", "args": [], "error": "TypeError: safe_json_loads() missing 1 required positional argument: 'raw'"}
+{"fn": "safe_json_loads", "args": ["ns:key.path"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straßea.b.c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["HELLO"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a😀b😀cstraße"], "ok": null}
+{"fn": "safe_json_loads", "args": [{"$undefined": true}], "error": "TypeError: safe_json_loads() missing 1 required positional argument: 'raw'"}
+{"fn": "safe_json_loads", "args": ["src/a/b.ts"], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["😀.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["src/a/b.tsabc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing."], "ok": null}
+{"fn": "safe_json_loads", "args": ["a"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straße"], "ok": null}
+{"fn": "safe_json_loads", "args": [":"], "ok": null}
+{"fn": "safe_json_loads", "args": ["emoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ab"], "ok": null}
+{"fn": "safe_json_loads", "args": ["line1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["./x/**/*.json"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿bom"], "ok": null}
+{"fn": "safe_json_loads", "args": ["日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbul"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello Worldünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello World日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a😀b😀ckey_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ab日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ΣΊΣΥΦΟΣHello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["{name} has {count} itemsé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:c.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": [":HELLO"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbul:"], "ok": null}
+{"fn": "safe_json_loads", "args": ["{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadinghello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["./x/**/*.jsona"], "ok": null}
+{"fn": "safe_json_loads", "args": [""], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:cemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["tab\tseparated"], "ok": null}
+{"fn": "safe_json_loads", "args": ["é./x/**/*.json"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abcHELLO"], "ok": null}
+{"fn": "safe_json_loads", "args": [":line1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["key_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["日本語のテキストstraße"], "ok": null}
+{"fn": "safe_json_loads", "args": ["😀key_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadinga..b"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leading﻿bom"], "ok": null}
+{"fn": "safe_json_loads", "args": [":trailing."], "ok": null}
+{"fn": "safe_json_loads", "args": ["src/a/b.tsé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straßeünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbula..b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["日本語のテキストHELLO"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a.b.ctab\tseparated"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a.b.ca😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadingab"], "ok": null}
+{"fn": "safe_json_loads", "args": ["😀trailing."], "ok": null}
+{"fn": "safe_json_loads", "args": ["aabc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abc{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["éhello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a..b  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello worldemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["line1\nline2ünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": [":  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["abca:b:c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["line1\nline2a😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a..bstraße"], "ok": null}
+{"fn": "safe_json_loads", "args": ["HELLOemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadingline1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["😀  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbulİstanbul"], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿boma"], "ok": null}
+{"fn": "safe_json_loads", "args": ["key_name-1İstanbul"], "ok": null}
+{"fn": "safe_json_loads", "args": ["éHello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["./x/**/*.json  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": [":Hello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello World{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello worlda.b.c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:cé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello worldhello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing.emoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["key_name-1hello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ünïcödéa"], "ok": null}
+{"fn": "safe_json_loads", "args": ["tab\tseparatedline1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["tab\tseparatedHELLO"], "ok": null}
+{"fn": "safe_json_loads", "args": ["src/a/b.tsa😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abHello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ns:key.patha😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["{name} has {count} itemsa😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["key_name-1﻿bom"], "ok": null}
+{"fn": "safe_json_loads", "args": ["HELLO﻿bom"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadinghello world"], "ok": null}
+{"fn": "safe_json_loads", "args": [":{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straßehello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a.b.chello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello Worlda😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["src/a/b.tshello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing.hello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["atab\tseparated"], "ok": null}
+{"fn": "safe_json_loads", "args": ["emoji 👍🏽 mixé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["aa:b:c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello worldkey_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": ["./x/**/*.jsonhello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing.src/a/b.ts"], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded  a:b:c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a😀b😀c.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abline1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello Worldabc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ünïcödé.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["aa"], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿bom./x/**/*.json"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ΣΊΣΥΦΟΣab"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abİstanbul"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ab😀"], "ok": null}
+{"fn": "safe_json_loads", "args": ["tab\tseparatedns:key.path"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello Worldkey_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ünïcödéHello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["emoji 👍🏽 mix{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿boma:b:c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straßeemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["./x/**/*.jsonemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["absrc/a/b.ts"], "ok": null}
+{"fn": "safe_json_loads", "args": [":a😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:ca..b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["emoji 👍🏽 mixemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:cstraße"], "ok": null}
+{"fn": "safe_json_loads", "args": ["emoji 👍🏽 mixsrc/a/b.ts"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straße:"], "ok": null}
+{"fn": "safe_json_loads", "args": ["tab\tseparateda😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["line1\nline2.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbulhello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abchello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿bomemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["line1\nline2abc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing.  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["é日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ahello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["Hello World./x/**/*.json"], "ok": null}
+{"fn": "safe_json_loads", "args": ["helloünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["straßeΣΊΣΥΦΟΣ"], "ok": null}
+{"fn": "safe_json_loads", "args": ["😀ns:key.path"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing.a.b.c"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leading./x/**/*.json"], "ok": null}
+{"fn": "safe_json_loads", "args": ["HELLOabc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["é.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbulünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leading  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["./x/**/*.json😀"], "ok": null}
+{"fn": "safe_json_loads", "args": ["éé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded  abc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:cns:key.path"], "ok": null}
+{"fn": "safe_json_loads", "args": ["aba..b"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadingünïcödé"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ns:key.path{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["İstanbul﻿bom"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadingtrailing."], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿bom日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["éline1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["helloa..b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded  ab"], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded  key_name-1"], "ok": null}
+{"fn": "safe_json_loads", "args": ["aemoji 👍🏽 mix"], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded    padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["a日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["﻿bomtab\tseparated"], "ok": null}
+{"fn": "safe_json_loads", "args": ["line1\nline2İstanbul"], "ok": null}
+{"fn": "safe_json_loads", "args": ["日本語のテキスト:"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a.b.cHello World"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ΣΊΣΥΦΟΣ  padded  "], "ok": null}
+{"fn": "safe_json_loads", "args": ["  padded  a😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["aa.b.c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:ca"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ΣΊΣΥΦΟΣline1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": [":İstanbul"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello worlda"], "ok": null}
+{"fn": "safe_json_loads", "args": ["hello world日本語のテキスト"], "ok": null}
+{"fn": "safe_json_loads", "args": ["trailing../x/**/*.json"], "ok": null}
+{"fn": "safe_json_loads", "args": [".leadinga😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["éab"], "ok": null}
+{"fn": "safe_json_loads", "args": ["日本語のテキスト{name} has {count} items"], "ok": null}
+{"fn": "safe_json_loads", "args": ["key_name-1a😀b😀c"], "ok": null}
+{"fn": "safe_json_loads", "args": ["key_name-1.leading"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a:b:chello world"], "ok": null}
+{"fn": "safe_json_loads", "args": ["abcline1\nline2"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a😀b😀cHELLO"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ünïcödéhello"], "ok": null}
+{"fn": "safe_json_loads", "args": ["héllo wörld"], "ok": null}
+{"fn": "safe_json_loads", "args": ["👍🏽 thumbs"], "ok": null}
+{"fn": "safe_json_loads", "args": ["日本語"], "ok": null}
+{"fn": "safe_json_loads", "args": ["ılık ırmak"], "ok": null}
+{"fn": "safe_json_loads", "args": ["👨‍👩‍👧 family"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a😀b"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a²b x½ y①"], "ok": null}
+{"fn": "safe_json_loads", "args": ["aⅠb Ⅻ"], "ok": null}
+{"fn": "safe_json_loads", "args": ["a𐐀b 𝐀bc"], "ok": null}
+{"fn": "safe_json_loads", "args": ["कि ٣٤"], "ok": null}
+{"fn": "parse_activity_charts", "args": [["a", 1]], "ok": {}}
+{"fn": "parse_activity_charts", "args": ["x"], "ok": {}}
+{"fn": "parse_activity_charts", "args": [0], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [null], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"a": "b"}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"a": {"b": "c"}}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [true], "ok": {}}
+{"fn": "parse_activity_charts", "args": [[]], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [[3, 1, 2]], "ok": {}}
+{"fn": "parse_activity_route", "args": [{}, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [true, -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 1], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 2], "ok": null}
+{"fn": "parse_activity_route", "args": [true, {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", -100], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, -100], "ok": null}
+{"fn": "parse_activity_route", "args": [0, -100], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 7], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 255], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 7], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [0, {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [null], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 0], "ok": null}
+{"fn": "parse_activity_route", "args": [[], -100], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 255], "ok": null}
+{"fn": "parse_activity_route", "args": [0, -1], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 42], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [0, -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 42], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1]], "ok": null}
+{"fn": "parse_activity_route", "args": [0], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 0], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, -1], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 100], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 0], "ok": null}
+{"fn": "parse_activity_route", "args": [null, -1], "ok": null}
+{"fn": "parse_activity_route", "args": [null, -100], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 100], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 1], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 0], "ok": null}
+{"fn": "parse_activity_route", "args": [null, {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 0], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 7], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 255], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 7], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 255], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 42], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [[], {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 0], "ok": null}
+{"fn": "parse_activity_route", "args": [true, -1], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, -1], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 100], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 1], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [[]], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 100], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 7], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 255], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], -1], "ok": null}
+{"fn": "parse_activity_route", "args": [[], -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 2], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", {"$undefined": true}], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 255], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], -100], "ok": null}
+{"fn": "parse_activity_route", "args": ["x"], "ok": null}
+{"fn": "parse_activity_route", "args": [true], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 42], "ok": null}
+{"fn": "parse_activity_route", "args": [{}], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 1], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 7], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, -100], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 255], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 0], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 100], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 42], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 7], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 255], "ok": null}
+{"fn": "parse_activity_route", "args": [null, -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 7], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 1], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 100], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 42], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 0], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, -100], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 100], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 100], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", -1], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 1], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 42], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, -2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 100], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, 255], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 2], "ok": null}
+{"fn": "parse_activity_route", "args": [true, -100], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 0], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": "b"}, -1], "ok": null}
+{"fn": "parse_activity_route", "args": [[], -1], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 42], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}], "ok": null}
+{"fn": "parse_activity_route", "args": [null, 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 7], "ok": null}
+{"fn": "parse_activity_route", "args": [true, 1], "ok": null}
+{"fn": "parse_activity_route", "args": [[], 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [0, 1], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 1], "ok": null}
+{"fn": "parse_activity_route", "args": ["x", 9223372036854775807], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 42], "ok": null}
+{"fn": "parse_activity_route", "args": [["a", 1], 2], "ok": null}
+{"fn": "parse_activity_route", "args": [{"a": {"b": "c"}}, 2147483647], "ok": null}
+{"fn": "parse_activity_route", "args": [{"zebra": 1, "apple": 2, "10": 3, "2": 4, "é": 5, "Apple": 6}, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [{"n": 9007199254740993, "f": 1e+21, "t": 0.1, "neg": -7}, 2], "ok": null}
+{"fn": "parse_activity_route", "args": [[3, 1, 2], 2], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, -7], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 2147483648], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, -2147483649], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, 9007199254740993], "ok": null}
+{"fn": "parse_activity_route", "args": [{}, -9223372036854775808], "ok": null}
+{"fn": "safe_json_loads", "args": ["{\"a\": 1}"], "ok": {"a": 1}}
+{"fn": "safe_json_loads", "args": ["[1, 2, 3]"], "ok": [1, 2, 3]}
+{"fn": "safe_json_loads", "args": [null], "ok": null}
+{"fn": "safe_json_loads", "args": [""], "ok": null}
+{"fn": "safe_json_loads", "args": ["{not json}"], "ok": null}
+{"fn": "parse_activity_charts", "args": [null], "ok": {}}
+{"fn": "parse_activity_charts", "args": ["string"], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": []}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [120]}, {"metrics": [130]}, {"metrics": [140]}]}], "ok": {"heart_rate": {"label": "Heart Rate", "unit": "bpm", "data": [120, 130, 140]}}}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directSpeed", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [2.5]}, {"metrics": [0]}]}], "ok": {"pace": {"label": "Pace", "unit": "min/km", "data": [6.67, null]}}}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directRunCadence", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [85]}, {"metrics": [90]}]}], "ok": {"cadence": {"label": "Cadence", "unit": "spm", "data": [170, 180]}}}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [null]}, {"metrics": [null]}]}], "ok": {}}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directSomethingElse", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [5]}]}], "ok": {}}
+{"fn": "parse_activity_route", "args": [null], "ok": null}
+{"fn": "parse_activity_route", "args": ["string"], "ok": null}
+{"fn": "parse_activity_route", "args": [{}], "ok": null}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": []}], "ok": null}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [120]}, {"metrics": [130]}]}], "ok": null}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": [{"key": "directLatitude", "metricsIndex": 0}, {"key": "directLongitude", "metricsIndex": 1}, {"key": "directHeartRate", "metricsIndex": 2}, {"key": "directSpeed", "metricsIndex": 3}, {"key": "directPower", "metricsIndex": 4}, {"key": "directElevation", "metricsIndex": 5}], "activityDetailMetrics": [{"metrics": [{"$float": "40.0"}, {"$float": "-3.0"}, 120, 2.5, 200, 650]}, {"metrics": [40.1, -3.1, 140, {"$float": "3.0"}, 250, 655]}]}], "ok": {"points": [[{"$float": "40.0"}, {"$float": "-3.0"}], [40.1, -3.1]], "hr": [120, 140], "pace": [6.67, 5.56], "power": [200, 250], "elevation": [650, 655]}}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": [{"key": "directLatitude", "metricsIndex": 0}, {"key": "directLongitude", "metricsIndex": 1}], "activityDetailMetrics": [{"metrics": [{"$float": "40.0"}, {"$float": "-3.0"}]}, {"metrics": [null, -3.1]}]}], "ok": {"points": [[{"$float": "40.0"}, {"$float": "-3.0"}], null], "hr": null, "pace": null, "power": null, "elevation": null}}
