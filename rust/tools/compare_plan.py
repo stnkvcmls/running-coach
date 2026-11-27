@@ -28,25 +28,35 @@ def send(port, method, path, body):
 
 compare_routes.send = send
 
-# `--setup-sql FILE`: run a SQL script on both database copies before the servers start, so a
-# request list can exercise data the seed does not have (a race without a goal time, other
-# workout types, several plans...). The same script goes to both copies.
+# `--setup-sql FILE`: run a SQL script on both database copies once both servers are up (the
+# original applies its own schema fix-ups at startup), so a request list can exercise data the
+# seed does not have (a race without a goal time, other workout types, several plans...). The
+# same script goes to both copies.
 if "--setup-sql" in sys.argv:
     at = sys.argv.index("--setup-sql")
     _sql = Path(sys.argv[at + 1]).read_text(encoding="utf-8")
     del sys.argv[at : at + 2]
-    _make_db = compare_routes.make_db
+    _make_db, _wait_ready = compare_routes.make_db, compare_routes.wait_ready
+    _dests, _ready = [], []
 
     def make_db(dest):
+        _dests.append(dest)
+        _make_db(dest)
+
+    def wait_ready(port, proc, timeout=120):
         import sqlite3
 
-        _make_db(dest)
-        con = sqlite3.connect(dest)
-        con.executescript(_sql)
-        con.commit()
-        con.close()
+        _wait_ready(port, proc, timeout)
+        _ready.append(port)
+        if len(_ready) == 2:
+            for dest in _dests:
+                con = sqlite3.connect(dest, timeout=60)
+                con.executescript(_sql)
+                con.commit()
+                con.close()
 
     compare_routes.make_db = make_db
+    compare_routes.wait_ready = wait_ready
 
 if __name__ == "__main__":
     compare_routes.main()

@@ -1,0 +1,9 @@
+# Run with: python rust/tools/compare_plan.py rust/tools/requests/plan-data.txt --setup-sql rust/tools/requests/plan-data.sql
+# and the clock pinned at RC_FAKE_NOW="2026-07-20 10:00:00" (also 2026-07-10, 2026-07-01, 2026-06-26).
+GET /api/v1/training-plan
+GET /api/v1/training-plan/realignment-status
+GET /api/v1/season-plan
+GET /api/v1/strength-routines
+GET /api/v1/races/74/pacing
+GET /api/v1/races/75/pacing?strategy=negative_split&split_unit=mile
+GET /api/v1/races/76/pacing?expected_temp_c=30
