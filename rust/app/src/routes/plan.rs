@@ -15,13 +15,24 @@ use serde_json::Value;
 use super::or_original;
 use crate::clock;
 use crate::config::Settings;
+use crate::error::ApiError;
+use crate::user::CurrentUser;
 use crate::state::AppState;
 
 pub mod pyparse;
+pub mod realign;
 pub mod strength;
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/api/v1/strength-routines", or_original(get(strength_routines)))
+    Router::new()
+        .route("/api/v1/strength-routines", or_original(get(strength_routines)))
+        .route("/api/v1/training-plan/realignment-status", or_original(get(realignment_status)))
+}
+
+async fn realignment_status(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
+    let today = local_today(&state.settings);
+    let status = realign::detect(&state, today, user.id).await?;
+    Ok(pyparse::json_response(&status.to_json()))
 }
 
 /// `app/utils.py::local_today`: today's date in the configured `TIMEZONE`; an unknown zone
