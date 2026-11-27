@@ -317,7 +317,7 @@ mod tests {
             assert_eq!(parse_int(bad), IntParse::Invalid, "{bad}");
         }
         assert_eq!(parse_int("9223372036854775807"), IntParse::Ok(i64::MAX));
-        assert_eq!(parse_int("9223372036854775808"), IntParse::Big(9.223372036854775808e18));
+        assert_eq!(parse_int("9223372036854775808"), IntParse::Big(9.223372036854776e18));
         assert_eq!(parse_int(&"9".repeat(4300)), IntParse::Big(f64::INFINITY));
         assert_eq!(parse_int(&"9".repeat(4301)), IntParse::TooLong);
     }
