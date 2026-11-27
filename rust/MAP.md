@@ -25,10 +25,10 @@ Proof = record/diff/gate on the crate; consumed later by the Rust route handlers
 | --- | ---: | --- |
 | app/nutrition.py -> rust/nutrition-rs | 100 | done: gate passed, 251/251 (2026-11-27) |
 | app/plan_days.py | 25 | open |
-| app/pacing.py | 174 | open |
+| app/pacing.py -> rust/pacing-rs | 174 | recorded with 985 realistic cases (675 real results, rust/tools/gen_pacing_inputs.py); port open. NB it calls weather.heat_pace_adjustment (pure, 10 lines): copy it privately until weather.py gets its own crate |
 | app/intensity.py | 210 | open |
 | app/utils.py | 228 | open |
-| app/records.py | 459 | open |
+| app/records.py | 459 | NO crate: every export takes a PersonalRecord ORM object or DB session (not expressible in a JSONL recording). Ported with the routes, proven by app replay |
 | app/streams.py -> rust/streams-rs | 760 | done: gate passed, 1558/1558 (2026-11-27); 3 backfill_* kept in Python (DB). Port written by a Claude subagent: Gemini quota exhausted |
 | app/training_load.py | 767 | open |
 | app/adherence.py | 827 | open |
@@ -38,3 +38,6 @@ Proof = record/diff/gate on the crate; consumed later by the Rust route handlers
 - Noise (`order`/`lines`) cases from recording: ask owner each.
 ## Out of scope
 - Frontend changes; API/schema redesign.
+
+## Functions kept out of the crates (not provable at function level)
+JSONL recordings cannot express `date`/`datetime` values or ORM/dataclass objects, so these are ported with the route groups and proven by `app replay`: `utils.calculate_age`, `utils.local_today` (clock), `training_load.compute_readiness`, `threshold.resolve_comparison_window`, all of `records.py`, and every function taking a DB session (see above).
