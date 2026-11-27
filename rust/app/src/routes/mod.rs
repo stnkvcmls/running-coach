@@ -11,6 +11,7 @@ use crate::state::AppState;
 pub mod account;
 pub mod calendar;
 pub mod daily;
+pub mod trends;
 
 /// Methods this route does not handle yet go to the original instead of answering 405.
 pub fn or_original(route: MethodRouter<AppState>) -> MethodRouter<AppState> {
@@ -30,5 +31,6 @@ pub fn router() -> Router<AppState> {
     let router = Router::new();
     let router = group(router, "account", account::routes());
     let router = group(router, "daily", daily::routes());
-    group(router, "calendar", calendar::routes())
+    let router = group(router, "calendar", calendar::routes());
+    group(router, "trends", trends::routes())
 }
