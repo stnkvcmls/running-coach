@@ -19,10 +19,13 @@ use crate::error::ApiError;
 use crate::user::CurrentUser;
 use crate::state::AppState;
 
+pub mod adherence;
 pub mod pyparse;
 pub mod realign;
 pub mod season;
 pub mod strength;
+pub mod training_plan;
+pub mod translate;
 pub mod weather;
 
 pub fn routes() -> Router<AppState> {
@@ -30,6 +33,12 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v1/strength-routines", or_original(get(strength_routines)))
         .route("/api/v1/training-plan/realignment-status", or_original(get(realignment_status)))
         .route("/api/v1/season-plan", or_original(get(season_plan)))
+        .route("/api/v1/training-plan", or_original(get(training_plan)))
+}
+
+async fn training_plan(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
+    let today = local_today(&state.settings);
+    Ok(pyparse::json_response(&training_plan::latest_plan(&state, user.id, today).await?))
 }
 
 async fn season_plan(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {

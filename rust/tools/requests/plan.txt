@@ -164,3 +164,7 @@ GET /api/v1/races/74/pacing?expected_temp_c=1e-300
 GET /api/v1/races/74/pacing?x=1&y=2
 GET /api/v1/races/74/pacing?target_time_sec=2400&target_time_sec=3000
 GET /api/v1/races/7%2F4/pacing
+# training plan
+GET /api/v1/training-plan
+GET /api/v1/training-plan?week=2&x=%FF
+GET /api/v1/strength-routines

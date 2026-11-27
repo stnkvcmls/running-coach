@@ -128,8 +128,8 @@ mod tests {
     #[test]
     fn penalty_needs_two_seconds_and_rounds_to_even() {
         let hot = weather(json!({"temp": 95, "dewPoint": 68}));
-        // 35 C and 20 C: 14 + 6 = 20% -> 5.0 min/km loses (1 - 1/1.2) * 300 s = 50 s
-        assert_eq!(heat_penalty_sec(hot.as_ref(), Some(5.0)), Some(50.0));
+        // 35 C and 20 C: 10 + 6 = 16% -> 5.0 min/km loses (1 - 1/1.16) * 300 s = 41.4 s, rounded
+        assert_eq!(heat_penalty_sec(hot.as_ref(), Some(5.0)), Some(41.0));
         assert_eq!(heat_penalty_sec(weather(json!({"temp": 50})).as_ref(), Some(5.0)), None);
         assert_eq!(heat_penalty_sec(hot.as_ref(), None), None);
         assert_eq!(heat_penalty_sec(None, Some(5.0)), None);

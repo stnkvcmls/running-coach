@@ -227,7 +227,7 @@ mod tests {
         let p = predict_race_times(4.0, 100.0);
         assert_eq!(p.len(), 4);
         assert_eq!(p[0], Prediction { distance_m: 5000.0, predicted_time_sec: 1225.0 });
-        let anchor_d = 4.0 * 2400.0 + 100.0;
+        let anchor_d: f64 = 4.0 * 2400.0 + 100.0;
         assert_eq!(p[3].predicted_time_sec, round_n(2400.0 * (42195.0 / anchor_d).powf(1.06), 0));
         assert!(predict_race_times(4.0, 6000.0).iter().all(|x| x.distance_m > 6000.0));
     }
