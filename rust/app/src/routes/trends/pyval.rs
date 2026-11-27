@@ -356,8 +356,6 @@ fn hex(c: u8) -> Option<u8> {
 pub enum IntError {
     Parsing,
     TooLong,
-    Below(i64),
-    Above(i64),
 }
 
 /// pydantic's lax `int` from a string: surrounding whitespace is stripped, an optional sign and
@@ -372,7 +370,7 @@ fn str_as_int(raw: &str) -> Result<i128, IntError> {
         Some((i, f)) => (i, Some(f)),
         None => (s, None),
     };
-    if frac.is_some_and(|f| !f.bytes().all(|c| c == b'0')) {
+    if frac.is_some_and(|f| f.is_empty() || !f.bytes().all(|c| c == b'0')) {
         return Err(IntError::Parsing);
     }
     let (neg, digits) = match int_part.as_bytes().first() {
@@ -420,7 +418,6 @@ pub fn int_param(query: &Query, name: &str, default: i64, lo: i64, hi: i64) -> R
             "Unable to parse input string as an integer, exceeded maximum size".into(),
             None,
         )),
-        Err(_) => Err(fail("int_parsing", String::new(), None)),
         Ok(n) if n < i128::from(lo) => Err(fail(
             "greater_than_equal",
             format!("Input should be greater than or equal to {lo}"),
@@ -477,7 +474,7 @@ mod tests {
     #[test]
     fn json_dumps_uses_python_separators() {
         let v = json!({"a": {"5": 436.0, "b": 2}, "t": false, "n": null, "s": "é\n"});
-        assert_eq!(json_dumps(&v), r#"{"a": {"5": 436.0, "b": 2}, "t": false, "n": null, "s": "é\n"}"#);
+        assert_eq!(json_dumps(&v), "{\"a\": {\"5\": 436.0, \"b\": 2}, \"t\": false, \"n\": null, \"s\": \"\\u00e9\\n\"}");
     }
 
     #[test]

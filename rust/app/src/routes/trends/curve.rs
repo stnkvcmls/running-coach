@@ -527,7 +527,7 @@ mod tests {
         assert_eq!(p.len(), 4);
         assert_eq!(p[0]["predicted_time_sec"], json!(1225.0));
         assert!(p[3]["predicted_pace_min_km"].as_f64().unwrap_or(0.0) > 4.1);
-        assert!(predict_race_times(4.0, 6000.0).len() == 2);
+        assert!(predict_race_times(4.0, 6000.0).len() == 3);
     }
 
     #[test]

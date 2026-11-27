@@ -8,7 +8,7 @@ use sqlx::{Row, SqliteConnection};
 
 use super::pyval::{dt_param, json_dumps, parse_dt, py_float, py_int_str};
 use super::streams::{RACE_DISTANCES_M, aerobic_metrics_from_details, compute_curves_from_details};
-use super::{api_datetime, utcnow_micros};
+use super::utcnow_micros;
 use crate::error::ApiError;
 use crate::state::AppState;
 
@@ -350,7 +350,7 @@ struct Pr {
     value: f64,
     previous_value: Option<f64>,
     activity_id: i64,
-    achieved_at: NaiveDateTime,
+    achieved_at: String,
 }
 
 impl Pr {
@@ -385,7 +385,7 @@ impl Pr {
             "value": self.value,
             "previous_value": self.previous_value,
             "activity_id": self.activity_id,
-            "achieved_at": api_datetime(self.achieved_at),
+            "achieved_at": self.achieved_at,
             "label": self.label(),
             "display_value": self.display_value(),
         })
@@ -403,7 +403,7 @@ fn pr_from_row(r: &sqlx::sqlite::SqliteRow) -> Result<Pr, ApiError> {
         value: r.try_get("value")?,
         previous_value: r.try_get("previous_value")?,
         activity_id: r.try_get("activity_id")?,
-        achieved_at: parse_dt(&achieved).ok_or_else(|| internal("bad achieved_at"))?,
+        achieved_at: crate::fmt::iso_datetime(&achieved).ok_or_else(|| internal("bad achieved_at"))?,
     })
 }
 
@@ -453,7 +453,7 @@ async fn distance_top_n(state: &AppState, user_id: i64) -> Result<Vec<(String, V
     .bind(user_id)
     .fetch_all(&state.db)
     .await?;
-    type Entry = (f64, NaiveDateTime, i64);
+    type Entry = (f64, NaiveDateTime, String, i64);
     let mut by_label: Vec<(String, Vec<Entry>)> = Vec::new();
     for r in &rows {
         let activity_type: Option<String> = r.try_get("activity_type")?;
@@ -465,21 +465,22 @@ async fn distance_top_n(state: &AppState, user_id: i64) -> Result<Vec<(String, V
         let mean_max: Option<String> = r.try_get("mean_max_json")?;
         let Some(curve) = parse_curve(mean_max.as_deref())? else { continue };
         let id: i64 = r.try_get("id")?;
+        let iso = crate::fmt::iso_datetime(&started).ok_or_else(|| internal("bad started_at"))?;
         for (label, seconds) in distance_efforts(&curve) {
             match by_label.iter_mut().find(|(l, _)| *l == label) {
-                Some(slot) => slot.1.push((seconds, started_at, id)),
-                None => by_label.push((label, vec![(seconds, started_at, id)])),
+                Some(slot) => slot.1.push((seconds, started_at, iso.clone(), id)),
+                None => by_label.push((label, vec![(seconds, started_at, iso.clone(), id)])),
             }
         }
     }
     Ok(by_label
         .into_iter()
         .map(|(label, mut entries)| {
-            entries.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
+            entries.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)).then(a.3.cmp(&b.3)));
             let prs = entries
                 .into_iter()
                 .take(3)
-                .map(|(seconds, started_at, id)| Pr {
+                .map(|(seconds, _, iso, id)| Pr {
                     id,
                     record_type: "distance".into(),
                     metric: None,
@@ -488,7 +489,7 @@ async fn distance_top_n(state: &AppState, user_id: i64) -> Result<Vec<(String, V
                     value: seconds,
                     previous_value: None,
                     activity_id: id,
-                    achieved_at: started_at,
+                    achieved_at: iso,
                 })
                 .collect();
             (label, prs)

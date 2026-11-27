@@ -480,13 +480,14 @@ async fn daily_tss_range(
                 None => totals.push((day, 0.0 + tss)),
             }
             let sport = sport_category(act.activity_type.as_deref()).to_string();
-            let entry = match sports.iter().position(|(d, _)| *d == day) {
-                Some(i) => &mut sports[i].1,
+            let at = match sports.iter().position(|(d, _)| *d == day) {
+                Some(i) => i,
                 None => {
                     sports.push((day, Vec::new()));
-                    &mut sports.last_mut().map_or_else(|| unreachable!(), |s| s).1
+                    sports.len() - 1
                 }
             };
+            let entry = &mut sports[at].1;
             match entry.iter_mut().find(|(s, _)| *s == sport) {
                 Some(slot) => slot.1 += tss,
                 None => entry.push((sport, 0.0 + tss)),

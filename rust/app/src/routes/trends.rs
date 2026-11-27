@@ -25,7 +25,7 @@ use crate::clock;
 use crate::error::ApiError;
 use crate::state::AppState;
 use crate::user::CurrentUser;
-use pyval::{Query, date_iso, dt_isoformat, dt_param, int_param, parse_dt, unprocessable};
+use pyval::{Query, date_iso, dt_param, int_param, parse_dt, unprocessable};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -118,6 +118,7 @@ async fn wellness_trends(
     let mut out = Vec::with_capacity(rows.len());
     for r in &rows {
         let date: String = r.try_get("date")?;
+        let date = crate::fmt::iso_date(&date).ok_or_else(|| ApiError::Internal("bad date".into()))?;
         let int = |c: &str| -> Result<Value, ApiError> { Ok(json!(r.try_get::<Option<i64>, _>(c)?)) };
         let float = |c: &str| -> Result<Value, ApiError> { Ok(json!(r.try_get::<Option<f64>, _>(c)?)) };
         out.push(json!({
@@ -182,15 +183,14 @@ async fn aerobic_trends(
     let mut tx = state.db.begin().await?;
     let updates = records::aerobic_backfill_updates(&mut tx, user.id).await?;
     let committed = updates.is_ok();
-    if let Ok(list) | Err((list, _)) = &updates {
-        for (id, dec, ef) in list {
-            sqlx::query("UPDATE activities SET decoupling_pct = ?, efficiency_factor = ? WHERE id = ?")
-                .bind(dec)
-                .bind(ef)
-                .bind(id)
-                .execute(&mut *tx)
-                .await?;
-        }
+    let (Ok(list) | Err((list, _))) = &updates;
+    for (id, dec, ef) in list {
+        sqlx::query("UPDATE activities SET decoupling_pct = ?, efficiency_factor = ? WHERE id = ?")
+            .bind(dec)
+            .bind(ef)
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
     }
     if committed {
         tx.commit().await?;
@@ -249,7 +249,10 @@ async fn performance_curve(
         let s = pyval::strptime_date(start).ok_or_else(bad)?;
         let e = pyval::strptime_date(end).ok_or_else(bad)?;
         // `+ timedelta(days=1)` overflows on 9999-12-31: an uncaught OverflowError (500).
-        let e_next = e.succ_opt().ok_or_else(|| ApiError::Internal("OverflowError: date value out of range".into()))?;
+        let e_next = e
+            .succ_opt()
+            .filter(|d| chrono::Datelike::year(d) <= 9999)
+            .ok_or_else(|| ApiError::Internal("OverflowError: date value out of range".into()))?;
         custom_start = s.and_hms_opt(0, 0, 0);
         custom_end = e_next.and_hms_opt(0, 0, 0);
     }
@@ -278,9 +281,4 @@ async fn personal_records(
         Err(e) => return Ok(first_error(vec![e])),
     };
     Ok(Json(records::personal_records_body(&state, user.id, days).await?).into_response())
-}
-
-/// Re-exported for the submodules: a datetime as the API prints it.
-pub fn api_datetime(at: NaiveDateTime) -> String {
-    dt_isoformat(at)
 }
