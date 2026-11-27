@@ -5,6 +5,12 @@
 //! `POST /training-plan/adapt-day`, `POST /training-plan/realign`,
 //! `POST /training-plan/days/{id}/briefing`, `POST /training-plan/days/{id}/push-to-garmin`.
 
+//! Known approximations (none is reachable from the seed data or from anything the app writes):
+//! stored JSON text holding `NaN`/`Infinity` literals (Python's `json.loads` reads them, serde
+//! does not), JSON integers beyond 4300 digits, a non-string/number `intensityType` printed with
+//! Python's `repr`, and `TIMEZONE` values other than the recorded `UTC` (the date arithmetic is
+//! unit-tested; the differential runs pin UTC).
+
 use axum::extract::State;
 use axum::response::Response;
 use axum::routing::get;
