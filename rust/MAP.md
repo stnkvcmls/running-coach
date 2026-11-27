@@ -19,6 +19,21 @@ States: open | claimed by <session> <date> | done
 | 1 | perf/ (seed_perf_db, summary CLIs) | open |
 | - | Garmin sidecar interface | open |
 
+## Pure-logic modules (bridged one file at a time: `rust-anything bridge . app/<file>.py --force`)
+Proof = record/diff/gate on the crate; consumed later by the Rust route handlers (no route of their own).
+| Module | Lines | State |
+| --- | ---: | --- |
+| app/nutrition.py -> rust/nutrition-rs | 100 | done: gate passed, 251/251 (2026-11-27) |
+| app/plan_days.py | 25 | open |
+| app/pacing.py | 174 | open |
+| app/intensity.py | 210 | open |
+| app/utils.py | 228 | open |
+| app/records.py | 459 | open |
+| app/streams.py | 760 | open |
+| app/training_load.py | 767 | open |
+| app/adherence.py | 827 | open |
+| app/threshold.py | 1251 | open |
+
 ## Open questions
 - Noise (`order`/`lines`) cases from recording: ask owner each.
 ## Out of scope

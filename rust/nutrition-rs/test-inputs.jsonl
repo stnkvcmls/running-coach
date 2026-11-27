@@ -1,0 +1,15 @@
+{"fn": "compute_fuelling_guidance", "args": [3000]}
+{"fn": "compute_fuelling_guidance", "args": [3600]}
+{"fn": "compute_fuelling_guidance", "args": [null]}
+{"fn": "compute_fuelling_guidance", "args": [4500, "long"]}
+{"fn": "compute_fuelling_guidance", "args": [7200, "long"]}
+{"fn": "compute_fuelling_guidance", "args": [10800, "long"]}
+{"fn": "compute_fuelling_guidance", "args": [5400, "long"]}
+{"fn": "compute_fuelling_guidance", "args": [5400, "race"]}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 50}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 90}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": null}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 70, "heat_stress": false}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 70, "heat_stress": true}}
+{"fn": "compute_fuelling_guidance", "args": [7200, "long", 70]}
+{"fn": "compute_fuelling_guidance", "args": [8100, "long"]}

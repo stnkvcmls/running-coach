@@ -1,0 +1,58 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/nutrition.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "nutrition-rs",
+  "exports": [
+    {
+      "name": "compute_fuelling_guidance",
+      "file": "app/nutrition.py",
+      "line": 67,
+      "params": [
+        {
+          "name": "duration_sec",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "intensity",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"long\""
+        },
+        {
+          "name": "weight_kg",
+          "ts_type": "number | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "heat_stress",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "False"
+        }
+      ],
+      "returns": "FuellingGuidance | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "FuellingGuidance",
+      "file": "app/nutrition.py",
+      "line": 27,
+      "reason": "class: decorated with `@dataclass`, public class attribute `carbs_g_per_hour`, public class attribute `duration_sec`, public class attribute `fluid_ml_per_hour`, public class attribute `note`, public class attribute `total_carbs_g`, public class attribute `total_fluid_ml`"
+    }
+  ]
+}

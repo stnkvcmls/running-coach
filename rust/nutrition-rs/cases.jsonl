@@ -1,0 +1,251 @@
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [0.5, "HELLO", 1000.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "﻿bom", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "Hello World", 1000.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 6500, "total_carbs_g": 25000, "total_fluid_ml": 1805550, "note": "~90 g carbs/hr and ~6500 ml fluid/hr over this 277h47m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "a:b:c", 2147483648.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "./x/**/*.json", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, "日本語のテキスト", 2147483648.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3, "a..b", 3.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "İstanbul  padded  ", -2.5, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.5, "éhello", 2.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "key_name-1.leading", 2.0, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [-1, "tab\tseparated", {"$num": "-0"}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.0, "line1\nline2İstanbul", 1000.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, "日本語のテキスト", 1000.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "tab\tseparated", 10.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1, "./x/**/*.json日本語のテキスト", 100.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, {"$undefined": true}, 1.0, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 53687091, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 596523h14m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [0.5, {"$undefined": true}, {"$num": "Infinity"}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "ünïcödé", 0.5, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [42, "a:b:c", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2.0, {"$undefined": true}, {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.5, "straße", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "tab\tseparated", 1000.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "aΣΊΣΥΦΟΣ", 10.0, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "a.b.c", {"$num": "-Infinity"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, ".leading:", 3.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, ":", -2.5, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, {"$undefined": true}, 2147483648.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 13958643700, "total_carbs_g": 225179981368525, "total_fluid_ml": {"$int": "34924523647731957760000"}, "note": "~90 g carbs/hr and ~13958643700 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "hello", 0.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.0, "Hello World", 2.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, "{name} has {count} items", 10.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "a..b", 100.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "tab\tseparated", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2.0, {"$undefined": true}, 42.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, "😀", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1, "line1\nline2", 1000000.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "ΣΊΣΥΦΟΣ"], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "hello", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "Hello World", 100.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42, "İstanbul./x/**/*.json", 2.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, "é", 2147483648.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "ΣΊΣΥΦΟΣ", {"$num": "-Infinity"}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, {"$undefined": true}, 100.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, "hello", 42.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, "straßeé", 3.0, false], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [2.0, "a..b", -2.5, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "日本語のテキスト", 9007199254740992.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, {"$undefined": true}, {"$num": "NaN"}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, {"$undefined": true}, 3.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "a😀b😀c", 42.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "İstanbul", 1000000.0, {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 6500000, "total_carbs_g": 25000, "total_fluid_ml": 1805555550, "note": "~90 g carbs/hr and ~6500000 ml fluid/hr over this 277h47m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [42.0, {"$undefined": true}, {"$num": "-0"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "helloünïcödé", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "😀", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1, {"$undefined": true}, 100.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, {"$undefined": true}, 1000.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "a..b", 10.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 75, "total_carbs_g": 225179981368525, "total_fluid_ml": 187649984473775, "note": "~90 g carbs/hr and ~75 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, {"$undefined": true}, 0.0, false], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [1, "ΣΊΣΥΦΟΣ", 1.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, {"$undefined": true}, -1.0, {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 53687091, "total_fluid_ml": 268435450, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 596523h14m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [0.5, "日本語のテキスト", 9007199254740992.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, "emoji 👍🏽 mix", 10.0, true], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [2147483648, "Hello World", 42.0, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 2147483648, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 325, "total_carbs_g": 53687091, "total_fluid_ml": 193870050, "note": "~90 g carbs/hr and ~325 ml fluid/hr over this 596523h14m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "a:b:c", 1000.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "helloa..b", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, {"$undefined": true}, 2.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "hello world", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 225179981368525, "total_fluid_ml": 1313549891316400, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [0.0, "src/a/b.ts", 2.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, "./x/**/*.json", 1000.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.0, "a", 10.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, {"$undefined": true}, 42.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "src/a/b.ts"], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "straße", {"$num": "-Infinity"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, "trailing.", -1.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3, "日本語のテキスト", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, {"$undefined": true}, {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "İstanbul", 10.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, ".leading", {"$num": "Infinity"}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648, "tab\tseparated", 0.5, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 2147483648, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 53687091, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 596523h14m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [0.0, {"$undefined": true}, {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.5, ":ünïcödé", 0.5, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.0, "ünïcödéa😀b😀c", {"$num": "-0"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, "  padded  ", {"$undefined": true}, true], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [10.0, {"$undefined": true}, {"$num": "Infinity"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3.0, {"$undefined": true}, 1000000.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100, "😀", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "hello world.leading", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, {"$undefined": true}, {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, "ünïcödé", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100, "trailing.", {"$num": "Infinity"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, "ns:key.patha", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, "ΣΊΣΥΦΟΣ", {"$undefined": true}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 53687091, "total_fluid_ml": 313174700, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 596523h14m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "日本語のテキスト", {"$num": "-Infinity"}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.5, {"$undefined": true}, {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "a..b", -2.5, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 225179981368525, "total_fluid_ml": 1313549891316400, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "ΣΊΣΥΦΟΣ", 42.0, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [100.0, {"$undefined": true}, 0.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "a😀b😀c", 3.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, {"$undefined": true}, 2147483648.0, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 16052440275, "total_carbs_g": 53687091, "total_fluid_ml": {"$int": "9575653611405300"}, "note": "~90 g carbs/hr and ~16052440275 ml fluid/hr over this 596523h14m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, "./x/**/*.json", 2.0, {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 25, "total_carbs_g": 53687091, "total_fluid_ml": 14913075, "note": "~90 g carbs/hr and ~25 ml fluid/hr over this 596523h14m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "a..babc", 2.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "tab\tseparateda:b:c", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, "emoji 👍🏽 mixtab\tseparated", 1.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, "😀", {"$num": "NaN"}, true], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "😀", 1.0, false], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "tab\tseparated", {"$num": "-0"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 225179981368525, "total_fluid_ml": 1313549891316400, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "src/a/b.ts", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "abc", 2.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "line1\nline2", {"$num": "Infinity"}, true], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [100, "hello", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "a..b"], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, ".leading", {"$undefined": true}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, {"$undefined": true}, {"$num": "Infinity"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1, ":", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000.0, "line1\nline2", 1.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "ab", -2.5, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "a:b:c", 0.5], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, ".leading", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "line1\nline2a:b:c", 42.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 275, "total_carbs_g": 25000, "total_fluid_ml": 76400, "note": "~90 g carbs/hr and ~275 ml fluid/hr over this 277h47m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "emoji 👍🏽 mix", 9007199254740992.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2, "emoji 👍🏽 mix", 2147483648.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.5, "日本語のテキスト", 1000.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "ünïcödé", -2.5, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "İstanbulhello world", 0.5, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "{name} has {count} itemsline1\nline2", 0.0], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 225179981368525, "total_fluid_ml": 1125899906842625, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "straße", {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, {"$undefined": true}, {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2.0, "😀", 10.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "a", {"$num": "-Infinity"}, {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 225179981368525, "total_fluid_ml": 1125899906842625, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, {"$undefined": true}, 2147483648.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 13958643700, "total_carbs_g": 53687091, "total_fluid_ml": 8326655303891175, "note": "~90 g carbs/hr and ~13958643700 ml fluid/hr over this 596523h14m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "trailing.", {"$undefined": true}, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 225179981368525, "total_fluid_ml": 1125899906842625, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, {"$undefined": true}, 3.0, false], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, {"$undefined": true}, {"$undefined": true}, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 225179981368525, "total_fluid_ml": 1125899906842625, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "日本語のテキスト", 1.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "😀hello", 100.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.0, "key_name-1", {"$num": "Infinity"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "abcHELLO"], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "straße", 0.5, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 225179981368525, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, {"$undefined": true}, 9007199254740992.0, {"$undefined": true}], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, {"$undefined": true}, 10.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, "HELLO", {"$undefined": true}, false], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "./x/**/*.jsonİstanbul", {"$undefined": true}, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, "a.b.c", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "ns:key.path", 2.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 25, "total_carbs_g": 25000, "total_fluid_ml": 6950, "note": "~90 g carbs/hr and ~25 ml fluid/hr over this 277h47m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "a..b", 100.0, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 750, "total_carbs_g": 225179981368525, "total_fluid_ml": 1876499844737700, "note": "~90 g carbs/hr and ~750 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1.0, {"$undefined": true}, {"$num": "-0"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "straßens:key.path", 1000.0], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 6500, "total_carbs_g": 25000, "total_fluid_ml": 1805550, "note": "~90 g carbs/hr and ~6500 ml fluid/hr over this 277h47m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [42.0, {"$undefined": true}, 3.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1, {"$undefined": true}, {"$num": "-0"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, "İstanbulhello world", 0.0, false], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 53687091, "total_fluid_ml": 268435450, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 596523h14m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "line1\nline2src/a/b.ts", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3, {"$undefined": true}, {"$num": "-Infinity"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "src/a/b.ts", -1.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "HELLO", 1000.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "hello world", 9007199254740992.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42, "a..b", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "{name} has {count} items", {"$num": "-0"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "a..b", 2147483648.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2.0, "tab\tseparated.leading", {"$num": "-Infinity"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "Infinity"}, ".leading", 3.0, false], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "ΣΊΣΥΦΟΣ", 42.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "", -2.5, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, "{name} has {count} items", 0.0], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 53687091, "total_fluid_ml": 268435450, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 596523h14m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [10, "key_name-1", 0.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, "trailing.", -1.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, {"$undefined": true}, {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, {"$undefined": true}, 1000000.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000, "hello", 1.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "emoji 👍🏽 mix", {"$undefined": true}, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [10.0, {"$undefined": true}, 1000000.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2.0, {"$undefined": true}, {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "Hello World", {"$undefined": true}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 225179981368525, "total_fluid_ml": 1313549891316400, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [42.0, {"$undefined": true}, 0.5, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, {"$undefined": true}, 1000.0, true], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "NaN"}, "a.b.c", 10.0, false], "error": "ValueError: cannot convert float NaN to integer"}
+{"fn": "compute_fuelling_guidance", "args": [2, "😀", -2.5, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [100.0, "İstanbul", 100.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, "{name} has {count} items", {"$undefined": true}, {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 225179981368525, "total_fluid_ml": 1125899906842625, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 2501999792983h37m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "ns:key.path", 10.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "ns:key.path", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, "日本語のテキスト", {"$undefined": true}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-2.5, ".leading.leading", {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [2147483648.0, "line1\nline2ab", {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "2147483648.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 53687091, "total_fluid_ml": 268435450, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 596523h14m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000, "trailing.", 10.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.5, "İstanbul", {"$num": "-Infinity"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1.0, "tab\tseparatedhello world", {"$num": "-0"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.0, "", 1000000.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0, "tab\tseparated", 1000000.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "éa..b", 10.0, {"$undefined": true}], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [42.0, "emoji 👍🏽 mixtab\tseparated", {"$undefined": true}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [10.0, "src/a/b.ts", -1.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [-1, "HELLO", 42.0], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3.0, "ns:key.pathHELLO", {"$num": "Infinity"}, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-Infinity"}, "é", 10.0, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [{"$num": "-0"}, "日本語のテキスト", 2147483648.0, false], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "é", {"$num": "-Infinity"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [-7.5, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.1, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [0.30000000000000004, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1e+21, {"$undefined": true}, {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1e+21"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": {"$int": "25000000000000000000"}, "total_fluid_ml": {"$int": "145833333333333350400"}, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277777777777777766h24m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1e-07, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [5e-324, {"$undefined": true}, {"$num": "NaN"}, true], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [1.7976931348623157e+308, {"$undefined": true}, {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1.7976931348623157e+308"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": {"$int": "4494232837155788771403108209612656005858585928936483398110121811214546143863902859711765998578155508049020100678934289270246322124112793576102191569190022739858298193205926971904719014488314094217466351620631552894275394786599575371442600203085486484656128543092578702438227710583972086441636293068600639488"}, "total_fluid_ml": {"$int": "26216358216742104285018614870740199080590782038856412636034971662487261103602832989795549370295593252616105002870399639507343406441431781234197141018598560887462674280417001586119724903919868441587910141270851531445809716271712095912806503977691987132663773451442371869099411971775318903761360506979352576000"}, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 49935920412842107855036147822361863553147724055050680469198890448169652479810252801720447912834014941645182503910213054439092003770499324313138873652078346792723095991340613854526424558996944020147480874064242164033737431017377191614000011566594236403411506979036417043346142317717962292190899247692836590h56m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [9007199254740992.0, {"$undefined": true}, {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "9007199254740992.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 225179981368525, "total_fluid_ml": 1313549891316400, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 2501999792983h37m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "héllo wörld", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "👍🏽 thumbs", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "日本語", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "é", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "İstanbul", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "straße", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "ılık ırmak", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "👨‍👩‍👧 family", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "a b", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "ΣΊΣΥΦΟΣ", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "a😀b", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "﻿bom", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "a²b x½ y①", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "aⅠb Ⅻ", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, "a𐐀b 𝐀bc", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, "कि ٣٤", {"$num": "NaN"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, {"$undefined": true}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, -7.5, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, {"$undefined": true}, 0.1, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 25000, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, 0.30000000000000004, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 25000, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, 1e+21, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": {"$int": "7475000000000000000000"}, "total_carbs_g": 25000, "total_fluid_ml": {"$int": "2076388888888888786944000"}, "note": "~90 g carbs/hr and ~7475000000000000000000 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, 1e-07, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 25000, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, {"$undefined": true}, 5e-324, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 0, "total_carbs_g": 25000, "total_fluid_ml": 0, "note": "~90 g carbs/hr and ~0 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, 1.7976931348623157e+308, true], "error": "OverflowError: cannot convert float infinity to integer"}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, 9007199254740992.0, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": {"$int": "67328814429188900"}, "total_carbs_g": 25000, "total_fluid_ml": {"$int": "18702448452552470400"}, "note": "~90 g carbs/hr and ~67328814429188900 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000.0, {"$undefined": true}, {"$num": "-0"}, true], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": {"$float": "1000000.0"}, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 525, "total_carbs_g": 25000, "total_fluid_ml": 145825, "note": "~90 g carbs/hr and ~525 ml fluid/hr over this 277h47m effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [1000000, {"$undefined": true}, {"$num": "NaN"}, {"$undefined": true}], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 1000000, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 25000, "total_fluid_ml": 125000, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 277h47m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3000], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [3600], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 3600, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 450, "total_carbs_g": 30, "total_fluid_ml": 450, "note": "~30 g carbs/hr and ~450 ml fluid/hr over this 1h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [null], "ok": null}
+{"fn": "compute_fuelling_guidance", "args": [4500, "long"], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 4500, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 450, "total_carbs_g": 38, "total_fluid_ml": 550, "note": "~30 g carbs/hr and ~450 ml fluid/hr over this 1h15m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [7200, "long"], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 7200, "carbs_g_per_hour": 60, "fluid_ml_per_hour": 450, "total_carbs_g": 120, "total_fluid_ml": 900, "note": "~60 g carbs/hr and ~450 ml fluid/hr over this 2h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [10800, "long"], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 10800, "carbs_g_per_hour": 90, "fluid_ml_per_hour": 450, "total_carbs_g": 270, "total_fluid_ml": 1350, "note": "~90 g carbs/hr and ~450 ml fluid/hr over this 3h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [5400, "long"], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 5400, "carbs_g_per_hour": 60, "fluid_ml_per_hour": 450, "total_carbs_g": 90, "total_fluid_ml": 675, "note": "~60 g carbs/hr and ~450 ml fluid/hr over this 1h30m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [5400, "race"], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 5400, "carbs_g_per_hour": 75, "fluid_ml_per_hour": 450, "total_carbs_g": 112, "total_fluid_ml": 675, "note": "~75 g carbs/hr and ~450 ml fluid/hr over this 1h30m effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 50}, "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 3600, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 325, "total_carbs_g": 30, "total_fluid_ml": 325, "note": "~30 g carbs/hr and ~325 ml fluid/hr over this 1h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 90}, "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 3600, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 575, "total_carbs_g": 30, "total_fluid_ml": 575, "note": "~30 g carbs/hr and ~575 ml fluid/hr over this 1h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": null}, "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 3600, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 450, "total_carbs_g": 30, "total_fluid_ml": 450, "note": "~30 g carbs/hr and ~450 ml fluid/hr over this 1h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 70, "heat_stress": false}, "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 3600, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 450, "total_carbs_g": 30, "total_fluid_ml": 450, "note": "~30 g carbs/hr and ~450 ml fluid/hr over this 1h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [3600], "kwargs": {"weight_kg": 70, "heat_stress": true}, "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 3600, "carbs_g_per_hour": 30, "fluid_ml_per_hour": 525, "total_carbs_g": 30, "total_fluid_ml": 525, "note": "~30 g carbs/hr and ~525 ml fluid/hr over this 1h effort — recent heat means extra fluid"}}}
+{"fn": "compute_fuelling_guidance", "args": [7200, "long", 70], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 7200, "carbs_g_per_hour": 60, "fluid_ml_per_hour": 450, "total_carbs_g": 120, "total_fluid_ml": 900, "note": "~60 g carbs/hr and ~450 ml fluid/hr over this 2h effort"}}}
+{"fn": "compute_fuelling_guidance", "args": [8100, "long"], "ok": {"$object": "FuellingGuidance", "attrs": {"duration_sec": 8100, "carbs_g_per_hour": 60, "fluid_ml_per_hour": 450, "total_carbs_g": 135, "total_fluid_ml": 1000, "note": "~60 g carbs/hr and ~450 ml fluid/hr over this 2h15m effort"}}}
