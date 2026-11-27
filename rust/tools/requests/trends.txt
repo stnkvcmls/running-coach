@@ -119,6 +119,12 @@ GET /api/v1/training-load?date=2026-12-31
 GET /api/v1/training-load?days=14&date=2026-12-31
 GET /api/v1/training-load?date=2027-03-01
 GET /api/v1/training-load?days=14&date=2027-03-01
+GET /api/v1/training-load?date=0001-01-01
+GET /api/v1/training-load?days=14&date=0001-01-01
+GET /api/v1/training-load?date=0001-01-20
+GET /api/v1/training-load?days=14&date=0001-01-20
+GET /api/v1/training-load?date=0001-02-01
+GET /api/v1/training-load?days=14&date=0001-02-01
 GET /api/v1/training-load?date=2026-06-23&date=2026-01-01
 GET /api/v1/training-load?date
 GET /api/v1/training-load?foo=bar&days=9

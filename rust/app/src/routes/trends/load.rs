@@ -161,7 +161,11 @@ pub async fn compute_load_series(
     user_id: i64,
 ) -> Result<Vec<Point>, ApiError> {
     ensure_series_current(state, end_date, user_id).await?;
-    let start = end_date - Duration::days(days - 1);
+    // `end_date - timedelta(days=days - 1)` overflows below year 1: an uncaught OverflowError.
+    let start = end_date
+        .checked_sub_signed(Duration::days(days - 1))
+        .filter(|d| chrono::Datelike::year(d) >= 1)
+        .ok_or_else(|| ApiError::Internal("OverflowError: date value out of range".into()))?;
     load_series_points(state, user_id, end_date, Some(start)).await
 }
 
