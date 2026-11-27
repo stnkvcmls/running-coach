@@ -3,3 +3,6 @@ GET /api/v1/strength-routines
 GET /api/v1/strength-routines?x=1
 GET /api/v1/training-plan/realignment-status
 GET /api/v1/training-plan/realignment-status?x=1&y=%FF
+GET /api/v1/season-plan
+GET /api/v1/season-plan?x=1
+GET /api/v1/training-plan/realignment-status
