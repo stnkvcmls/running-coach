@@ -1,0 +1,80 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/intensity.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "intensity-rs",
+  "exports": [
+    {
+      "name": "compute_zone_distribution_from_streams",
+      "file": "app/intensity.py",
+      "line": 26,
+      "params": [
+        {
+          "name": "streams",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "zone_configs",
+          "ts_type": "ZoneConfig[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "threshold",
+          "ts_type": "number | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "metric",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "format_intensity_context",
+      "file": "app/intensity.py",
+      "line": 179,
+      "params": [
+        {
+          "name": "weeks",
+          "ts_type": "dict[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "zone_type",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"hr\""
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "aggregate_weekly_intensity",
+      "file": "app/intensity.py",
+      "line": 116,
+      "reason": "takes a DB session or ORM object; ported with the routes against sqlx"
+    }
+  ]
+}
