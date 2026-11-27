@@ -1,0 +1,52 @@
+# Decisions (ADRs)
+
+## ADR-001: Delegate port work to Gemini via Antigravity
+Status: accepted (2026-11-27)
+Context: Owner asked to "utilize Gemini when possible". `agy` 1.5.17 is installed.
+Decision: Gemini (agy) does bulk work: leaf-module ports, Rust test generation, long-file digests, crate research. Claude orchestrates and verifies every result with `diff`, `gate` and `app replay`. Gemini output is never accepted unverified.
+Consequences: Port tasks are scoped one unit per delegation; judgement-heavy glue (wiring, tangled core, auth/crypto) stays with Claude.
+
+## ADR-002: Garmin stays in a Python sidecar
+Status: accepted (2026-11-27)
+Context: `garminconnect` has no Rust crate; Garmin SSO/MFA is undocumented and changes often.
+Decision: Only Garmin auth/fetch stays in Python behind a local interface; Rust owns everything else.
+Consequences: The lifted app is Rust plus one Python sidecar, not pure Rust. `app lift` must keep it. Sidecar interface to be specified in research/garminconnect.md.
+
+## ADR-003: Same DB, routes and JSON
+Status: accepted (2026-11-27)
+Context: Existing deployments have a SQLite DB, alembic schema, encrypted Garmin credentials, and a React frontend.
+Decision: Open the existing SQLite DB unchanged; keep every /api route, status code and JSON shape (equal after normalizing key order, float formatting, timestamps). React frontend untouched, served by Rust. Fernet-encrypted rows must decrypt.
+Consequences: Migrations become sqlx migrations that must yield an identical schema (verified by schema diff). No API redesign during the port.
+
+## ADR-004: Incremental cutover behind an axum front door
+Status: accepted (2026-11-27)
+Context: 15k lines, ~114 routes, tangled core; must stay runnable at every step.
+Decision: axum front door proxies unported routes to the Python app; units move wave by wave with `RUST_ANYTHING_UNIT_<NAME>=original` kill switch; lift at the end. Owner decides final cutover.
+Consequences: Checkpoints after each wave and each router group (ADR-008).
+
+## ADR-005: Stack
+Status: accepted (2026-11-27)
+Decision: axum + tokio + tower-http; sqlx (sqlite), no ORM; reqwest straight to Anthropic Messages and Gemini generateContent REST APIs, same provider switch as app/coach/providers.py; tokio-cron-scheduler replicating the jobs in main.py lifespan(); chrono-tz for pytz; web-push crate; jsonwebtoken for Cloudflare Access JWT; fernet crate for encryption; Docker linux/amd64.
+Consequences: Each choice is verified against primary sources in rust/research/ before the units using it are ported.
+
+## ADR-006: Branch
+Status: accepted (2026-11-27)
+Decision: `feat/rust-rewrite` off main (colour pass merged in PR #157).
+
+## ADR-007: Recording isolation
+Status: accepted (2026-11-27)
+Decision: Record the original with a throwaway SQLite DB and stubbed Garmin, Anthropic, Gemini, weather and push calls (`--effects http`), AUTH_ENABLED=false with ALLOW_INSECURE_BIND=true on loopback. Never touch real accounts.
+
+## ADR-008: Checkpoints
+Status: accepted (2026-11-27)
+Decision: Stop for owner go-ahead after each wave and each router group; update MAP.md and write HANDOFF.md at each.
+
+## ADR-009: Targets
+Status: accepted (2026-11-27)
+Decision: Windows for development; linux/amd64 Docker image replacing the Python stage (Node frontend stage kept; sidecar image/stage for Garmin).
+
+## ADR-010: Recording harness, pinned clock, no generated traps
+Status: accepted (2026-11-27)
+Context: The seed DB (perf/perf.db) ends 2026-06-23 and the app reads the wall clock ~67 times, so cases recorded today would go stale. `app record`'s 300 generated traps are mostly POST/PUT/PATCH/DELETE on the nonexistent path `/api/héllo wörld/...`; replayed against the *original* they intermittently got no response (uvicorn/HTTP-parser behaviour, not app logic), so even Python could not pass its own recording.
+Decision: (1) `rust/tools/run_original.py` runs the original under freezegun at 2026-06-23 18:30 UTC (`.venv2`, dev-only; the Rust app takes the same pin from `RC_FAKE_NOW`). (2) Record with `--no-traps` and cover non-ASCII/emoji through explicit cases on real routes (`rust/tools/gen_inputs.py`). (3) Case names carry an `a-`/`b-` prefix and number so name order == dependency order: cases share one server run and DB and replay runs them in name order. (4) `--db-dump` is restricted to the small mutable tables, not the full DB. (5) Always re-record via `rust/tools/record.sh`; a bare `app record .` overwrites the cases with a 2-case recording.
+Consequences: Transport-level behaviour on malformed paths is not part of the contract. Noise seen: `values` (timestamps) only; no `order`/`lines` noise. Original passes 120/120, stable across repeated replays. Garmin/AI/push/weather effects are not exercised yet (no credentials, outbound sink only): the routes that call them are covered only through their no-key/validation error paths.

@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/api/v1/performance-curve?days=90&compare=prev"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json"

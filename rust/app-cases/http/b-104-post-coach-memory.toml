@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/coach-memory"
+body = '{"category": "niggle", "tag": "left achilles", "note": "tight after long runs"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

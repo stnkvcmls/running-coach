@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/api/v1/activities/877/rpe"
+body = '{"rpe": 7}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/ai-config"
+body = '{"provider": "gemini", "model": "gemini-2.5-flash"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

@@ -31,3 +31,5 @@ perf/*.db-shm
 perf/.garmin_tokens/
 output.json
 .benchmarks/
+rust/.record/
+rust/target/

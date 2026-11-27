@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/api/v1/calendar?month=%D0%B8%D1%8E%D0%BD"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/push-subscriptions"
+body = "{}"
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 422
+
+[response.headers]
+content-type = "application/json"

@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/threshold-estimate/apply"
+body = "{}"
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

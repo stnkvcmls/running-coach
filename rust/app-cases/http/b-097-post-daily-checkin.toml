@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/daily-checkin"
+body = '{"soreness": 2, "energy": 4, "mood": 3, "soreness_note": "calves tight"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

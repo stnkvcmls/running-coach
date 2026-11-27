@@ -1,0 +1,1802 @@
+[
+  {
+    "id": 180,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 877,
+    "content": "Your interval run covered 9.2 km at 4.80 min/km, avg HR 161. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 181,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1095,
+    "content": "Resting HR 49 bpm with a sleep score of 56.0.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 179,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 876,
+    "content": "Your easy run covered 8.2 km at 5.72 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 182,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1092,
+    "content": "Resting HR 52 bpm with a sleep score of 78.6.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 178,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 875,
+    "content": "Your easy run covered 9.8 km at 5.81 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 183,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1089,
+    "content": "Resting HR 49 bpm with a sleep score of 86.9.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 177,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 874,
+    "content": "Your interval run covered 8.8 km at 4.76 min/km, avg HR 165. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 176,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 873,
+    "content": "Your easy run covered 9.1 km at 5.54 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 175,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 872,
+    "content": "Your long run covered 23.5 km at 5.47 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 184,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1086,
+    "content": "Resting HR 49 bpm with a sleep score of 72.8.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 174,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 871,
+    "content": "Your easy run covered 10.2 km at 5.61 min/km, avg HR 136. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 173,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 870,
+    "content": "Your tempo run covered 12.0 km at 4.49 min/km, avg HR 160. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 185,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1083,
+    "content": "Resting HR 48 bpm with a sleep score of 80.1.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 172,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 869,
+    "content": "Your easy run covered 8.4 km at 5.59 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 171,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 868,
+    "content": "Your interval run covered 9.5 km at 4.76 min/km, avg HR 165. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 170,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 867,
+    "content": "Your easy run covered 9.3 km at 5.62 min/km, avg HR 134. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 186,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1080,
+    "content": "Resting HR 52 bpm with a sleep score of 85.5.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 169,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 866,
+    "content": "Your long run covered 29.7 km at 5.55 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 168,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 865,
+    "content": "Your easy run covered 11.4 km at 5.81 min/km, avg HR 136. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 187,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1077,
+    "content": "Resting HR 48 bpm with a sleep score of 61.1.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 167,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 864,
+    "content": "Your tempo run covered 11.0 km at 4.47 min/km, avg HR 167. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 166,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 863,
+    "content": "Your easy run covered 10.7 km at 5.56 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 165,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 862,
+    "content": "Your interval run covered 9.6 km at 4.94 min/km, avg HR 157. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 188,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1074,
+    "content": "Resting HR 42 bpm with a sleep score of 84.5.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 164,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 861,
+    "content": "Your easy run covered 9.5 km at 5.60 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 163,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 860,
+    "content": "Your long run covered 26.1 km at 5.45 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 162,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 859,
+    "content": "Your easy run covered 10.4 km at 5.65 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 189,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1071,
+    "content": "Resting HR 42 bpm with a sleep score of 81.9.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 161,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 858,
+    "content": "Your tempo run covered 11.5 km at 4.69 min/km, avg HR 161. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 160,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 857,
+    "content": "Your easy run covered 11.2 km at 5.57 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 190,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1068,
+    "content": "Resting HR 50 bpm with a sleep score of 76.3.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 159,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 856,
+    "content": "Your interval run covered 10.4 km at 4.98 min/km, avg HR 155. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 158,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 855,
+    "content": "Your easy run covered 9.8 km at 5.67 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 157,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 854,
+    "content": "Your long run covered 24.1 km at 5.68 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 191,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1065,
+    "content": "Resting HR 46 bpm with a sleep score of 79.9.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 156,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 853,
+    "content": "Your tempo run covered 11.2 km at 4.48 min/km, avg HR 169. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 192,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1062,
+    "content": "Resting HR 46 bpm with a sleep score of 82.3.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 155,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 852,
+    "content": "Your easy run covered 10.2 km at 5.56 min/km, avg HR 137. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 154,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 851,
+    "content": "Your interval run covered 9.9 km at 4.88 min/km, avg HR 159. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 193,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1059,
+    "content": "Resting HR 45 bpm with a sleep score of 76.5.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 153,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 850,
+    "content": "Your easy run covered 11.7 km at 5.57 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 152,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 849,
+    "content": "Your long run covered 29.9 km at 5.60 min/km, avg HR 148. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 151,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 848,
+    "content": "Your easy run covered 9.8 km at 5.81 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 194,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1056,
+    "content": "Resting HR 44 bpm with a sleep score of 70.3.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 150,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 847,
+    "content": "Your tempo run covered 13.6 km at 4.72 min/km, avg HR 167. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 149,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 846,
+    "content": "Your easy run covered 11.8 km at 5.79 min/km, avg HR 144. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 148,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 845,
+    "content": "Your interval run covered 9.1 km at 4.84 min/km, avg HR 157. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 195,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1053,
+    "content": "Resting HR 43 bpm with a sleep score of 59.0.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 147,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 844,
+    "content": "Your long run covered 32.7 km at 5.56 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 146,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 843,
+    "content": "Your easy run covered 9.5 km at 5.65 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 196,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1050,
+    "content": "Resting HR 48 bpm with a sleep score of 87.5.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 145,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 842,
+    "content": "Your tempo run covered 12.3 km at 4.53 min/km, avg HR 159. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 144,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 841,
+    "content": "Your easy run covered 10.4 km at 5.74 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 197,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1047,
+    "content": "Resting HR 42 bpm with a sleep score of 61.0.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 143,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 840,
+    "content": "Your interval run covered 9.9 km at 4.88 min/km, avg HR 152. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 142,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 839,
+    "content": "Your easy run covered 9.0 km at 5.71 min/km, avg HR 132. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 141,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 838,
+    "content": "Your long run covered 31.8 km at 5.69 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 198,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1044,
+    "content": "Resting HR 50 bpm with a sleep score of 77.3.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 140,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 837,
+    "content": "Your easy run covered 9.4 km at 5.77 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 139,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 836,
+    "content": "Your tempo run covered 13.5 km at 4.55 min/km, avg HR 169. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 199,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1041,
+    "content": "Resting HR 50 bpm with a sleep score of 71.8.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 138,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 835,
+    "content": "Your easy run covered 9.2 km at 5.80 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 137,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 834,
+    "content": "Your interval run covered 10.0 km at 4.89 min/km, avg HR 156. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 136,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 833,
+    "content": "Your easy run covered 11.9 km at 5.77 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 200,
+    "created_at": "[..]",
+    "trigger_type": "daily_summary",
+    "trigger_id": 1038,
+    "content": "Resting HR 52 bpm with a sleep score of 94.2.",
+    "summary": "Recovery trending well.",
+    "category": "recovery"
+  },
+  {
+    "id": 135,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 832,
+    "content": "Your long run covered 28.6 km at 5.64 min/km, avg HR 151. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 134,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 831,
+    "content": "Your easy run covered 11.9 km at 5.59 min/km, avg HR 137. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 133,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 830,
+    "content": "Your easy run covered 9.9 km at 5.85 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 132,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 829,
+    "content": "Your easy run covered 11.1 km at 5.79 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 131,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 828,
+    "content": "Your long run covered 25.3 km at 5.52 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 130,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 827,
+    "content": "Your easy run covered 11.9 km at 5.80 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 129,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 826,
+    "content": "Your tempo run covered 12.2 km at 4.49 min/km, avg HR 168. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 128,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 825,
+    "content": "Your easy run covered 10.0 km at 5.83 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 127,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 824,
+    "content": "Your interval run covered 9.2 km at 5.00 min/km, avg HR 154. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 126,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 823,
+    "content": "Your easy run covered 10.2 km at 5.72 min/km, avg HR 136. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 125,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 822,
+    "content": "Your long run covered 32.8 km at 5.54 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 124,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 821,
+    "content": "Your easy run covered 9.0 km at 5.66 min/km, avg HR 132. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 123,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 820,
+    "content": "Your tempo run covered 13.5 km at 4.65 min/km, avg HR 160. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 122,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 819,
+    "content": "Your easy run covered 10.4 km at 5.55 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 121,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 818,
+    "content": "Your interval run covered 11.0 km at 4.92 min/km, avg HR 158. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 120,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 817,
+    "content": "Your easy run covered 9.1 km at 5.62 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 119,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 816,
+    "content": "Your long run covered 28.5 km at 5.52 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 118,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 815,
+    "content": "Your easy run covered 9.0 km at 5.59 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 117,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 814,
+    "content": "Your tempo run covered 13.7 km at 4.64 min/km, avg HR 160. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 116,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 813,
+    "content": "Your easy run covered 9.1 km at 5.76 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 115,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 812,
+    "content": "Your interval run covered 9.1 km at 4.77 min/km, avg HR 157. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 114,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 811,
+    "content": "Your easy run covered 11.0 km at 5.69 min/km, avg HR 134. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 113,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 810,
+    "content": "Your long run covered 31.2 km at 5.60 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 112,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 809,
+    "content": "Your easy run covered 10.5 km at 5.70 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 111,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 808,
+    "content": "Your tempo run covered 12.5 km at 4.70 min/km, avg HR 162. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 110,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 807,
+    "content": "Your easy run covered 11.5 km at 5.82 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 109,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 806,
+    "content": "Your interval run covered 10.5 km at 4.91 min/km, avg HR 157. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 108,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 805,
+    "content": "Your easy run covered 11.4 km at 5.67 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 107,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 804,
+    "content": "Your long run covered 32.4 km at 5.71 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 106,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 803,
+    "content": "Your easy run covered 11.7 km at 5.80 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 105,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 802,
+    "content": "Your tempo run covered 13.5 km at 4.58 min/km, avg HR 166. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 104,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 801,
+    "content": "Your easy run covered 9.3 km at 5.62 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 103,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 800,
+    "content": "Your interval run covered 9.1 km at 5.04 min/km, avg HR 166. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 102,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 799,
+    "content": "Your easy run covered 10.4 km at 5.72 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 101,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 798,
+    "content": "Your long run covered 28.1 km at 5.52 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 100,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 797,
+    "content": "Your easy run covered 9.0 km at 5.65 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 99,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 796,
+    "content": "Your tempo run covered 14.4 km at 4.65 min/km, avg HR 159. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 98,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 795,
+    "content": "Your easy run covered 12.0 km at 5.54 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 97,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 794,
+    "content": "Your interval run covered 10.9 km at 4.92 min/km, avg HR 166. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 96,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 793,
+    "content": "Your easy run covered 10.5 km at 5.72 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 95,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 792,
+    "content": "Your long run covered 28.6 km at 5.52 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 94,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 791,
+    "content": "Your tempo run covered 13.1 km at 4.67 min/km, avg HR 168. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 93,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 790,
+    "content": "Your easy run covered 10.1 km at 5.71 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 92,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 789,
+    "content": "Your interval run covered 9.5 km at 4.89 min/km, avg HR 166. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 91,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 788,
+    "content": "Your easy run covered 9.5 km at 5.64 min/km, avg HR 137. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 90,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 787,
+    "content": "Your long run covered 21.0 km at 5.47 min/km, avg HR 151. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 89,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 786,
+    "content": "Your tempo run covered 13.6 km at 4.60 min/km, avg HR 163. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 88,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 785,
+    "content": "Your easy run covered 9.2 km at 5.67 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 87,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 784,
+    "content": "Your interval run covered 10.9 km at 4.92 min/km, avg HR 158. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 86,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 783,
+    "content": "Your easy run covered 9.5 km at 5.80 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 85,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 782,
+    "content": "Your long run covered 27.4 km at 5.74 min/km, avg HR 151. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 84,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 781,
+    "content": "Your easy run covered 11.1 km at 5.79 min/km, avg HR 144. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 83,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 780,
+    "content": "Your tempo run covered 14.0 km at 4.50 min/km, avg HR 165. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 82,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 779,
+    "content": "Your easy run covered 10.4 km at 5.78 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 81,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 778,
+    "content": "Your interval run covered 9.5 km at 5.01 min/km, avg HR 161. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 80,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 777,
+    "content": "Your easy run covered 9.5 km at 5.87 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 79,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 776,
+    "content": "Your long run covered 26.2 km at 5.75 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 78,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 775,
+    "content": "Your easy run covered 10.7 km at 5.84 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 77,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 774,
+    "content": "Your easy run covered 11.3 km at 5.66 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 76,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 773,
+    "content": "Your easy run covered 9.0 km at 5.76 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 75,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 772,
+    "content": "Your long run covered 28.0 km at 5.44 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 74,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 771,
+    "content": "Your easy run covered 10.6 km at 5.87 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 73,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 770,
+    "content": "Your tempo run covered 13.4 km at 4.72 min/km, avg HR 158. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 72,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 769,
+    "content": "Your easy run covered 10.9 km at 5.69 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 71,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 768,
+    "content": "Your interval run covered 9.3 km at 4.81 min/km, avg HR 156. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 70,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 767,
+    "content": "Your easy run covered 9.7 km at 5.58 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 69,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 766,
+    "content": "Your long run covered 27.5 km at 5.44 min/km, avg HR 149. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 68,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 765,
+    "content": "Your easy run covered 8.9 km at 5.85 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 67,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 764,
+    "content": "Your tempo run covered 13.6 km at 4.54 min/km, avg HR 158. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 66,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 763,
+    "content": "Your easy run covered 11.2 km at 5.57 min/km, avg HR 136. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 65,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 762,
+    "content": "Your interval run covered 10.5 km at 4.90 min/km, avg HR 153. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 64,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 761,
+    "content": "Your easy run covered 8.7 km at 5.65 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 63,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 760,
+    "content": "Your long run covered 22.3 km at 5.53 min/km, avg HR 149. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 62,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 759,
+    "content": "Your easy run covered 9.9 km at 5.82 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 61,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 758,
+    "content": "Your tempo run covered 12.8 km at 4.59 min/km, avg HR 167. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 60,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 757,
+    "content": "Your easy run covered 10.6 km at 5.76 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 59,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 756,
+    "content": "Your interval run covered 9.3 km at 4.96 min/km, avg HR 155. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 58,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 755,
+    "content": "Your easy run covered 10.9 km at 5.75 min/km, avg HR 137. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 57,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 754,
+    "content": "Your long run covered 29.2 km at 5.65 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 56,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 753,
+    "content": "Your easy run covered 10.3 km at 5.70 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 55,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 752,
+    "content": "Your tempo run covered 12.1 km at 4.48 min/km, avg HR 161. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 54,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 751,
+    "content": "Your easy run covered 9.0 km at 5.73 min/km, avg HR 134. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 53,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 750,
+    "content": "Your interval run covered 8.9 km at 4.83 min/km, avg HR 154. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 52,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 749,
+    "content": "Your easy run covered 9.1 km at 5.82 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 51,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 748,
+    "content": "Your long run covered 22.4 km at 5.57 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 50,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 747,
+    "content": "Your easy run covered 10.1 km at 5.73 min/km, avg HR 134. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 49,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 746,
+    "content": "Your tempo run covered 11.2 km at 4.48 min/km, avg HR 160. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 48,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 745,
+    "content": "Your interval run covered 10.1 km at 4.87 min/km, avg HR 155. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 47,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 744,
+    "content": "Your easy run covered 9.7 km at 5.61 min/km, avg HR 137. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 46,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 743,
+    "content": "Your long run covered 28.3 km at 5.70 min/km, avg HR 151. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 45,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 742,
+    "content": "Your easy run covered 9.9 km at 5.80 min/km, avg HR 136. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 44,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 741,
+    "content": "Your tempo run covered 10.3 km at 4.54 min/km, avg HR 158. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 43,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 740,
+    "content": "Your easy run covered 8.5 km at 5.81 min/km, avg HR 144. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 42,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 739,
+    "content": "Your interval run covered 8.8 km at 4.98 min/km, avg HR 158. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 41,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 738,
+    "content": "Your easy run covered 10.3 km at 5.60 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 40,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 737,
+    "content": "Your long run covered 26.0 km at 5.67 min/km, avg HR 150. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 39,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 736,
+    "content": "Your easy run covered 8.1 km at 5.61 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 38,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 735,
+    "content": "Your tempo run covered 11.4 km at 4.54 min/km, avg HR 169. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 37,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 734,
+    "content": "Your easy run covered 8.1 km at 5.73 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 36,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 733,
+    "content": "Your interval run covered 8.5 km at 4.83 min/km, avg HR 156. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 35,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 732,
+    "content": "Your easy run covered 9.4 km at 5.57 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 34,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 731,
+    "content": "Your long run covered 21.8 km at 5.65 min/km, avg HR 148. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 33,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 730,
+    "content": "Your easy run covered 8.8 km at 5.78 min/km, avg HR 137. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 32,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 729,
+    "content": "Your tempo run covered 9.9 km at 4.72 min/km, avg HR 169. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 31,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 728,
+    "content": "Your easy run covered 9.6 km at 5.67 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 30,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 727,
+    "content": "Your interval run covered 8.3 km at 4.81 min/km, avg HR 152. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 29,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 726,
+    "content": "Your easy run covered 10.1 km at 5.86 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 28,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 725,
+    "content": "Your long run covered 24.2 km at 5.54 min/km, avg HR 140. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 27,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 724,
+    "content": "Your tempo run covered 10.1 km at 4.73 min/km, avg HR 161. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 26,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 723,
+    "content": "Your easy run covered 8.5 km at 5.84 min/km, avg HR 143. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 25,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 722,
+    "content": "Your interval run covered 8.6 km at 4.89 min/km, avg HR 166. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 24,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 721,
+    "content": "Your easy run covered 7.9 km at 5.83 min/km, avg HR 132. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 23,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 720,
+    "content": "Your long run covered 25.6 km at 5.48 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 22,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 719,
+    "content": "Your easy run covered 8.6 km at 5.55 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 21,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 718,
+    "content": "Your tempo run covered 11.7 km at 4.67 min/km, avg HR 169. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 20,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 717,
+    "content": "Your easy run covered 9.6 km at 5.86 min/km, avg HR 144. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 19,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 716,
+    "content": "Your interval run covered 7.7 km at 4.77 min/km, avg HR 157. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 18,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 715,
+    "content": "Your long run covered 26.2 km at 5.70 min/km, avg HR 150. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 17,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 714,
+    "content": "Your easy run covered 9.2 km at 5.70 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 16,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 713,
+    "content": "Your tempo run covered 10.2 km at 4.51 min/km, avg HR 160. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 15,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 712,
+    "content": "Your easy run covered 9.1 km at 5.85 min/km, avg HR 145. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 14,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 711,
+    "content": "Your interval run covered 8.6 km at 5.01 min/km, avg HR 156. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 13,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 710,
+    "content": "Your easy run covered 9.6 km at 5.59 min/km, avg HR 146. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 12,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 709,
+    "content": "Your long run covered 20.2 km at 5.65 min/km, avg HR 138. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 11,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 708,
+    "content": "Your easy run covered 8.2 km at 5.74 min/km, avg HR 136. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 10,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 707,
+    "content": "Your tempo run covered 10.3 km at 4.53 min/km, avg HR 169. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 9,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 706,
+    "content": "Your easy run covered 8.2 km at 5.55 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "workout_analysis"
+  },
+  {
+    "id": 8,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 705,
+    "content": "Your interval run covered 8.2 km at 4.91 min/km, avg HR 153. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 7,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 704,
+    "content": "Your easy run covered 7.8 km at 5.78 min/km, avg HR 133. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 6,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 703,
+    "content": "Your long run covered 22.0 km at 5.47 min/km, avg HR 139. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Long Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 5,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 702,
+    "content": "Your easy run covered 9.4 km at 5.57 min/km, avg HR 135. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recovery"
+  },
+  {
+    "id": 4,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 701,
+    "content": "Your tempo run covered 11.5 km at 4.54 min/km, avg HR 167. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Tempo Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 3,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 700,
+    "content": "Your easy run covered 7.7 km at 5.53 min/km, avg HR 142. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "recommendation"
+  },
+  {
+    "id": 2,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 699,
+    "content": "Your interval run covered 8.3 km at 4.78 min/km, avg HR 160. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Interval Run: solid session, controlled effort.",
+    "category": "trend"
+  },
+  {
+    "id": 1,
+    "created_at": "[..]",
+    "trigger_type": "activity",
+    "trigger_id": 698,
+    "content": "Your easy run covered 9.6 km at 5.80 min/km, avg HR 141. Aerobic decoupling stayed low \u2014 a sign of good durability. Keep the easy days easy.",
+    "summary": "Easy Run: solid session, controlled effort.",
+    "category": "trend"
+  }
+]

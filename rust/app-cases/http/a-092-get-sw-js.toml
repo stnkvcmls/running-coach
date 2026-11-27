@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/sw.js"
+
+[response]
+status = 200
+
+[response.headers]
+accept-ranges = "bytes"
+cache-control = "no-cache"
+content-type = "application/javascript"
+service-worker-allowed = "/"

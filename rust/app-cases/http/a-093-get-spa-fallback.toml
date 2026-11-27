@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/some/client/route"
+
+[response]
+status = 200
+
+[response.headers]
+accept-ranges = "bytes"
+content-type = "text/html; charset=utf-8"

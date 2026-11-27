@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/export/activities"
+
+[response]
+status = 200
+
+[response.headers]
+content-disposition = "attachment; filename=activities.csv"
+content-type = "text/csv; charset=utf-8"

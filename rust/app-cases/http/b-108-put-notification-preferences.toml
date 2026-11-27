@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/api/v1/notification-preferences"
+body = '{"categories": {"daily_briefing": false}}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

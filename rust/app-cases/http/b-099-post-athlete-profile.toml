@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/athlete-profile"
+body = '{"name": "Alex Marathoner", "weight_kg": 68.5, "max_hr": 186, "resting_hr": 48, "runs_per_week": 5}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

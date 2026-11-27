@@ -406,3 +406,62 @@ Source: docs/SECOND_OPINION_REVIEW.md §4/§7. Implementation drafted by Gemini
   panel; Progress -> Fitness opens with "Fitness & fatigue"; run 697 (no
   insight) shows "Get coach analysis" and the RPE-only prompt; plan day
   returns `matched_distance_m: 9219.0`.
+
+---
+
+# Rust rewrite with rust-anything (2026-11-27) — plan approved, in progress
+
+Tool: rust-anything whole-app flow (`~/.claude/skills/rust-anything/whole-app.md`). Original Python app stays
+in place as reference + fallback until the lift. Everything new lives in `rust/`.
+
+## Decisions so far (round 1, answered by owner)
+- **Gemini = delegate port work** via Antigravity (`agy` 1.5.17 installed): bulk leaf-module ports, Rust test
+  generation, long-file digests, crate research. Claude verifies every result with `diff` / `gate` / `app replay`.
+  Gemini output is never accepted on its own say-so.
+- **Garmin = small Python sidecar.** `garminconnect` has no Rust crate and Garmin SSO/MFA is undocumented/fragile.
+  Rust owns everything else and calls the sidecar over a local interface. (Sidecar stays Python — the app is
+  *not* 100% pure Rust; the lift must keep it.)
+- **Compat bar = same DB, routes, JSON.** Existing SQLite file + alembic schema unchanged, all `/api` routes,
+  status codes and JSON shapes (equal after normalizing key order, float formatting, timestamps). React frontend
+  untouched, served by Rust.
+- **Cutover = incremental behind an axum front door**, kill switch per unit, checkpoint after each wave,
+  owner decides final cutover.
+
+## Facts (analyze --whole-app)
+- 15.2k lines / 70 files / 37 test files; ~114 route decorators; shape = HTTP server (`app/main.py`) + 2 perf CLIs.
+- `app/`, `app/coach/`, `app/routers/` are import-tangled → ONE piece (13.7k lines), wave 0. Not portable in
+  small slices — this is the bulk of the work.
+- `alembic/` (36 lines) + `alembic/versions/` (21 files) are migrations, not logic: replace with sqlx/embedded
+  migrations that must yield the identical schema (verify by schema diff, not by porting line-by-line).
+- No crate: fastapi (→ axum, reimplement only what is used), apscheduler, pytz, pywebpush, pydantic-settings,
+  anthropic/google-genai (→ reqwest against the REST APIs), garminconnect (→ sidecar).
+
+## Proposed defaults for round 2 (owner: accept or change)
+- Q5 HTTP: axum + tokio + tower-http (static/SPA fallback). Q6 DB: sqlx (sqlite), no ORM.
+- Q7 AI: reqwest to Anthropic Messages API and Gemini `generateContent`; same provider switch as `app/coach/providers.py`.
+- Q8 Scheduler: tokio tasks with cron via `tokio-cron-scheduler`; same jobs/intervals as `lifespan()` in main.py.
+- Q9 Time: `chrono-tz` for pytz; Web push: `web-push` crate; Auth: `jsonwebtoken` (Cloudflare Access JWT);
+  Encryption: Fernet-compatible via `fernet` crate (must decrypt existing stored Garmin creds).
+- Q10 Checkpoints: after each wave and after each router group; HANDOFF.md at each.
+- Q11 Branch: `feat/rust-rewrite` off main (colour pass already merged, PR #157).
+- Q12 Targets: Windows dev + linux/amd64 Docker image (replace the Python stage; keep node stage for the frontend).
+
+## Steps
+- [ ] 0. Branch + `rust/DECISIONS.md` (ADR-001..004 from round 1), `GLOSSARY.md`, `MAP.md`
+- [ ] 1. Research (Gemini, background, primary sources only): fernet compat, Cloudflare Access JWT, web-push VAPID,
+      Anthropic + Gemini REST, apscheduler semantics, Garmin sidecar interface → `rust/research/*.md`
+- [x] 2. Record the whole app: `app record --http` with `--effects http` (Garmin/Anthropic/Gemini/webhooks stubbed),
+      `--db-reset`/`--db-dump` for SQLite, seeded from `perf/seed_perf_db.py` + tests; resolve noise (`order`/`lines`) with owner
+- [x] 3. Replay original = 100%; `app front-door` axum proxy scaffold; replay = 100%
+- [ ] 4. Port wave 0 in order: pure-logic modules first (training_load, pacing, intensity, threshold, adherence,
+      nutrition, records, streams, plan_days, utils) → persistence/models → routers by group → coach/AI → scheduler/sync glue
+- [ ] 5. Wire each group (`app wire`), replay, `gate`, update MAP.md, HANDOFF.md
+- [ ] 6. Garmin sidecar interface + wire; perf CLIs (`seed_perf_db`, `summary`)
+- [ ] 7. `app lift` (keeps sidecar), Docker image, CI (`cargo test`, replay), `app drift` in CI
+- [ ] 8. Bench vs Python (perf/ suite), report, `rust/cutover.sh`
+
+## Risks
+- Tangled 13.7k-line core; many sessions. Hash-order (15) and string-offset (21) risks flagged in `app/`.
+- Fernet/JWT/web-push/crypto semantics must match exactly (existing encrypted rows, VAPID keys).
+- Recording needs an isolated DB + stubbed external calls so Garmin/Anthropic are never hit.
+- `AUTH_ENABLED=false` refuses to start unless `ALLOW_INSECURE_BIND=true`/loopback — set for recording only.

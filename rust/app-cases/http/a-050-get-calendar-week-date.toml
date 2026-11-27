@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/api/v1/calendar/week?date=2026-06-17"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

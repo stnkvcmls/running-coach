@@ -1,0 +1,1 @@
+{"detail":[{"type":"missing","loc":["body","plan_day_id"],"msg":"Field required","input":{}},{"type":"missing","loc":["body","action"],"msg":"Field required","input":{}}]}

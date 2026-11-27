@@ -1,0 +1,7 @@
+db
+## users (1 rows) ['id', 'email', 'full_name', 'created_at', 'garmin_email', 'garmin_password_encrypted', 'garmin_needs_reauth']
+(1, 'dev@localhost', 'Alex Marathoner', '[..]', None, None, 0)
+## athlete_profiles (1 rows) ['id', 'name', 'date_of_birth', 'weight_kg', 'goal_race', 'goal_race_date', 'threshold_pace_min_km', 'threshold_hr', 'threshold_power', 'max_hr', 'resting_hr', 'injury_history', 'weekly_availability', 'training_preferences', 'created_at', 'updated_at', 'user_id', 'training_volume', 'difficulty', 'running_ability', 'elevation_profile', 'weekly_mileage_km', 'longest_run_km', 'runs_per_week', 'available_days', 'long_run_day', 'race_times_json', 'target_weekly_km']
+(1, 'Alex Marathoner', '1990-04-12', 68.0, 'Berlin Marathon', '2026-09-21', 3.97, 160, 301, 181, 48, 'Mild left achilles tendinopathy (2024), fully recovered.', '6 days, ~6-8 hours', '{"long_run_day": "Sunday", "surface": "road"}', '[..]', '[..]', 1, None, None, None, None, None, None, 5, None, None, None, None)
+## coach_memories (2 rows) ['id', 'user_id', 'category', 'tag', 'note', 'active', 'created_at', 'updated_at']
+(db dump failed: exit code: 1)

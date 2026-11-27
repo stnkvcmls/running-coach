@@ -1,0 +1,25 @@
+# Port map: running-coach -> Rust
+
+Goal: Rust app (axum + sqlx) with the same DB, routes and JSON as the FastAPI app; Garmin stays a Python sidecar. See DECISIONS.md (ADR-001..009). Original stays as reference/fallback until `app lift`.
+
+States: open | claimed by <session> <date> | done
+
+## Setup
+- [x] Branch feat/rust-rewrite, DECISIONS.md, GLOSSARY.md, MAP.md (2026-11-27)
+- [~] Research (rust/research/*.md): anthropic, gemini, apscheduler, pytz, garminconnect written by Gemini (UNVERIFIED, read before porting units that depend on them); fernet, jwt-cloudflare-access, web-push NOT written (agy run denied) - open
+- [x] app record + replay original: 120/120, stable (2026-11-27); see ADR-010, rust/tools/record.sh
+- [x] app front-door: `rust/app` axum proxy, replay 120/120, fallback 100% (2026-11-27)
+
+## Units (from analyze --whole-app; refine after record)
+| Wave | Unit | State |
+| --- | --- | --- |
+| 0 | alembic/versions/ (schema -> sqlx migrations, schema-diff proof) | open |
+| 0 | app/ + app/coach/ + app/routers/ (tangled, 13.7k lines, split into router groups by claim) | open |
+| 1 | alembic/ (env.py) | open (likely dropped) |
+| 1 | perf/ (seed_perf_db, summary CLIs) | open |
+| - | Garmin sidecar interface | open |
+
+## Open questions
+- Noise (`order`/`lines`) cases from recording: ask owner each.
+## Out of scope
+- Frontend changes; API/schema redesign.

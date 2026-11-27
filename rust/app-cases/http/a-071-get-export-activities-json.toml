@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/export/activities?format=json"
+
+[response]
+status = 200
+
+[response.headers]
+content-disposition = "attachment; filename=activities.json"
+content-type = "application/json"

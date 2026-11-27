@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/api/v1/activities/999999/rpe"
+body = '{"rpe": 5}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json"

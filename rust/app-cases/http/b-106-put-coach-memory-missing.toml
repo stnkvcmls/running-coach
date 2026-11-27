@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/api/v1/coach-memory/999999"
+body = '{"note": "x"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json"

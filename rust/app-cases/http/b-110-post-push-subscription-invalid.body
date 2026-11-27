@@ -1,0 +1,1 @@
+{"detail":[{"type":"missing","loc":["body","endpoint"],"msg":"Field required","input":{}},{"type":"missing","loc":["body","keys"],"msg":"Field required","input":{}}]}
