@@ -25,7 +25,7 @@ Proof = record/diff/gate on the crate; consumed later by the Rust route handlers
 | --- | ---: | --- |
 | app/nutrition.py -> rust/nutrition-rs | 100 | done: gate passed, 251/251 (2026-11-27) |
 | app/plan_days.py | 25 | open |
-| app/pacing.py -> rust/pacing-rs | 174 | recorded with 985 realistic cases (675 real results, rust/tools/gen_pacing_inputs.py); port open. NB it calls weather.heat_pace_adjustment (pure, 10 lines): copy it privately until weather.py gets its own crate |
+| app/pacing.py -> rust/pacing-rs | 174 | done: gate passed, 984/984 (2026-11-27); ported by Claude directly (agy quota exhausted). Private copy of weather.heat_pace_adjustment inside (move to a weather crate later). Explicit `split_unit=None` is not representable by the bindings (see RULES) and is not in the recording; real callers always pass a str |
 | app/intensity.py -> rust/intensity-rs | 210 | done: gate passed, 447/447 (2026-11-27); draft by agy (claude-sonnet-5-5-medium), fixed by Claude. CAVEAT: the zone-classification loop (`distribute`) is unreachable from recorded cases (ZoneConfig is an ORM object, arrives as a dict) so it is covered only by unit tests; re-prove it through app replay when the routes that use it are ported. `aggregate_weekly_intensity` (DB) stays in Python |
 | app/utils.py | 228 | open |
 | app/records.py | 459 | NO crate: every export takes a PersonalRecord ORM object or DB session (not expressible in a JSONL recording). Ported with the routes, proven by app replay |

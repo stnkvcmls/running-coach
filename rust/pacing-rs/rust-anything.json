@@ -1,0 +1,91 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/pacing.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "pacing-rs",
+  "exports": [
+    {
+      "name": "generate_pacing_strategy",
+      "file": "app/pacing.py",
+      "line": 109,
+      "params": [
+        {
+          "name": "distance_m",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "target_time_sec",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "strategy",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"even\""
+        },
+        {
+          "name": "split_unit",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"km\""
+        },
+        {
+          "name": "predicted_time_sec",
+          "ts_type": "number | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "source",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"goal\""
+        },
+        {
+          "name": "expected_temp_c",
+          "ts_type": "number | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "expected_dew_point_c",
+          "ts_type": "number | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "PacingPlan",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "PacingSplit",
+      "file": "app/pacing.py",
+      "line": 16,
+      "reason": "class: decorated with `@dataclass`, public class attribute `cumulative_distance_m`, public class attribute `cumulative_time_sec`, public class attribute `split_distance_m`, public class attribute `split_number`, public class attribute `split_time_sec`, public class attribute `target_pace_min_km`"
+    },
+    {
+      "name": "PacingPlan",
+      "file": "app/pacing.py",
+      "line": 26,
+      "reason": "class: decorated with `@dataclass`, public class attribute `adjusted_target_time_sec`, public class attribute `conditions_dew_point_c`, public class attribute `conditions_penalty_pct`, public class attribute `conditions_temp_c`, public class attribute `distance_m`, public class attribute `predicted_time_sec`, public class attribute `source`, public class attribute `split_distance_m`, public class attribute `split_unit`, public class attribute `splits`, public class attribute `strategy`, public class attribute `target_pace_min_km`, public class attribute `target_time_sec`"
+    }
+  ]
+}

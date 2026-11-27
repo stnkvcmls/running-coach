@@ -1,0 +1,15 @@
+{"fn": "generate_pacing_strategy", "args": [0, 3600]}
+{"fn": "generate_pacing_strategy", "args": [10000, 0]}
+{"fn": "generate_pacing_strategy", "args": [-5000, 1800]}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400]}
+{"fn": "generate_pacing_strategy", "args": [21097.5, 6300]}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400, "negative_split"]}
+{"fn": "generate_pacing_strategy", "args": [42195, 14400], "kwargs": {"split_unit": "mile"}}
+{"fn": "generate_pacing_strategy", "args": [5000, 1500]}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400], "kwargs": {"source": "predicted"}}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400], "kwargs": {"predicted_time_sec": {"$float": "2350.0"}}}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400, "unsupported"]}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400], "kwargs": {"expected_temp_c": {"$float": "10.0"}, "expected_dew_point_c": {"$float": "5.0"}}}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400], "kwargs": {"expected_temp_c": {"$float": "30.0"}, "expected_dew_point_c": {"$float": "20.0"}}}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400], "kwargs": {"expected_temp_c": {"$float": "30.0"}}}
+{"fn": "generate_pacing_strategy", "args": [10000, 2400, "negative_split"], "kwargs": {"expected_temp_c": {"$float": "30.0"}, "expected_dew_point_c": {"$float": "20.0"}}}

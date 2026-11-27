@@ -665,7 +665,6 @@
 {"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"strategy": null}}
 {"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"split_unit": "miles"}}
 {"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"split_unit": "Mile"}}
-{"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"split_unit": null}}
 {"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"expected_temp_c": 1000000000.0}}
 {"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"expected_temp_c": -1000000000.0, "expected_dew_point_c": 1000000000.0}}
 {"fn": "generate_pacing_strategy", "args": [5000, 1200], "kwargs": {"expected_temp_c": 22, "expected_dew_point_c": null}}

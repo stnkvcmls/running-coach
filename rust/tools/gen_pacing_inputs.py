@@ -28,10 +28,12 @@ for d, t in itertools.product(distances, times):
 for s, u, te, dp in itertools.product(strategies, units, temps, dews):
     rows.append({"fn": "generate_pacing_strategy", "args": [42195, 12600],
                  "kwargs": {"strategy": s, "split_unit": u, "expected_temp_c": te, "expected_dew_point_c": dp}})
-# error paths and odd-but-legal arguments
+# error paths and odd-but-legal arguments. NOT included: an explicit split_unit=None (the original
+# passes it through to the result). The bindings cannot tell an explicit None from an omitted
+# argument (see RULES.md), and every real caller passes a str.
 for args, kw in [([0, 100], {}), ([-1, 100], {}), ([100, 0], {}), ([100, -5], {}), ([5000, 1200], {"strategy": "fast"}),
                  ([5000, 1200], {"strategy": ""}), ([5000, 1200], {"strategy": None}), ([5000, 1200], {"split_unit": "miles"}),
-                 ([5000, 1200], {"split_unit": "Mile"}), ([5000, 1200], {"split_unit": None}),
+                 ([5000, 1200], {"split_unit": "Mile"}),
                  ([5000, 1200], {"expected_temp_c": 1e9}), ([5000, 1200], {"expected_temp_c": -1e9, "expected_dew_point_c": 1e9}),
                  ([5000, 1200], {"expected_temp_c": 22, "expected_dew_point_c": None})]:
     rows.append({"fn": "generate_pacing_strategy", "args": args, "kwargs": kw})
