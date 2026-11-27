@@ -31,7 +31,7 @@ Proof = record/diff/gate on the crate; consumed later by the Rust route handlers
 | app/records.py | 459 | NO crate: every export takes a PersonalRecord ORM object or DB session (not expressible in a JSONL recording). Ported with the routes, proven by app replay |
 | app/streams.py -> rust/streams-rs | 760 | done: gate passed, 1558/1558 (2026-11-27); 3 backfill_* kept in Python (DB). Port written by a Claude subagent: Gemini quota exhausted |
 | app/training_load.py | 767 | open |
-| app/adherence.py | 827 | open |
+| app/adherence.py -> rust/adherence-rs | 827 | done: gate passed, 250/250 (2026-11-27); draft by agy (claude-sonnet-5-5-medium). parse_workout_steps proven by 238 recorded cases; format_adherence_context's real logic (`format_adherence`, pub(crate)) proven by 503 differential fixtures from the original on real Pydantic objects (every recorded call hits the harness dict quirk, see RULES). compute_adherence / adherence_for_activity (ORM) stay in Python |
 | app/threshold.py | 1251 | open |
 
 ## Open questions
