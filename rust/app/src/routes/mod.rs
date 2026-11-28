@@ -15,6 +15,8 @@ pub mod coach;
 pub mod daily;
 pub mod export;
 pub mod garmin;
+pub mod head;
+mod head_table;
 pub mod notifications;
 pub mod plan;
 pub mod profile;

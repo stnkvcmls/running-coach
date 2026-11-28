@@ -271,9 +271,9 @@ READS = [
     "/api/v1/activities?limit=abc", "/api/v1/strength-routines", "/api/v1/training-plan", "/api/v1/season-plan", "/api/v1/zones",
     "/api/v1/athlete-profile", "/api/v1/coach-memory", "/api/v1/chat", "/api/v1/notification-preferences", "/api/v1/push/vapid-public-key",
     "/api/v1/ai-config", "/api/v1/training-load", "/api/v1/personal-records", "/api/v1/calendar?month=2026-06", "/api/v1/daily-summaries",
-    "/api/v1/races/1/pacing", "/api/v1/jobs/1",
+    "/api/v1/races/1/pacing", "/api/v1/jobs/1", "/api/v1/threshold-estimate",
     # not ported: the front door proxies them, the original verifies the token itself
-    "/api/v1/health-detail", "/api/v1/garmin-credentials/status", "/api/v1/threshold-estimate",
+    "/api/v1/health-detail", "/api/v1/garmin-credentials/status",
 ]
 WRITES = [
     ("POST", "/api/v1/coach-memory", '{"category": "niggle", "tag": "left achilles", "note": "tight after long runs"}'),
@@ -299,6 +299,14 @@ WRITES = [
     ("POST", "/api/v1/training-plan/realign", '{"action": "dismiss"}'),
     ("POST", "/api/v1/training-plan/realign", '{"action": "nope"}'),
     ("POST", "/api/v1/training-plan/realign", "not json"),
+    # threshold estimate (rust/app/src/routes/profile/threshold.rs): a body route, so unparsable JSON answers 422 before the token
+    ("POST", "/api/v1/threshold-estimate/apply", '{"fields": ["max_hr"]}'),
+    ("POST", "/api/v1/threshold-estimate/apply", '{"fields":'),
+    ("POST", "/api/v1/threshold-estimate/apply", '{"fields": [1]}'),
+    # HEAD: FastAPI answers 405 before it looks at the token (rust/app/src/routes/head.rs)
+    ("HEAD", "/api/v1/me", None),
+    ("HEAD", "/api/v1/threshold-estimate", None),
+    ("HEAD", "/api/v1/nonexistent", None),
 ]
 
 

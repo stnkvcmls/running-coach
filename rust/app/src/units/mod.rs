@@ -16,4 +16,6 @@ pub fn router(state: &AppState) -> Router<AppState> {
     routes::router()
         .layer(axum::middleware::from_fn_with_state(state.clone(), crate::auth::json_body_before_auth))
         .fallback(original::proxy)
+        // Outermost, fallback included: HEAD is answered like FastAPI answers it (routes/head.rs).
+        .layer(axum::middleware::from_fn(routes::head::head_like_fastapi))
 }
