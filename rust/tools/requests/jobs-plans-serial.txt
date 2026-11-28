@@ -1,0 +1,26 @@
+# The plan/review/briefing jobs, one per 30 s worker poll. Queued together, five jobs run concurrently in the ORIGINAL and
+# race on shared cache rows (sync_status UNIQUE violation -> IntegrityError -> retry), which compares its race, not its logic;
+# see jobs-plans.txt. Default stub text: the plan parsers fail in both builds (failure path); add --stub-rules with a
+# structured plan answer to compare the success path.
+# Run: .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-plans-serial.txt --mask-now --mask-recent-insights
+GET /api/v1/today
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'weekly_review', '{}', 'pending', 0, 3, '2026-06-23 18:29:00.000000', '2026-06-23 18:29:00.000000');
+SLEEP 35
+SNAPSHOT review
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'generate_plan', '{}', 'pending', 0, 3, '2026-06-23 18:30:01.000000', '2026-06-23 18:30:01.000000');
+SLEEP 35
+SNAPSHOT plan
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'generate_plan', '{"note": "knee niggle: keep it easy"}', 'pending', 0, 3, '2026-06-23 18:30:02.000000', '2026-06-23 18:30:02.000000');
+SLEEP 35
+SNAPSHOT plan-note
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'generate_briefing', '{"plan_day_id": 1}', 'pending', 0, 3, '2026-06-23 18:30:03.000000', '2026-06-23 18:30:03.000000');
+SLEEP 35
+SNAPSHOT briefing
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'generate_briefing', '{}', 'pending', 0, 3, '2026-06-23 18:30:04.000000', '2026-06-23 18:30:04.000000');
+SLEEP 35
+SNAPSHOT briefing-bad-payload
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4
+GET /api/v1/jobs/5
