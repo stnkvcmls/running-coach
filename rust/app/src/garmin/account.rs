@@ -150,13 +150,13 @@ pub async fn disconnect(state: &AppState, user: &GUser) -> Res<()> {
     Ok(())
 }
 
-/// `notifications.notify`: Web Push is a separate port. Without VAPID keys Python's `notify` does nothing (and so
-/// does this); with keys configured the push cannot be sent from here, which is logged loudly.
-pub fn notify(state: &AppState, user_id: i64, category: &str, title: &str) {
-    let s = &state.settings;
-    if !s.vapid_public_key.is_empty() && !s.vapid_private_key.is_empty() {
-        eprintln!("garmin: push '{category}' ({title}) for user {user_id} NOT sent: Web Push is not ported");
-    }
+/// `notifications.notify(db, user_id, category, title, body, url)` (`push.rs`): an exception the original lets escape
+/// (a connection error, a bad VAPID key) is a `Fault`, so each caller handles it where Python's `try/except` does.
+pub async fn notify(state: &AppState, user_id: i64, category: &str, title: &str, body: &str, url: Option<&str>) -> Res<usize> {
+    crate::push::notify_pool(&state.db, &state.settings, user_id, category, title, body, url).await.map_err(|e| match e {
+        crate::push::NotifyError::Db(e) => Fault::from(e),
+        other => Fault::py("Exception", other.to_string()),
+    })
 }
 
 /// `mark_garmin_needs_reauth`.
@@ -165,34 +165,43 @@ pub async fn mark_needs_reauth(state: &AppState, user_id: i64, value: bool) -> R
     if user.garmin_needs_reauth != value {
         sqlx::query("UPDATE users SET garmin_needs_reauth = ? WHERE id = ?").bind(i64::from(value)).bind(user_id).execute(&state.db).await?;
         if value {
-            notify(state, user_id, "reauth", "Garmin connection needs attention");
+            notify(
+                state,
+                user_id,
+                "reauth",
+                "Garmin connection needs attention",
+                "Your Garmin session expired. Reconnect in Settings to resume syncing.",
+                Some("/settings"),
+            )
+            .await?;
         }
     }
     Ok(())
 }
 
 /// `_authenticate_or_flag`: true when the client authenticates. Auth errors and undecryptable credentials flag
-/// the user for re-auth; a 429 starts the cooldown; anything else is transient.
-pub async fn authenticate_or_flag(state: &AppState, user: &GUser) -> bool {
+/// the user for re-auth; a 429 starts the cooldown; anything else is transient. An exception while flagging (the
+/// push of `mark_garmin_needs_reauth` raising) propagates, as in the original.
+pub async fn authenticate_or_flag(state: &AppState, user: &GUser) -> Res<bool> {
     match get_garmin_client(state, Some(user)).await {
-        Ok(_) => true,
+        Ok(_) => Ok(true),
         Err(Fault::Garmin(GarminError::Authentication(msg))) => {
             eprintln!("Garmin auth failed for user {}; flagging needs_reauth: {msg}", user.id);
-            let _ = mark_needs_reauth(state, user.id, true).await;
-            false
+            mark_needs_reauth(state, user.id, true).await?;
+            Ok(false)
         }
         Err(Fault::Crypto(CryptoError::InvalidToken)) => {
             eprintln!("Garmin credentials of user {} cannot be decrypted; flagging needs_reauth", user.id);
-            let _ = mark_needs_reauth(state, user.id, true).await;
-            false
+            mark_needs_reauth(state, user.id, true).await?;
+            Ok(false)
         }
         Err(e) if e.is_rate_limited() => {
             cooldown::start(user.id);
-            false
+            Ok(false)
         }
         Err(e) => {
             eprintln!("Transient Garmin error during auth for user {} (not flagging needs_reauth): {}", user.id, e.text());
-            false
+            Ok(false)
         }
     }
 }

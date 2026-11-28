@@ -690,8 +690,8 @@ async fn trigger_sync(State(state): State<AppState>, user: CurrentUser, req: Req
         Some(t) if !matches!(t.as_str(), "activities" | "daily" | "calendar") => {
             ApiError::bad_request(format!("Unknown sync type: {t}")).into_response()
         }
-        Some(t) if !super::garmin::sync_delegated(&state) => super::garmin::trigger_sync(&state, user, &t),
-        _ => proxy(&state, req).await,
+        Some(t) => super::garmin::trigger_sync(&state, user, &t),
+        None => proxy(&state, req).await,
     }
 }
 
@@ -747,7 +747,8 @@ pub(crate) async fn push_plan_adaptation_if_needed(state: &AppState, uid: i64, h
     } else {
         "You're primed for more today"
     };
-    crate::garmin::account::notify(state, uid, "plan_adaptation", title);
+    let reason = suggestion["reason"].as_str().unwrap_or_default();
+    crate::garmin::account::notify(state, uid, "plan_adaptation", title, reason, Some("/")).await.map_err(|e| e.text())?;
     sqlx::query("INSERT INTO sync_status (user_id, key, value, updated_at) VALUES (?, ?, ?, ?)")
         .bind(uid)
         .bind(&key)

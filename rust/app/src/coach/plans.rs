@@ -5,7 +5,7 @@
 //! copies of one database and two `ai_stub.py` instances and diffs the upstream requests byte for byte and every
 //! table row for row.
 //!
-//! Known gaps (also in the proof report): Web Push delivery (`notify.rs`); the SQLAlchemy tail of a database error
+//! Known gaps (also in the proof report): the SQLAlchemy tail of a database error
 //! message (`[SQL: ...] [parameters: ...]`); ints beyond u64 inside an ANTHROPIC tool-use input (serde_json holds them
 //! as floats; the Gemini text path is exact) and lone surrogates in a model reply; `int()` of digits of
 //! supplementary-plane scripts in a pace string; the exact `RecursionError` / 4300-digit texts of `json.loads`.
@@ -27,7 +27,6 @@ use crate::routes::pyval::PyVal;
 
 mod briefing;
 mod athlete;
-mod notify;
 mod prompt;
 mod py;
 mod store;
@@ -188,7 +187,7 @@ pub async fn weekly_review(db: &SqlitePool, settings: &Settings, user_id: i64) -
         providers::call_ai(db, settings, &full_context, "weekly_review", user_id, None).await?;
 
     insert_insight(db, user_id, "weekly_review", None, &content, &summary, "training_plan").await.map_err(db_err)?;
-    notify::notify(db, user_id, "weekly_review", "Your weekly review is ready").await.map_err(db_err)?;
+    crate::push::notify_pool(db, settings, user_id, "weekly_review", "Your weekly review is ready", &summary, Some("/")).await.map_err(db_err)?;
     Ok(())
 }
 
@@ -320,7 +319,7 @@ pub async fn generate_briefing(db: &SqlitePool, settings: &Settings, plan_day_id
     };
     drop(probe);
     insert_insight(db, user_id, "briefing", Some(day_id), &content, &summary, &category).await.map_err(db_err)?;
-    notify::notify(db, user_id, "briefing", "Today's briefing is ready").await.map_err(db_err)?;
+    crate::push::notify_pool(db, settings, user_id, "briefing", "Today's briefing is ready", &summary, Some("/")).await.map_err(db_err)?;
     Ok(())
 }
 

@@ -33,22 +33,27 @@ async fn add_status(state: &AppState, uid: i64, key: &str, value: &str) -> Resul
     Ok(())
 }
 
-/// `_push_race_week_reminders` (main.py:446).
-async fn push_race_week_reminders(state: &AppState, uid: i64, days_out: i64) -> Result<(), sqlx::Error> {
+/// `_push_race_week_reminders` (main.py:446). Unproven edge: Python holds the dedupe rows of the loop in one
+/// transaction (a raising push loses them all); here each is stored right after its push.
+async fn push_race_week_reminders(state: &AppState, uid: i64, days_out: i64) -> Result<(), String> {
     let today = local_today(state);
     let target = today + Duration::days(days_out);
-    let races: Vec<(i64,)> = sqlx::query_as("SELECT id FROM garmin_calendar_events WHERE user_id = ? AND event_type = 'race' AND date = ?")
-        .bind(uid)
-        .bind(target.format("%Y-%m-%d").to_string())
-        .fetch_all(&state.db)
-        .await?;
-    for (id,) in races {
+    let races: Vec<(i64, Option<String>)> =
+        sqlx::query_as("SELECT id, title FROM garmin_calendar_events WHERE user_id = ? AND event_type = 'race' AND date = ?")
+            .bind(uid)
+            .bind(target.format("%Y-%m-%d").to_string())
+            .fetch_all(&state.db)
+            .await
+            .map_err(|e| e.to_string())?;
+    for (id, title) in races {
         let key = format!("push_sent:race_reminder:{id}");
-        if dedupe_exists(state, uid, &key).await? {
+        if dedupe_exists(state, uid, &key).await.map_err(|e| e.to_string())? {
             continue;
         }
-        notify(state, uid, "race_reminder", "Race week!");
-        add_status(state, uid, &key, &today.format("%Y-%m-%d").to_string()).await?;
+        let name = title.filter(|t| !t.is_empty()).unwrap_or_else(|| "Your race".to_string());
+        let body = format!("{name} is one week away ({}).", target.format("%Y-%m-%d"));
+        notify(state, uid, "race_reminder", "Race week!", &body, Some("/")).await.map_err(|e| e.text())?;
+        add_status(state, uid, &key, &today.format("%Y-%m-%d").to_string()).await.map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -83,7 +88,11 @@ async fn push_canary_alarms_if_needed(state: &AppState, uid: i64) -> Result<(), 
     };
     let newly_bad: Vec<&String> = bad.iter().filter(|s| !previously.contains(s)).collect();
     if !newly_bad.is_empty() {
-        notify(state, uid, "system_health", "Garmin API schema drift detected");
+        let body = format!(
+            "Missing expected fields in: {}. Synced data may be incomplete until this is fixed.",
+            newly_bad.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")
+        );
+        notify(state, uid, "system_health", "Garmin API schema drift detected", &body, Some("/settings")).await.map_err(|e| e.text())?;
     }
     let value = crate::routes::activities::pyval::dumps_py(&json!(bad));
     match row {

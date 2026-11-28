@@ -21,9 +21,8 @@
 //!   call fails. They are idempotent caches, so only a failed job can leave a row Python would not.
 //! * A panic in a handler (e.g. the `todo!()` skeletons of an unmerged port) is caught and recorded as
 //!   that job's error, like Python's `except Exception`, instead of killing the worker.
-//! * Web push (`notifications.notify`) is NOT ported: `notify` below is a no-op, which is exactly what the
-//!   original does without VAPID keys. `scheduler::rust_worker_enabled` keeps the worker with Python
-//!   whenever VAPID keys are configured, so no notification is ever lost.
+//! * Web push (`notifications.notify`) is `push.rs` (ADR-013). The failed-job and reaper notifications run inside the
+//!   open outcome transaction, as in the original, so an exception from the push abandons the outcome.
 //! * `payload_json` that is not valid JSON makes the Python claim raise for the whole batch (nothing is
 //!   claimed, the poll fails every 30 s). The Rust claim does the same (rolls back, logs).
 
@@ -36,6 +35,7 @@ use sqlx::{Row, SqlitePool};
 use tokio::sync::Semaphore;
 
 use crate::clock;
+use crate::push;
 use crate::coach::context::{self, Zones};
 use crate::coach::plans;
 use crate::coach::providers::{AiError, call_ai};
@@ -285,7 +285,7 @@ async fn dispatch(
 
 /// `_finish_claimed_job(claimed, exc)` (jobs.py:150): record done, or retry (`pending`) / `failed` on an error.
 /// Failed = a fatal provider error, or no attempts left. A failed analysis also stores the error insight.
-pub async fn finish_claimed_job(db: &SqlitePool, claimed: &Claimed, exc: Option<&JobError>) -> Result<(), sqlx::Error> {
+pub async fn finish_claimed_job(db: &SqlitePool, settings: &Settings, claimed: &Claimed, exc: Option<&JobError>) -> Result<(), sqlx::Error> {
     let now = now_ts();
     let mut ended_failed = false;
     let mut job_user_id = claimed.user_id;
@@ -323,7 +323,11 @@ pub async fn finish_claimed_job(db: &SqlitePool, claimed: &Claimed, exc: Option<
                 job_user_id = row.try_get_unchecked::<Option<i64>, _>("user_id")?.unwrap_or(DEFAULT_USER_ID);
                 let task_type: Option<String> = row.try_get_unchecked("task_type")?;
                 let attempts: Option<i64> = row.try_get_unchecked("attempts")?;
-                notify(
+                // Inside the open transaction on its connection, like the original's session (see `push::notify`); an
+                // exception from it (not a 404/410 or any other HTTP status) abandons the outcome, as in Python.
+                push::notify(
+                    &mut tx,
+                    settings,
                     job_user_id,
                     "system_health",
                     "A background job failed",
@@ -332,8 +336,10 @@ pub async fn finish_claimed_job(db: &SqlitePool, claimed: &Claimed, exc: Option<
                         task_type.unwrap_or_default(),
                         attempts.unwrap_or(0)
                     ),
-                    "/settings",
-                );
+                    Some("/settings"),
+                )
+                .await
+                .map_err(notify_error)?;
             }
         }
     }
@@ -354,7 +360,7 @@ pub async fn finish_claimed_job(db: &SqlitePool, claimed: &Claimed, exc: Option<
 
 /// `reap_stuck_jobs(older_than_minutes)` (jobs.py:195): a job `running` since before the cutoff (or with no
 /// `started_at`) goes back to `pending`, or to `failed` when it is out of attempts. Returns how many.
-pub async fn reap_stuck_jobs(db: &SqlitePool, older_than_minutes: i64) -> Result<u64, sqlx::Error> {
+pub async fn reap_stuck_jobs(db: &SqlitePool, settings: &Settings, older_than_minutes: i64) -> Result<u64, sqlx::Error> {
     let now_at = clock::utc_now();
     let now = clock::db_timestamp(now_at);
     let cutoff = now_at - chrono::Duration::minutes(older_than_minutes);
@@ -387,13 +393,17 @@ pub async fn reap_stuck_jobs(db: &SqlitePool, older_than_minutes: i64) -> Result
         if failed {
             let user_id = job.try_get_unchecked::<Option<i64>, _>("user_id")?.unwrap_or(DEFAULT_USER_ID);
             let task_type: Option<String> = job.try_get_unchecked("task_type")?;
-            notify(
+            push::notify(
+                &mut tx,
+                settings,
                 user_id,
                 "system_health",
                 "A background job failed",
                 &format!("{} failed after {attempts} attempts: {INTERRUPTED}", task_type.unwrap_or_default()),
-                "/settings",
-            );
+                Some("/settings"),
+            )
+            .await
+            .map_err(notify_error)?;
         }
         reaped += 1;
     }
@@ -409,9 +419,13 @@ fn parse_naive(text: &str) -> Option<NaiveDateTime> {
     NaiveDateTime::parse_from_str(text.trim(), "%Y-%m-%d %H:%M:%S%.f").ok()
 }
 
-/// `notifications.notify(...)` (notifications.py:100): Web Push is not ported. The original is a no-op unless
-/// VAPID keys are configured, and the worker is never run from Rust in that case (see the module doc).
-fn notify(_user_id: i64, _category: &str, _title: &str, _body: &str, _url: &str) {}
+/// A `push::notify` exception as the `sqlx::Error` the callers of the job outcome code already handle.
+fn notify_error(e: push::NotifyError) -> sqlx::Error {
+    match e {
+        push::NotifyError::Db(e) => e,
+        other => sqlx::Error::Protocol(other.to_string()),
+    }
+}
 
 /// What a handler panic looks like as `str(exc)`.
 fn panic_text(e: tokio::task::JoinError) -> String {
@@ -435,7 +449,7 @@ pub async fn run_claimed_job(db: &SqlitePool, settings: &Arc<Settings>, claimed:
             .unwrap_or_else(|e| Err(JobError::Other(panic_text(e))))
     };
     let exc = match outcome {
-        Ok(()) => match finish_claimed_job(db, &claimed, None).await {
+        Ok(()) => match finish_claimed_job(db, settings, &claimed, None).await {
             Ok(()) => return,
             Err(e) => JobError::Other(e.to_string()), // Python: the failure of `_finish` lands in `except`
         },
@@ -449,7 +463,7 @@ pub async fn run_claimed_job(db: &SqlitePool, settings: &Arc<Settings>, claimed:
         claimed.max_attempts,
         exc.message()
     );
-    if let Err(e) = finish_claimed_job(db, &claimed, Some(&exc)).await {
+    if let Err(e) = finish_claimed_job(db, settings, &claimed, Some(&exc)).await {
         eprintln!("Job {}: recording the outcome failed: {e}", claimed.job_id);
     }
 }
@@ -522,13 +536,13 @@ impl JobWorker {
 
     /// `_reap_stuck_jobs`: the 10-minute reaper (`older_than_minutes` = `STUCK_JOB_MINUTES`).
     pub async fn reap(&self) -> Result<(), String> {
-        reap_stuck_jobs(&self.db, STUCK_JOB_MINUTES).await.map(|_| ()).map_err(|e| e.to_string())
+        reap_stuck_jobs(&self.db, &self.settings, STUCK_JOB_MINUTES).await.map(|_| ()).map_err(|e| e.to_string())
     }
 
     /// The startup reap (main.py:688): nothing can be running before the worker starts, so every `running`
     /// job is left over from a previous process.
     pub async fn reap_all_at_startup(&self) {
-        if let Err(e) = reap_stuck_jobs(&self.db, 0).await {
+        if let Err(e) = reap_stuck_jobs(&self.db, &self.settings, 0).await {
             eprintln!("Startup stuck AI job reaping failed: {e}");
         }
     }
@@ -850,7 +864,9 @@ pub async fn analyze_activity(db: &SqlitePool, settings: &Settings, activity: &c
             .map_err(|e| e.to_string())?;
         let answer = call_ai(db, settings, &full, "activity", user_id, None).await.map_err(|e| e.to_string())?;
         store_insight(db, user_id, activity.id, &answer, false).await.map_err(|e| e.to_string())?;
-        notify(user_id, "insight", "New coaching insight", &answer.1, &format!("/activities/{}", activity.id));
+        push::notify_pool(db, settings, user_id, "insight", "New coaching insight", &answer.1, Some(&format!("/activities/{}", activity.id)))
+            .await
+            .map_err(|e| e.to_string())?;
         Ok(())
     }
     .await;

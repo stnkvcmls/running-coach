@@ -91,24 +91,24 @@ async fn finish_applies_the_done_retry_and_failed_rules() {
     let pool = db().await;
     let id = job(&pool, "weekly_review", None, "running", 1, "2026-06-23 10:00:00.000000").await;
     let c = |attempts| claimed(id, "weekly_review", json!({}), attempts);
-    finish_claimed_job(&pool, &c(1), None).await.expect("done");
+    finish_claimed_job(&pool, &Settings::from_env(), &c(1), None).await.expect("done");
     assert_eq!(state(&pool, id).await.0, "done");
 
     let transient = JobError::Ai(AiError::Transient("rate limited".into()));
-    finish_claimed_job(&pool, &c(2), Some(&transient)).await.expect("retry");
+    finish_claimed_job(&pool, &Settings::from_env(), &c(2), Some(&transient)).await.expect("retry");
     assert_eq!(state(&pool, id).await, ("pending".into(), 1, Some("rate limited".into())));
-    finish_claimed_job(&pool, &c(3), Some(&transient)).await.expect("exhausted");
+    finish_claimed_job(&pool, &Settings::from_env(), &c(3), Some(&transient)).await.expect("exhausted");
     assert_eq!(state(&pool, id).await.0, "failed", "no attempts left");
 
     let fatal = JobError::Ai(AiError::Fatal("bad key".into()));
-    finish_claimed_job(&pool, &c(1), Some(&fatal)).await.expect("fatal");
+    finish_claimed_job(&pool, &Settings::from_env(), &c(1), Some(&fatal)).await.expect("fatal");
     assert_eq!(state(&pool, id).await, ("failed".into(), 1, Some("bad key".into())), "fatal fails at once");
 
     let other = JobError::Other("\u{e9}".repeat(1500));
-    finish_claimed_job(&pool, &c(1), Some(&other)).await.expect("other");
+    finish_claimed_job(&pool, &Settings::from_env(), &c(1), Some(&other)).await.expect("other");
     let (status, _, message) = state(&pool, id).await;
     assert_eq!((status.as_str(), message.map(|m| m.chars().count())), ("pending", Some(1000)), "other errors retry; cut at 1000 chars");
-    finish_claimed_job(&pool, &claimed(999, "x", json!({}), 1), Some(&other)).await.expect("a vanished job is ignored");
+    finish_claimed_job(&pool, &Settings::from_env(), &claimed(999, "x", json!({}), 1), Some(&other)).await.expect("a vanished job is ignored");
 }
 
 #[tokio::test]
@@ -122,7 +122,7 @@ async fn a_failed_analysis_leaves_an_error_insight_that_replaces_the_old_one() {
     .expect("seed");
     let id = job(&pool, "analyze_activity", Some("{\"activity_id\": 7}"), "running", 3, "2026-06-23 10:00:00.000000").await;
     let c = claimed(id, "analyze_activity", json!({"activity_id": 7}), 3);
-    finish_claimed_job(&pool, &c, Some(&JobError::Ai(AiError::Transient("x".into())))).await.expect("finish");
+    finish_claimed_job(&pool, &Settings::from_env(), &c, Some(&JobError::Ai(AiError::Transient("x".into())))).await.expect("finish");
     let rows = sqlx::query("SELECT summary, category FROM insights WHERE trigger_id = 7").fetch_all(&pool).await.expect("rows");
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].get::<String, _>("summary"), "AI service temporarily unavailable \u{2014} use Re-analyze to retry");
@@ -153,12 +153,12 @@ async fn reaping_puts_stale_jobs_back_or_fails_them() {
     let stale = running_job(&pool, 1, ago(45)).await;
     let spent = running_job(&pool, 3, ago(45)).await;
     let unstarted = running_job(&pool, 1, None).await;
-    assert_eq!(reap_stuck_jobs(&pool, STUCK_JOB_MINUTES).await.expect("reap"), 3);
+    assert_eq!(reap_stuck_jobs(&pool, &Settings::from_env(), STUCK_JOB_MINUTES).await.expect("reap"), 3);
     assert_eq!(state(&pool, fresh).await.0, "running");
     assert_eq!(state(&pool, stale).await, ("pending".into(), 1, Some(INTERRUPTED.into())));
     assert_eq!(state(&pool, spent).await.0, "failed");
     assert_eq!(state(&pool, unstarted).await.0, "pending", "NULL started_at counts as stuck");
-    assert_eq!(reap_stuck_jobs(&pool, 0).await.expect("startup reap"), 1, "older_than_minutes=0 reaps the fresh one too");
+    assert_eq!(reap_stuck_jobs(&pool, &Settings::from_env(), 0).await.expect("startup reap"), 1, "older_than_minutes=0 reaps the fresh one too");
     assert_eq!(state(&pool, fresh).await.0, "pending");
 }
 

@@ -54,6 +54,7 @@ mod weather;
 pub use activity::{Zones, ZonesByMetric, classify_metric};
 pub use load::{LoadPoint, Readiness, compute_readiness, format_readiness_context, format_training_load_context};
 pub use model::{Activity, Checkin, DailySummary, MetricZone, Profile, ZoneConfig};
+pub use records::activity_record_lines;
 pub use profile::{calculate_age, format_checkin_note, format_daily_context};
 pub use prompt::SYSTEM_PROMPT;
 pub use threshold::ThresholdEstimate;

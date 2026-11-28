@@ -72,6 +72,8 @@ impl Original {
             // ADR-012: exactly one process runs the AI job worker. Set explicitly, so an inherited value
             // cannot leave both (or neither) running.
             .env("RC_PYTHON_JOBS", if crate::scheduler::rust_worker_enabled() { "0" } else { "1" })
+            // ADR-013: the same for the sync / review / plan jobs, the bootstrap user and the startup backfill.
+            .env("RC_PYTHON_SCHEDULER", if crate::scheduler::rust_scheduler_enabled() { "0" } else { "1" })
             .stdin(Stdio::null())
             .spawn()
             .expect("starting the original");
