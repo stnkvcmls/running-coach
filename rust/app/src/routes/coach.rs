@@ -1,19 +1,27 @@
-//! Chat history and coach memory (`app/routers/chat.py`). `POST /api/v1/chat` calls an AI
-//! provider and stays with the original (the method falls through `or_original`).
+//! Chat and coach memory (`app/routers/chat.py`). `POST /api/v1/chat` streams the AI coach's answer as
+//! server-sent events (`coach/chat.rs`); the Python worker behind the front door still executes the jobs
+//! its tools enqueue (`coach/jobs.rs`).
 
+use std::convert::Infallible;
+
+use axum::body::{Body, Bytes};
 use axum::extract::{Request, State};
+use axum::http::{StatusCode, header};
 use axum::response::Response;
 use axum::routing::{get, put};
 use axum::Router;
 use serde_json::{Value, json};
 use sqlx::Row;
+use tokio::sync::mpsc;
 
+use super::activities::pyval::dumps_py;
 use super::pyval::{
-    Ctx, Fail, PyVal, VErr, field, int_bound_errors, int_error, invalid, json_ok, key, missing,
+    BigInt, Ctx, Fail, Loc, PyVal, VErr, field, int_bound_errors, int_error, invalid, json_ok, key, missing,
     model_body, parse, parse_int_str, serve, v_bool, v_str,
 };
 use super::or_original;
 use crate::clock;
+use crate::coach::chat::{self, ChatEvent, StreamError};
 use crate::error::ApiError;
 use crate::fmt;
 use crate::state::AppState;
@@ -21,7 +29,7 @@ use crate::user::CurrentUser;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/chat", or_original(get(chat_history).delete(clear_chat)))
+        .route("/api/v1/chat", or_original(get(chat_history).delete(clear_chat).post(post_chat)))
         .route("/api/v1/coach-memory", or_original(get(list_memory).post(create_memory)))
         .route(
             "/api/v1/coach-memory/{memory_id}",
@@ -35,6 +43,10 @@ async fn chat_history(State(state): State<AppState>, user: CurrentUser, req: Req
 
 async fn clear_chat(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     serve(state, user, req, clear_chat_inner).await
+}
+
+async fn post_chat(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
+    serve(state, user, req, post_chat_inner).await
 }
 
 async fn list_memory(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
@@ -130,6 +142,194 @@ async fn chat_history_inner(ctx: Ctx) -> Result<Response, Fail> {
 async fn clear_chat_inner(ctx: Ctx) -> Result<Response, Fail> {
     sqlx::query("DELETE FROM chat_messages WHERE user_id = ?").bind(ctx.user.id).execute(&ctx.state.db).await?;
     Ok(json_ok(&json!({ "cleared": true })))
+}
+
+// --- POST /chat (routers/chat.py:62) ------------------------------------------------------------
+
+/// `ChatRequest.activity_id: int | None`.
+#[derive(Debug, PartialEq)]
+enum ActivityId {
+    None,
+    Id(i64),
+    /// A valid Python int SQLite cannot hold: the insert raises `OverflowError` (a bare 500).
+    Overflow,
+}
+
+/// pydantic lax `int | None` for one body value.
+fn v_activity_id(v: &PyVal, at: &[Loc]) -> Result<ActivityId, VErr> {
+    let from_big = |b: &BigInt| b.to_i64().map_or(ActivityId::Overflow, ActivityId::Id);
+    match v {
+        PyVal::Null => Ok(ActivityId::None),
+        PyVal::Bool(b) => Ok(ActivityId::Id(i64::from(*b))),
+        PyVal::Int(digits) => Ok(digits.parse::<i64>().map_or(ActivityId::Overflow, ActivityId::Id)),
+        PyVal::Float(f) if !f.is_finite() => {
+            Err(VErr::new("finite_number", at, "Input should be a finite number", v.clone()))
+        }
+        PyVal::Float(f) if f.fract() != 0.0 => Err(VErr::new(
+            "int_from_float",
+            at,
+            "Input should be a valid integer, got a number with a fractional part",
+            v.clone(),
+        )),
+        PyVal::Float(f) if (i64::MIN as f64..-(i64::MIN as f64)).contains(f) => {
+            Ok(ActivityId::Id(*f as i64))
+        }
+        // pydantic-core cannot turn a float beyond i64 into an int (a Python int of that size is fine).
+        PyVal::Float(_) => Err(VErr::new(
+            "int_parsing_size",
+            at,
+            "Unable to parse input string as an integer, exceeded maximum size",
+            v.clone(),
+        )),
+        PyVal::Str(raw) => parse_int_str(raw).map(|b| from_big(&b)).map_err(|f| int_error(&f, at, raw)),
+        PyVal::List(_) | PyVal::Dict(_) => Err(VErr::new("int_type", at, "Input should be a valid integer", v.clone())),
+    }
+}
+
+/// `ChatRequest`: `message: str` (required), `activity_id: int | None = None`.
+fn validate_chat(items: &[(String, PyVal)]) -> Result<(String, ActivityId), Vec<VErr>> {
+    let at = [key("body")];
+    let mut errors = Vec::new();
+    let message = match field(items, "message") {
+        Some(v) => v_str(v, &at, "message").map_err(|e| errors.push(e)).ok(),
+        None => {
+            errors.push(missing(&at, "message", items));
+            None
+        }
+    };
+    let activity = match field(items, "activity_id") {
+        Some(v) => v_activity_id(v, &[key("body"), key("activity_id")]).map_err(|e| errors.push(e)).ok(),
+        None => Some(ActivityId::None),
+    };
+    match (message, activity) {
+        (Some(m), Some(a)) if errors.is_empty() => Ok((m, a)),
+        _ => Err(errors),
+    }
+}
+
+/// One SSE frame: `data: {payload}\n\n`.
+fn sse(payload: &Value) -> String {
+    format!("data: {}\n\n", dumps_py(payload))
+}
+
+async fn post_chat_inner(ctx: Ctx) -> Result<Response, Fail> {
+    let body = ctx.body()?;
+    let items = model_body(&body).map_err(|e| invalid(&e))?;
+    let (message, activity) = validate_chat(items).map_err(|e| invalid(&e))?;
+    let activity_id = match activity {
+        ActivityId::None => None,
+        ActivityId::Id(id) => Some(id),
+        ActivityId::Overflow => return Err(ApiError::Internal("activity_id out of range".into()).into()),
+    };
+    let user_id = ctx.user.id;
+    let db = &ctx.state.db;
+    // Save the user message immediately.
+    let now = clock::db_timestamp(clock::utc_now());
+    let message_id = sqlx::query(
+        "INSERT INTO chat_messages (user_id, role, content, created_at, activity_id) VALUES (?, 'user', ?, ?, ?)",
+    )
+    .bind(user_id)
+    .bind(&message)
+    .bind(&now)
+    .bind(activity_id)
+    .execute(db)
+    .await?
+    .last_insert_rowid();
+    // Up to 20 prior turns, oldest first.
+    let rows = sqlx::query(
+        "SELECT role, content FROM chat_messages WHERE user_id = ? AND id < ? \
+         ORDER BY created_at DESC, id DESC LIMIT 20",
+    )
+    .bind(user_id)
+    .bind(message_id)
+    .fetch_all(db)
+    .await?;
+    let mut history = Vec::new();
+    for row in rows.iter().rev() {
+        history.push((row.try_get::<String, _>("role")?, row.try_get::<String, _>("content")?));
+    }
+    let (frames, rx) = mpsc::unbounded_channel::<String>();
+    tokio::spawn(run_chat(ctx.state.clone(), user_id, message, history, activity_id, frames));
+    let stream = futures_util::stream::unfold(rx, |mut rx| async move {
+        rx.recv().await.map(|frame| (Ok::<Bytes, Infallible>(Bytes::from(frame)), rx))
+    });
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "text/event-stream; charset=utf-8")
+        .header(header::CACHE_CONTROL, "no-cache")
+        .header("x-accel-buffering", "no")
+        .body(Body::from_stream(stream))
+        .map_err(|e| ApiError::Internal(e.to_string()).into())
+}
+
+/// `generate()` of `api_post_chat`: stream the events as frames, persist the assistant message, always end
+/// with `[DONE]`. A closed `frames` channel means the client left: stop and persist nothing.
+async fn run_chat(
+    state: AppState,
+    user_id: i64,
+    message: String,
+    history: Vec<(String, String)>,
+    activity_id: Option<i64>,
+    frames: mpsc::UnboundedSender<String>,
+) {
+    let (events, mut incoming) = mpsc::unbounded_channel::<ChatEvent>();
+    let producer = async {
+        let result =
+            chat::chat_stream(&state.db, &state.settings, &message, &history, user_id, activity_id, &events).await;
+        drop(events);
+        result
+    };
+    // `async move`: when the client leaves, dropping `incoming` makes the producer's next `emit` fail and stop.
+    let consumer_frames = frames.clone();
+    let consumer = async move {
+        let mut full_response = String::new();
+        let mut actions: Vec<Value> = Vec::new();
+        while let Some(event) = incoming.recv().await {
+            let frame = match event {
+                ChatEvent::Token(text) => {
+                    let frame = sse(&json!({ "token": text }));
+                    full_response.push_str(&text);
+                    frame
+                }
+                ChatEvent::Action(action) => {
+                    let frame = sse(&json!({ "action": action }));
+                    actions.push(action);
+                    frame
+                }
+            };
+            if consumer_frames.send(frame).is_err() {
+                return None;
+            }
+        }
+        Some((full_response, actions))
+    };
+    let (result, collected) = tokio::join!(producer, consumer);
+    let Some((full_response, actions)) = collected else { return };
+    let outcome = match result {
+        Ok(()) => persist_assistant(&state, user_id, &full_response, &actions).await.map_err(|e| e.to_string()),
+        Err(StreamError::Ai(e)) => Err(e.message().to_string()),
+        Err(StreamError::Disconnected) => return,
+    };
+    if let Err(message) = outcome {
+        eprintln!("Chat streaming error: {message}");
+        let _ = frames.send(sse(&json!({ "error": message })));
+    }
+    let _ = frames.send("data: [DONE]\n\n".to_string());
+}
+
+/// The complete AI response, with `actions_json = json.dumps(actions) if actions else None`.
+async fn persist_assistant(state: &AppState, user_id: i64, content: &str, actions: &[Value]) -> Result<(), sqlx::Error> {
+    let actions_json = (!actions.is_empty()).then(|| dumps_py(&Value::Array(actions.to_vec())));
+    sqlx::query(
+        "INSERT INTO chat_messages (user_id, role, content, created_at, actions_json) VALUES (?, 'assistant', ?, ?, ?)",
+    )
+    .bind(user_id)
+    .bind(content)
+    .bind(clock::db_timestamp(clock::utc_now()))
+    .bind(actions_json)
+    .execute(&state.db)
+    .await?;
+    Ok(())
 }
 
 // --- coach memory -----------------------------------------------------------------------------
@@ -340,6 +540,24 @@ mod tests {
             Err(Fail::Delegate) => Err("delegate"),
             Err(_) => Err("error"),
         }
+    }
+
+    #[test]
+    fn activity_id_follows_pydantic_lax_int_or_none() {
+        let at = [key("body"), key("activity_id")];
+        let ok = |v: PyVal| v_activity_id(&v, &at).map_err(|e| e.typ);
+        assert_eq!(ok(PyVal::Null), Ok(ActivityId::None));
+        assert_eq!(ok(PyVal::Int("7".into())), Ok(ActivityId::Id(7)));
+        assert_eq!(ok(PyVal::Bool(true)), Ok(ActivityId::Id(1)));
+        assert_eq!(ok(PyVal::Float(5.0)), Ok(ActivityId::Id(5)));
+        assert_eq!(ok(PyVal::Float(9.2e18)), Ok(ActivityId::Id(9_200_000_000_000_000_000)));
+        assert_eq!(ok(PyVal::Float(5.5)), Err("int_from_float"));
+        assert_eq!(ok(PyVal::Float(1e19)), Err("int_parsing_size"));
+        assert_eq!(ok(PyVal::Float(f64::NAN)), Err("finite_number"));
+        assert_eq!(ok(PyVal::Str(" 1_0 ".into())), Ok(ActivityId::Id(10)));
+        assert_eq!(ok(PyVal::Str("x".into())), Err("int_parsing"));
+        assert_eq!(ok(PyVal::Int("99999999999999999999".into())), Ok(ActivityId::Overflow));
+        assert_eq!(ok(PyVal::List(vec![])), Err("int_type"));
     }
 
     #[test]

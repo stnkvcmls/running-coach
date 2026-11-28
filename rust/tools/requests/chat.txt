@@ -1,0 +1,138 @@
+# POST /api/v1/chat end to end: SSE body, saved messages, the system prompt and tool calls the app sends upstream.
+# Needs the stub AND the context port (build_context / format_activity_context_for), so it can only run once
+# rust/app/src/coach/context.rs is real:
+#   .venv2/Scripts/python.exe rust/tools/compare_routes.py rust/tools/requests/chat.txt --stubs \
+#       --stub-rules rust/tools/requests/chat.rules.json --mask-now
+# Run it at more than one RC_FAKE_NOW (the context text depends on the date and the plan window), e.g.
+#   RC_FAKE_NOW="2026-06-23 18:30:00"  RC_FAKE_NOW="2026-06-27 07:00:00"  RC_FAKE_NOW="2026-07-30 09:00:00"
+# The stub rules (chat.rules.json) pick the answer by words in the user message, so every tool sequence starts
+# with DELETE /api/v1/chat (history is part of the request body).
+# Jobs: regenerate_plan / adjust_upcoming_week only INSERT an ai_jobs row; the Python worker behind the front door
+# (polls every 30 s) executes it, and the rules make its plan call fail at once. The four job-queueing requests are
+# last and back to back so that no worker poll lands between them (a poll inside that second would reorder the
+# stub logs of the two servers: just rerun), then SLEEP 40 waits for the poll.
+# The requests that never reach a provider are in chat-validation.txt.
+
+# --- plain chat on the default provider (claude)
+GET /api/v1/ai-config
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "How is my training going?"}
+GET /api/v1/chat
+POST /api/v1/chat {"message": "And what about next week?"}
+GET /api/v1/chat?limit=2
+POST /api/v1/chat {"message": "unicode é 🏃 \"quotes\" \\ backslash\nnew line", "activity_id": null}
+GET /api/v1/chat
+
+# --- about one activity (exists, missing, zero, float, string and bool spellings)
+POST /api/v1/chat {"message": "Tell me about this run", "activity_id": 877}
+POST /api/v1/chat {"message": "Tell me about this run again", "activity_id": 877.0}
+POST /api/v1/chat {"message": "Tell me about this run as a string", "activity_id": "877"}
+POST /api/v1/chat {"message": "Tell me about this run, true is id 1", "activity_id": true}
+POST /api/v1/chat {"message": "An activity that does not exist", "activity_id": 999999}
+POST /api/v1/chat {"message": "Activity zero", "activity_id": 0}
+POST /api/v1/chat {"message": "A negative activity", "activity_id": -5}
+GET /api/v1/chat?limit=200
+
+# --- history window: more than 20 prior turns
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "turn 01"}
+POST /api/v1/chat {"message": "turn 02"}
+POST /api/v1/chat {"message": "turn 03"}
+POST /api/v1/chat {"message": "turn 04"}
+POST /api/v1/chat {"message": "turn 05"}
+POST /api/v1/chat {"message": "turn 06"}
+POST /api/v1/chat {"message": "turn 07"}
+POST /api/v1/chat {"message": "turn 08"}
+POST /api/v1/chat {"message": "turn 09"}
+POST /api/v1/chat {"message": "turn 10"}
+POST /api/v1/chat {"message": "turn 11"}
+POST /api/v1/chat {"message": "turn 12"}
+GET /api/v1/chat
+
+# --- tool calls on claude: setback (action + coach memory), explain (found, odd spelling, missing, bad date)
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "I have a sore knee, can you note it?"}
+GET /api/v1/chat
+GET /api/v1/coach-memory
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "Explain my workout on 2026-06-24"}
+GET /api/v1/chat
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "Explain my workout on 2026-6-25 please"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "explain the missing day"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "explain a bad date"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "use the unknown tool"}
+GET /api/v1/chat
+
+# --- provider errors surface as an SSE error event, the user message stays, nothing else is saved
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom429"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom400"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom401"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom500"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom529"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom422"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "stream error mid-way"}
+GET /api/v1/chat
+
+# --- the same on gemini
+POST /api/v1/ai-config {"provider": "gemini", "model": "gemini-2.5-flash"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "How is my training going?"}
+POST /api/v1/chat {"message": "Tell me about this run", "activity_id": 877}
+POST /api/v1/chat {"message": "unicode é 🏃 \"quotes\" \\ backslash\nnew line"}
+GET /api/v1/chat
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "I have a sore knee, can you note it?"}
+GET /api/v1/chat
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "Explain my workout on 2026-06-24"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "explain the missing day"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "explain a bad date"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "use the unknown tool"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom429"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom400"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "boom500"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "stream error mid-way"}
+GET /api/v1/chat
+
+# --- a stored non-default model is used (the config is read per request)
+POST /api/v1/ai-config {"provider": "claude", "model": "claude-haiku-4-5-20251001"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "Which model is this?"}
+
+# --- the job-queueing tools, back to back (claude twice, then gemini twice), config left on gemini
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "Please regenerate my plan"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "I travel next week, can you adjust things?"}
+POST /api/v1/ai-config {"provider": "gemini", "model": "gemini-2.5-flash"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "Please regenerate my plan"}
+DELETE /api/v1/chat
+POST /api/v1/chat {"message": "I travel next week, can you adjust things?"}
+GET /api/v1/chat
+
+# --- the jobs the tools queued: the Python worker executes them (the plan call fails at once, see the rules)
+SLEEP 40
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4
+GET /api/v1/coach-memory
