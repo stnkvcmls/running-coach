@@ -6,8 +6,11 @@
 //! table row for row.
 //!
 //! Known gaps (also in the proof report): Web Push delivery (`notify.rs`); the SQLAlchemy tail of a database error
-//! message (`[SQL: ...] [parameters: ...]`); ints beyond 64 bits and lone surrogates in a model reply; `int()` of
-//! non-ASCII digits in a pace string.
+//! message (`[SQL: ...] [parameters: ...]`); ints beyond u64 inside an ANTHROPIC tool-use input (serde_json holds them
+//! as floats; the Gemini text path is exact) and lone surrogates in a model reply; `int()` of digits of
+//! supplementary-plane scripts in a pace string; the exact `RecursionError` / 4300-digit texts of `json.loads`.
+
+#![allow(dead_code)] // the callers (the job worker) land with the `jobs` port
 
 use chrono::{Duration, NaiveDate};
 use serde_json::Value;

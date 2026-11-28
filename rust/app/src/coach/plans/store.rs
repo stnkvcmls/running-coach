@@ -19,7 +19,7 @@ pub fn parse_plan_json(raw: Option<&str>) -> Result<PyVal, PyErr> {
         let lines = py::splitlines(&text);
         let start = lines.iter().position(|l| matches!(strip(l), "```" | "```json")).unwrap_or(0);
         let end = ((start + 1)..lines.len()).rev().find(|&i| strip(lines[i]) == "```").unwrap_or(lines.len());
-        let body: &[&str] = if start + 1 <= end { &lines[start + 1..end] } else { &[] };
+        let body: &[&str] = if start < end { &lines[start + 1..end] } else { &[] };
         text = body.join("\n");
     }
     loads(&text)

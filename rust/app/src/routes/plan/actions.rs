@@ -33,8 +33,10 @@ pub async fn generate_plan(ctx: Ctx) -> Result<Response, Fail> {
 /// SQLite's range (an `OverflowError` in the original: a bare 500).
 fn day_id(ctx: &Ctx) -> Result<Result<Option<i64>, VErr>, Fail> {
     let raw = crate::routes::pyval::decode_path_segment(ctx.uri.path().rsplit('/').nth(1).unwrap_or(""));
-    if raw.contains('/') {
-        return Err(Fail::Delegate); // an encoded slash: Starlette decodes it before routing and answers 404
+    if raw.contains('/') || raw.is_empty() {
+        // an encoded slash (Starlette decodes it before routing and answers 404) or no segment at all (axum matches
+        // `{day_id}` against nothing, Starlette's `[^/]+` does not: 405)
+        return Err(Fail::Delegate);
     }
     let at = [key("path"), key("day_id")];
     Ok(parse_int_str(&raw).map(|b| b.to_i64()).map_err(|f| int_error(&f, &at, &raw)))

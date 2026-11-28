@@ -18,6 +18,8 @@ const MATCH_MIN_DISTANCE_RATIO: f64 = 0.5;
 
 /// (id, activity_type, started_at, distance_m, avg_pace_min_km, splits_json).
 type ActivityRow = (i64, Option<String>, Option<String>, Option<f64>, Option<f64>, Option<String>);
+/// (id, plan_id, day_date, day_of_week, week_number, workout_type, distance, pace, pace text, description, notes, theme, routine).
+type FullDayRow = (i64, i64, String, String, i64, String, Option<f64>, Option<f64>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
 /// (id, generated_at, week_start, plan_weeks, phase, overview).
 type PlanRow = (i64, Option<String>, String, Option<i64>, Option<String>, Option<String>);
 /// A `training_plan_days` row in the order of the select below.
@@ -295,7 +297,7 @@ async fn day_json(
 /// `_day_to_response(plan_day, db, profile, recent_heat_stress(db, local_today(), uid))` for one plan day, as the
 /// answer of `POST /training-plan/adapt-day` builds it after the update (plan.py:338).
 pub async fn day_response(state: &AppState, user_id: i64, day_id: i64, today: NaiveDate) -> Result<Value, ApiError> {
-    let row: Option<(i64, i64, String, String, i64, String, Option<f64>, Option<f64>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>)> =
+    let row: Option<FullDayRow> =
         sqlx::query_as(
             "SELECT id, plan_id, CAST(day_date AS TEXT), day_of_week, week_number, workout_type, target_distance_m, \
              target_pace_min_km, target_pace_display, description, notes, week_theme, routine_id \
