@@ -4,12 +4,12 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{Datelike, Duration, NaiveDate};
+use chrono::{Datelike, NaiveDate};
 use serde_json::Value;
 use sqlx::SqlitePool;
 
-use super::model::{s, dt};
-use super::pyfmt::fixed;
+use super::model::{dt, s};
+use super::pyfmt::{R, fixed, shift_date};
 use super::pyval::{date_iso, dt_param, py_sum, round_to};
 
 /// `_parse_garmin_zones` (line 80): `{zone_number: seconds}` in first-seen order.
@@ -73,14 +73,9 @@ fn polarization(zone_secs: &[(i64, f64)]) -> (Option<f64>, Option<f64>, Option<f
 }
 
 /// `aggregate_weekly_intensity(db, days, zone_type="hr", as_of, user_id)`.
-pub async fn aggregate_weekly_intensity(
-    db: &SqlitePool,
-    days: i64,
-    as_of: NaiveDate,
-    user_id: i64,
-) -> Result<Vec<Week>, sqlx::Error> {
-    let cutoff = (as_of - Duration::days(days)).and_hms_opt(0, 0, 0).unwrap_or_default();
-    let ref_dt = (as_of + Duration::days(1)).and_hms_opt(0, 0, 0).unwrap_or_default();
+pub async fn aggregate_weekly_intensity(db: &SqlitePool, days: i64, as_of: NaiveDate, user_id: i64) -> R<Vec<Week>> {
+    let cutoff = shift_date(as_of, -days)?.and_hms_opt(0, 0, 0).unwrap_or_default();
+    let ref_dt = shift_date(as_of, 1)?.and_hms_opt(0, 0, 0).unwrap_or_default();
     let rows = sqlx::query(
         "SELECT started_at, hr_zones_json FROM activities WHERE user_id = ? AND started_at >= ? \
          AND started_at < ? AND hr_zones_json IS NOT NULL ORDER BY started_at ASC",
@@ -96,7 +91,7 @@ pub async fn aggregate_weekly_intensity(
         let Some(started) = dt(r, "started_at")? else { continue };
         let zones = s(r, "hr_zones_json")?.unwrap_or_default();
         let act_date = started.date();
-        let week_start = act_date - Duration::days(i64::from(act_date.weekday().num_days_from_monday()));
+        let week_start = shift_date(act_date, -i64::from(act_date.weekday().num_days_from_monday()))?;
         let zone_secs = parse_garmin_zones(&zones);
         if zone_secs.is_empty() {
             continue;
@@ -136,7 +131,10 @@ pub fn format_intensity_context(weeks: &[Week]) -> String {
         return String::new();
     }
     let recent = &weeks[weeks.len().saturating_sub(4)..];
-    let mut lines = vec![format!("## Intensity Distribution (HR zones, last {} weeks)", recent.len())];
+    let mut lines = vec![format!(
+        "## Intensity Distribution (HR zones, last {} weeks)",
+        recent.len()
+    )];
     for w in recent {
         let total_min = w.total_seconds / 60.0;
         let zone_parts: Vec<String> = w
@@ -146,7 +144,9 @@ pub fn format_intensity_context(weeks: &[Week]) -> String {
             .map(|(k, v)| format!("Z{k}: {}m", fixed(v / 60.0, 0)))
             .collect();
         let polar = match (w.easy_pct, w.moderate_pct, w.hard_pct) {
-            (Some(e), Some(m), Some(h)) => format!(" | Easy:{}% Mod:{}% Hard:{}%", fixed(e, 0), fixed(m, 0), fixed(h, 0)),
+            (Some(e), Some(m), Some(h)) => {
+                format!(" | Easy:{}% Mod:{}% Hard:{}%", fixed(e, 0), fixed(m, 0), fixed(h, 0))
+            }
             _ => String::new(),
         };
         lines.push(format!(
@@ -192,7 +192,7 @@ mod tests {
         };
         let weeks: Vec<Week> = (1..=6).map(|d| week(d, 1800.0)).collect();
         let text = format_intensity_context(&weeks);
-        assert!(text.starts_with("## Intensity Distribution (HR zones, last 4 weeks)\n- Week of 2026-06-03: 40min total (Z1: 30m, Z4: 10m) | Easy:62% Mod:0% Hard:38%"));
+        assert!(text.starts_with("## Intensity Distribution (HR zones, last 4 weeks)\n- Week of 2026-06-03: 40min total (Z1: 30m, Z2: 0m, Z4: 10m) | Easy:62% Mod:0% Hard:38%"));
         assert_eq!(text.lines().count(), 5);
         assert_eq!(format_intensity_context(&[]), "");
     }

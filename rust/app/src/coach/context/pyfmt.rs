@@ -78,7 +78,7 @@ pub fn thousands(n: i64) -> String {
     let digits = n.unsigned_abs().to_string();
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);
@@ -92,6 +92,25 @@ pub fn int_of(x: f64) -> R<i64> {
         return py_err("int() of a non-finite float");
     }
     Ok(x.trunc() as i64)
+}
+
+/// `str(int(x))`: the exact digits of the truncated float, however large (`int(1e22)` is
+/// 10000000000000000000000, which no `i64` holds).
+pub fn int_text(x: f64) -> R<String> {
+    if !x.is_finite() {
+        return py_err("int() of a non-finite float");
+    }
+    let text = format!("{:.0}", x.trunc());
+    Ok(if text == "-0" { "0".to_string() } else { text })
+}
+
+/// `date + timedelta(days=days)`: Python's `date` only spans years 1..=9999 and raises `OverflowError`
+/// outside it (chrono's range is wider, and its `+` panics instead of raising).
+pub fn shift_date(d: chrono::NaiveDate, days: i64) -> R<chrono::NaiveDate> {
+    use chrono::Datelike;
+    d.checked_add_signed(chrono::Duration::days(days))
+        .filter(|x| (1..=9999).contains(&x.year()))
+        .map_or_else(|| py_err("OverflowError: date value out of range"), Ok)
 }
 
 /// `round(x)` with no digits: banker's rounding to an int.
@@ -164,11 +183,11 @@ impl Num {
         }
     }
 
-    /// `int(x)`.
-    pub fn to_int(self) -> R<i64> {
+    /// `str(int(x))`.
+    pub fn int_text(self) -> R<String> {
         match self {
-            Num::Int(i) => Ok(i),
-            Num::Float(f) => int_of(f),
+            Num::Int(i) => Ok(i.to_string()),
+            Num::Float(f) => int_text(f),
         }
     }
 }
@@ -208,7 +227,10 @@ pub fn py_repr(v: &Value) -> String {
         Value::Array(a) => format!("[{}]", a.iter().map(py_repr).collect::<Vec<_>>().join(", ")),
         Value::Object(o) => format!(
             "{{{}}}",
-            o.iter().map(|(k, x)| format!("{}: {}", str_repr(k), py_repr(x))).collect::<Vec<_>>().join(", ")
+            o.iter()
+                .map(|(k, x)| format!("{}: {}", str_repr(k), py_repr(x)))
+                .collect::<Vec<_>>()
+                .join(", ")
         ),
     }
 }
@@ -355,6 +377,15 @@ mod tests {
         assert_eq!(title("élan vital"), "Élan Vital");
         assert_eq!(strip("\u{1f} x \u{a0}\n"), "x");
         assert_eq!(rstrip("a b \t"), "a b");
+    }
+
+    #[test]
+    fn int_text_keeps_every_digit() {
+        assert_eq!(int_text(1e22 / 60.0).ok().as_deref(), Some("166666666666666655744"));
+        assert_eq!(int_text(-0.5).ok().as_deref(), Some("0"));
+        assert_eq!(int_text(-2.9).ok().as_deref(), Some("-2"));
+        assert!(int_text(f64::NAN).is_err());
+        assert_eq!(Num::Float(1.5e300).int_text().map(|t| t.len()).ok(), Some(301));
     }
 
     #[test]

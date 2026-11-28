@@ -1,24 +1,28 @@
 //! The athlete profile, coach memory, daily summary, check-in and heat-stress blocks
 //! (context.py:292-518).
 
-use chrono::{Datelike, Duration, NaiveDate};
+use chrono::{Datelike, NaiveDate};
 use serde_json::Value;
 use sqlx::SqlitePool;
 
 use super::model::{Activity, Checkin, DailySummary, Profile, s, truthy_f};
-use super::pyfmt::{R, fixed, int_of, py_str, swallow, thousands, title, truthy};
+use super::pyfmt::{R, fixed, int_of, py_str, shift_date, swallow, thousands, title, truthy};
 use super::pyval::dt_param;
 use super::weather;
 
 /// `calculate_age` (utils.py:42): whole years, `None` when negative.
 pub fn calculate_age(dob: NaiveDate, reference: NaiveDate) -> Option<i64> {
-    let years = i64::from(reference.year()) - i64::from(dob.year())
+    let years = i64::from(reference.year())
+        - i64::from(dob.year())
         - i64::from((reference.month(), reference.day()) < (dob.month(), dob.day()));
     (years >= 0).then_some(years)
 }
 
 fn hint(table: &[(&str, &str)], key: &str) -> String {
-    table.iter().find(|(k, _)| *k == key).map_or(String::new(), |(_, v)| format!(" ({v})"))
+    table
+        .iter()
+        .find(|(k, _)| *k == key)
+        .map_or(String::new(), |(_, v)| format!(" ({v})"))
 }
 
 /// `"...".join(days)` of the `available_days` JSON, or `None` when the original's `except` runs.
@@ -58,7 +62,10 @@ pub fn format_athlete_profile_context(profile: &Profile, reference_date: NaiveDa
         lines.push(goal);
     } else if let Some(d) = profile.goal_race_date {
         let days_until = (d - ref_date).num_days();
-        lines.push(format!("- Goal Race Date: {} ({days_until} days away)", d.format("%Y-%m-%d")));
+        lines.push(format!(
+            "- Goal Race Date: {} ({days_until} days away)",
+            d.format("%Y-%m-%d")
+        ));
     }
     if let Some(p) = truthy_f(profile.threshold_pace_min_km) {
         let p_min = int_of(p)?;
@@ -91,9 +98,15 @@ pub fn format_athlete_profile_context(profile: &Profile, reference_date: NaiveDa
     }
     if let Some(v) = profile.difficulty.as_deref().filter(|v| !v.is_empty()) {
         let hints = [
-            ("comfortable", "1 hard session/week, no mandatory pace targets on long runs"),
+            (
+                "comfortable",
+                "1 hard session/week, no mandatory pace targets on long runs",
+            ),
             ("balanced", "1-2 hard sessions/week, occasional long-run pace targets"),
-            ("challenging", "2 hard sessions/week, regular pace targets on quality days"),
+            (
+                "challenging",
+                "2 hard sessions/week, regular pace targets on quality days",
+            ),
         ];
         lines.push(format!("- Plan Difficulty: {v}{}", hint(&hints, v)));
     }
@@ -130,8 +143,11 @@ pub fn format_athlete_profile_context(profile: &Profile, reference_date: NaiveDa
     if let Some(raw) = profile.race_times_json.as_deref().filter(|v| !v.is_empty()) {
         // `except Exception: pass`: anything but a JSON object is silently skipped.
         if let Ok(Value::Object(times)) = serde_json::from_str::<Value>(raw) {
-            let parts: Vec<String> =
-                times.iter().filter(|(_, t)| truthy(t)).map(|(dist, t)| format!("{dist}: {}", py_str(t))).collect();
+            let parts: Vec<String> = times
+                .iter()
+                .filter(|(_, t)| truthy(t))
+                .map(|(dist, t)| format!("{dist}: {}", py_str(t)))
+                .collect();
             if !parts.is_empty() {
                 lines.push(format!("- Current Race Times: {}", parts.join(", ")));
             }
@@ -171,14 +187,21 @@ pub async fn format_coach_memory_context(db: &SqlitePool, user_id: i64) -> Resul
     let show = |v: Option<String>| v.unwrap_or_else(|| "None".to_string());
     let mut lines = Vec::with_capacity(rows.len());
     for r in &rows {
-        lines.push(format!("- [{}] {}: {}", show(s(r, "category")?), show(s(r, "tag")?), show(s(r, "note")?)));
+        lines.push(format!(
+            "- [{}] {}: {}",
+            show(s(r, "category")?),
+            show(s(r, "tag")?),
+            show(s(r, "note")?)
+        ));
     }
     Ok(format!("## What The Coach Remembers\n{}", lines.join("\n")))
 }
 
 /// `_format_daily_context` (context.py:292).
 pub fn format_daily_context(summary: &DailySummary) -> String {
-    let date = summary.date.map_or_else(|| "None".to_string(), |d| d.format("%Y-%m-%d").to_string());
+    let date = summary
+        .date
+        .map_or_else(|| "None".to_string(), |d| d.format("%Y-%m-%d").to_string());
     let mut parts = vec![format!("**Daily Summary for {date}**")];
     if let Some(v) = summary.steps.filter(|v| *v != 0) {
         parts.push(format!("Steps: {}", thousands(v)));
@@ -187,7 +210,11 @@ pub fn format_daily_context(summary: &DailySummary) -> String {
         parts.push(format!("Resting HR: {v} bpm"));
     }
     if let Some(secs) = summary.sleep_seconds.filter(|v| *v != 0) {
-        parts.push(format!("Sleep: {}h {}m", secs.div_euclid(3600), secs.rem_euclid(3600).div_euclid(60)));
+        parts.push(format!(
+            "Sleep: {}h {}m",
+            secs.div_euclid(3600),
+            secs.rem_euclid(3600).div_euclid(60)
+        ));
     }
     if let Some(v) = truthy_f(summary.sleep_score) {
         parts.push(format!("Sleep Score: {}", fixed(v, 0)));
@@ -196,7 +223,9 @@ pub fn format_daily_context(summary: &DailySummary) -> String {
         parts.push(format!("Avg Stress: {v}"));
     }
     if let Some(high) = summary.body_battery_high {
-        let low = summary.body_battery_low.map_or_else(|| "None".to_string(), |v| v.to_string());
+        let low = summary
+            .body_battery_low
+            .map_or_else(|| "None".to_string(), |v| v.to_string());
         parts.push(format!("Body Battery: {low}-{high}"));
     }
     if let Some(avg) = summary.hrv_avg {
@@ -217,8 +246,8 @@ pub fn format_daily_context(summary: &DailySummary) -> String {
 
 /// `_recent_hot_runs` (context.py:437): the last 3 weathered activities of the past 7 days with a
 /// heat penalty of at least 5 s/km.
-async fn recent_hot_runs(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> Result<Vec<String>, sqlx::Error> {
-    let cutoff = (reference_date - Duration::days(7)).and_hms_opt(0, 0, 0).unwrap_or_default();
+async fn recent_hot_runs(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> R<Vec<String>> {
+    let cutoff = shift_date(reference_date, -7)?.and_hms_opt(0, 0, 0).unwrap_or_default();
     let rows = sqlx::query(
         "SELECT * FROM activities WHERE user_id = ? AND started_at >= ? AND weather_json IS NOT NULL \
          ORDER BY started_at DESC LIMIT 3",
@@ -236,7 +265,9 @@ async fn recent_hot_runs(db: &SqlitePool, reference_date: NaiveDate, user_id: i6
             continue;
         };
         if info.penalty_sec >= 5.0 {
-            let date_str = act.started_at.map_or_else(|| "recent".to_string(), |d| d.format("%m/%d").to_string());
+            let date_str = act
+                .started_at
+                .map_or_else(|| "recent".to_string(), |d| d.format("%m/%d").to_string());
             hot_runs.push(format!("{date_str} (~{} s/km heat penalty)", info.penalty_sec as i64));
         }
     }
@@ -245,12 +276,12 @@ async fn recent_hot_runs(db: &SqlitePool, reference_date: NaiveDate, user_id: i6
 
 /// `recent_heat_stress` (context.py:508): whether any of the last 3 weathered runs of the past
 /// 7 days had a notable heat penalty.
-pub async fn recent_heat_stress(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> Result<bool, sqlx::Error> {
+pub async fn recent_heat_stress(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> R<bool> {
     Ok(!recent_hot_runs(db, reference_date, user_id).await?.is_empty())
 }
 
 /// `_recent_heat_stress_note` (context.py:490).
-pub async fn recent_heat_stress_note(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> Result<String, sqlx::Error> {
+pub async fn recent_heat_stress_note(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> R<String> {
     let hot_runs = recent_hot_runs(db, reference_date, user_id).await?;
     if hot_runs.is_empty() {
         return Ok(String::new());
@@ -302,7 +333,10 @@ mod tests {
     #[test]
     fn profile_block_lists_only_set_fields() {
         let empty = Profile::default();
-        assert_eq!(format_athlete_profile_context(&empty, d(2026, 6, 23)).ok().as_deref(), Some(""));
+        assert_eq!(
+            format_athlete_profile_context(&empty, d(2026, 6, 23)).ok().as_deref(),
+            Some("")
+        );
         let p = Profile {
             name: Some("Ana".into()),
             date_of_birth: Some(d(1990, 1, 1)),
@@ -359,7 +393,12 @@ mod tests {
     #[test]
     fn checkin_note_lists_the_taps() {
         assert_eq!(format_checkin_note(None), "");
-        let c = Checkin { soreness: Some(2), energy: None, mood: Some(4), soreness_note: Some("left knee".into()) };
+        let c = Checkin {
+            soreness: Some(2),
+            energy: None,
+            mood: Some(4),
+            soreness_note: Some("left knee".into()),
+        };
         assert_eq!(
             format_checkin_note(Some(&c)),
             "- How the athlete says they feel today: Soreness 2/5 (5=none), Mood 4/5 (sore area noted: left knee)"

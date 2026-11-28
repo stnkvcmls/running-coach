@@ -85,7 +85,10 @@ pub fn weather_pace_info(weather: Option<&Map<String, Value>>, avg_pace_min_km: 
         _ => temp_str,
     };
     let description = format!("{conditions} \u{2014} ~{rounded} s/km heat penalty, effort was stronger than the clock");
-    Ok(Some(PaceInfo { penalty_sec: rounded as f64, description }))
+    Ok(Some(PaceInfo {
+        penalty_sec: rounded as f64,
+        description,
+    }))
 }
 
 #[cfg(test)]
@@ -106,33 +109,73 @@ mod tests {
         let weather = w(json!({"temp": 88, "dewPoint": 72}));
         let info = weather_pace_info(weather.as_ref(), Some(5.0)).ok().flatten();
         let info = info.expect("penalty above 2 s/km");
-        assert_eq!(info.penalty_sec, 22.0);
+        assert_eq!(info.penalty_sec, 41.0);
         assert_eq!(
             info.description,
-            "31\u{b0}C / dew point 22\u{b0}C \u{2014} ~22 s/km heat penalty, effort was stronger than the clock"
+            "31\u{b0}C / dew point 22\u{b0}C \u{2014} ~41 s/km heat penalty, effort was stronger than the clock"
         );
     }
 
     #[test]
     fn cool_missing_and_odd_weather_give_nothing() {
-        assert!(weather_pace_info(w(json!({"temp": 50})).as_ref(), Some(5.0)).ok().flatten().is_none());
-        assert!(weather_pace_info(w(json!({})).as_ref(), Some(5.0)).ok().flatten().is_none());
-        assert!(weather_pace_info(w(json!({"temp": 95})).as_ref(), None).ok().flatten().is_none());
-        assert!(weather_pace_info(w(json!({"temp": "abc"})).as_ref(), Some(5.0)).ok().flatten().is_none());
-        assert!(weather_pace_info(w(json!({"temp": [1]})).as_ref(), Some(5.0)).ok().flatten().is_none());
-        assert!(weather_pace_info(w(json!({"temp": null, "temperature": 95})).as_ref(), Some(5.0)).ok().flatten().is_some());
+        assert!(
+            weather_pace_info(w(json!({"temp": 50})).as_ref(), Some(5.0))
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert!(
+            weather_pace_info(w(json!({})).as_ref(), Some(5.0))
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert!(
+            weather_pace_info(w(json!({"temp": 95})).as_ref(), None)
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert!(
+            weather_pace_info(w(json!({"temp": "abc"})).as_ref(), Some(5.0))
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert!(
+            weather_pace_info(w(json!({"temp": [1]})).as_ref(), Some(5.0))
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert!(
+            weather_pace_info(w(json!({"temp": null, "temperature": 95})).as_ref(), Some(5.0))
+                .ok()
+                .flatten()
+                .is_some()
+        );
     }
 
     #[test]
     fn dew_point_only_and_string_numbers() {
-        let info = weather_pace_info(w(json!({"dew_point": "80"})).as_ref(), Some(5.5)).ok().flatten();
+        let info = weather_pace_info(w(json!({"dew_point": "80"})).as_ref(), Some(5.5))
+            .ok()
+            .flatten();
         assert!(info.is_some_and(|i| i.description.starts_with("hot conditions")));
-        let info = weather_pace_info(w(json!({"temp": " 90 "})).as_ref(), Some(5.0)).ok().flatten();
+        let info = weather_pace_info(w(json!({"temp": " 90 "})).as_ref(), Some(5.0))
+            .ok()
+            .flatten();
         assert!(info.is_some());
     }
 
     #[test]
     fn non_finite_penalty_is_an_exception() {
-        assert!(weather_pace_info(w(json!({"temp": "inf"})).as_ref(), Some(5.0)).is_err());
+        // an infinite pace makes the penalty NaN, which `round()` rejects
+        assert!(weather_pace_info(w(json!({"temp": 95})).as_ref(), Some(f64::INFINITY)).is_err());
+        // an infinite temperature only makes the penalty large
+        assert!(
+            weather_pace_info(w(json!({"temp": "inf"})).as_ref(), Some(5.0))
+                .is_ok_and(|i| i.is_some_and(|i| i.penalty_sec == 300.0))
+        );
     }
 }

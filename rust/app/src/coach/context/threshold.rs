@@ -48,7 +48,13 @@ pub struct FieldEstimate {
 }
 
 fn empty(note: Option<&str>) -> FieldEstimate {
-    FieldEstimate { value: None, method: None, confidence: None, sample_size: 0, note: note.map(str::to_string) }
+    FieldEstimate {
+        value: None,
+        method: None,
+        confidence: None,
+        sample_size: 0,
+        note: note.map(str::to_string),
+    }
 }
 
 /// `ThresholdEstimate` (threshold.py:95).
@@ -111,7 +117,9 @@ fn frontier_json(frontier: &[FrontierPoint]) -> Value {
     Value::Array(
         frontier
             .iter()
-            .map(|p| json!({"duration": p.duration, "value": p.value, "weight": p.weight, "sample_size": p.sample_size}))
+            .map(
+                |p| json!({"duration": p.duration, "value": p.value, "weight": p.weight, "sample_size": p.sample_size}),
+            )
             .collect(),
     )
 }
@@ -202,7 +210,9 @@ fn metric_items(curve: &Value, metric: &str) -> R<Vec<(i64, f64)>> {
     let mut out = Vec::new();
     for (dur_str, val) in sub {
         // `except (TypeError, ValueError): continue`
-        let (Some(dur), Some(v)) = (py_int_str(dur_str), py_float(val)) else { continue };
+        let (Some(dur), Some(v)) = (py_int_str(dur_str), py_float(val)) else {
+            continue;
+        };
         out.push((dur, v));
     }
     Ok(out)
@@ -236,7 +246,12 @@ fn assemble(best: &[(i64, (f64, f64))], support: &[(i64, i64)]) -> Vec<FrontierP
         .filter_map(|d| {
             let (value, weight) = best.iter().find(|(k, _)| *k == d)?.1;
             let sample_size = support.iter().find(|(k, _)| *k == d)?.1;
-            Some(FrontierPoint { duration: d, value, weight, sample_size })
+            Some(FrontierPoint {
+                duration: d,
+                value,
+                weight,
+                sample_size,
+            })
         })
         .collect()
 }
@@ -299,7 +314,10 @@ fn weighted_linear_fit(points: &[(f64, f64)], weights: &[f64]) -> Option<(f64, f
 
 /// `_fit_two_param` (threshold.py:173): `(asymptote, work, used points)`.
 fn fit_two_param(frontier: &[FrontierPoint]) -> Option<(f64, f64, Vec<&FrontierPoint>)> {
-    let used: Vec<&FrontierPoint> = frontier.iter().filter(|p| (FIT_MIN_S..=FIT_MAX_S).contains(&p.duration)).collect();
+    let used: Vec<&FrontierPoint> = frontier
+        .iter()
+        .filter(|p| (FIT_MIN_S..=FIT_MAX_S).contains(&p.duration))
+        .collect();
     if used.len() < 2 {
         return None;
     }
@@ -352,7 +370,12 @@ fn fit_critical_power(frontier: &[FrontierPoint]) -> (FieldEstimate, Option<Num>
         return (empty(Some("No power data in recent activities.")), None);
     }
     let Some((cp, w_prime, used)) = fit_two_param(frontier) else {
-        return (empty(Some("Not enough power efforts across durations to model Critical Power.")), None);
+        return (
+            empty(Some(
+                "Not enough power efforts across durations to model Critical Power.",
+            )),
+            None,
+        );
     };
     let w_prime = clamp(W_PRIME_MIN, W_PRIME_MAX, w_prime);
     let (conf, note) = confidence_and_note(&used);
@@ -375,7 +398,10 @@ fn fit_threshold_pace(frontier: &[FrontierPoint]) -> (FieldEstimate, Option<f64>
         return (empty(Some("No pace/GPS data in recent activities.")), None);
     }
     let Some((cv, _d_prime, used)) = fit_two_param(frontier) else {
-        return (empty(Some("Not enough efforts across durations to model threshold pace.")), None);
+        return (
+            empty(Some("Not enough efforts across durations to model threshold pace.")),
+            None,
+        );
     };
     let pace_min_km = (1000.0 / cv) / 60.0;
     let (conf, note) = confidence_and_note(&used);
@@ -398,16 +424,21 @@ fn fit_threshold_pace(frontier: &[FrontierPoint]) -> (FieldEstimate, Option<f64>
 fn garmin_lactate_threshold_hr(activities: &[Activity]) -> Option<i64> {
     let mut sorted: Vec<&Activity> = activities.iter().collect();
     // `sorted(key=started_at or datetime.min, reverse=True)`: stable, newest first
-    sorted.sort_by(|a, b| b.started_at.cmp(&a.started_at));
+    sorted.sort_by_key(|a| std::cmp::Reverse(a.started_at));
     for a in sorted {
-        let Some(raw) = a.raw_json.as_deref().filter(|r| !r.is_empty()) else { continue };
-        let Ok(Value::Object(data)) = serde_json::from_str::<Value>(raw) else { continue };
+        let Some(raw) = a.raw_json.as_deref().filter(|r| !r.is_empty()) else {
+            continue;
+        };
+        let Ok(Value::Object(data)) = serde_json::from_str::<Value>(raw) else {
+            continue;
+        };
         for (key, val) in &data {
             let kl = key.to_lowercase();
-            if kl.contains("lactatethreshold") && (kl.contains("heart") || kl.contains("bpm")) {
-                if let Some(x) = Num::of(val).map(Num::as_f64).filter(|x| (100.0..=220.0).contains(x)) {
-                    return Some(x.trunc() as i64);
-                }
+            if kl.contains("lactatethreshold")
+                && (kl.contains("heart") || kl.contains("bpm"))
+                && let Some(x) = Num::of(val).map(Num::as_f64).filter(|x| (100.0..=220.0).contains(x))
+            {
+                return Some(x.trunc() as i64);
             }
         }
     }
@@ -419,8 +450,12 @@ fn steady_hr_near_cv(activities: &[Activity], cv: f64) -> R<Vec<i64>> {
     let (lo, hi) = (cv * NEAR_THRESHOLD_LO, cv * NEAR_THRESHOLD_HI);
     let mut results = Vec::new();
     for a in activities {
-        let Some(laps) = a.laps_json.as_deref().filter(|l| !l.is_empty()) else { continue };
-        let Ok(details) = serde_json::from_str::<Value>(laps) else { continue };
+        let Some(laps) = a.laps_json.as_deref().filter(|l| !l.is_empty()) else {
+            continue;
+        };
+        let Ok(details) = serde_json::from_str::<Value>(laps) else {
+            continue;
+        };
         let parsed = parse_streams(&details).map_err(Fail::Py)?;
         let Some(parsed) = parsed else { continue };
         let (time, speed, hr) = (parsed.col("time"), parsed.col("speed"), parsed.col("hr"));
@@ -463,7 +498,9 @@ fn steady_hr_near_cv(activities: &[Activity], cv: f64) -> R<Vec<i64>> {
 /// `_estimate_max_hr` (threshold.py:355).
 fn estimate_max_hr(activities: &[Activity]) -> FieldEstimate {
     let maxes: Vec<i64> = activities.iter().filter_map(|a| a.max_hr.filter(|m| *m > 0)).collect();
-    let Some(max) = maxes.iter().copied().max() else { return empty(None) };
+    let Some(max) = maxes.iter().copied().max() else {
+        return empty(None);
+    };
     FieldEstimate {
         value: Some(Num::Float(max as f64)),
         method: Some("observed_max".into()),
@@ -476,7 +513,11 @@ fn estimate_max_hr(activities: &[Activity]) -> FieldEstimate {
 /// The median of an int list as Python computes it: an int for an odd count, else a float.
 fn median(sorted: &[i64]) -> Num {
     let mid = sorted.len() / 2;
-    if sorted.len() % 2 == 1 { Num::Int(sorted[mid]) } else { Num::Float((sorted[mid - 1] + sorted[mid]) as f64 / 2.0) }
+    if sorted.len() % 2 == 1 {
+        Num::Int(sorted[mid])
+    } else {
+        Num::Float((sorted[mid - 1] + sorted[mid]) as f64 / 2.0)
+    }
 }
 
 /// `round(median, 0)`: an int stays an int.
@@ -547,12 +588,11 @@ fn estimate_threshold_hr(activities: &[Activity], max_hr: Option<f64>, cv: Optio
 /// `_threshold_fingerprint` (threshold.py:458).
 async fn fingerprint(db: &SqlitePool, lookback_days: i64, cutoff: NaiveDateTime, user_id: i64) -> R<String> {
     let cutoff = dt_param(cutoff);
-    let run_count: i64 =
-        sqlx::query_scalar("SELECT count(id) FROM activities WHERE user_id = ? AND started_at >= ?")
-            .bind(user_id)
-            .bind(&cutoff)
-            .fetch_one(db)
-            .await?;
+    let run_count: i64 = sqlx::query_scalar("SELECT count(id) FROM activities WHERE user_id = ? AND started_at >= ?")
+        .bind(user_id)
+        .bind(&cutoff)
+        .fetch_one(db)
+        .await?;
     let curve_count: i64 = sqlx::query_scalar(
         "SELECT count(id) FROM activities WHERE user_id = ? AND started_at >= ? AND mean_max_json IS NOT NULL",
     )
@@ -578,7 +618,10 @@ async fn load_cached_raw(db: &SqlitePool, user_id: i64) -> R<Option<Value>> {
             .bind(CACHE_KEY)
             .fetch_optional(db)
             .await?;
-    Ok(value.flatten().filter(|v| !v.is_empty()).and_then(|v| serde_json::from_str::<Value>(&v).ok()))
+    Ok(value
+        .flatten()
+        .filter(|v| !v.is_empty())
+        .and_then(|v| serde_json::from_str::<Value>(&v).ok()))
 }
 
 /// `data.get(key)` on the cache JSON: anything but a dict is the original's `AttributeError`.
@@ -599,7 +642,10 @@ async fn save_cached(
     frontiers: Option<(&[FrontierPoint], &[FrontierPoint])>,
 ) -> R<()> {
     let mut payload = Map::new();
-    payload.insert("fp".into(), Value::String(fingerprint(db, lookback_days, cutoff, user_id).await?));
+    payload.insert(
+        "fp".into(),
+        Value::String(fingerprint(db, lookback_days, cutoff, user_id).await?),
+    );
     payload.insert("estimate".into(), estimate_json(estimate));
     if let Some((power, pace)) = frontiers {
         payload.insert("power_frontier".into(), frontier_json(power));
@@ -653,7 +699,9 @@ async fn try_incremental(
     now: NaiveDateTime,
     user_id: i64,
 ) -> R<Option<ThresholdEstimate>> {
-    let Some(cached) = load_cached_raw(db, user_id).await? else { return Ok(None) };
+    let Some(cached) = load_cached_raw(db, user_id).await? else {
+        return Ok(None);
+    };
     let cached = cache_dict(&cached)?;
     if !cached.contains_key("power_frontier") && !cached.contains_key("pace_frontier") {
         return Ok(None); // Old cache entry without frontier; fall back to full rebuild.
@@ -668,7 +716,9 @@ async fn try_incremental(
     if parts.len() < 4 {
         return Ok(None);
     }
-    let Some(old_run_count) = py_int_str(parts[1]) else { return Ok(None) };
+    let Some(old_run_count) = py_int_str(parts[1]) else {
+        return Ok(None);
+    };
     let old_max_sync = if parts[3].is_empty() {
         None
     } else {
@@ -678,11 +728,12 @@ async fn try_incremental(
         }
     };
 
-    let new_run_count: i64 = sqlx::query_scalar("SELECT count(id) FROM activities WHERE user_id = ? AND started_at >= ?")
-        .bind(user_id)
-        .bind(dt_param(cutoff))
-        .fetch_one(db)
-        .await?;
+    let new_run_count: i64 =
+        sqlx::query_scalar("SELECT count(id) FROM activities WHERE user_id = ? AND started_at >= ?")
+            .bind(user_id)
+            .bind(dt_param(cutoff))
+            .fetch_one(db)
+            .await?;
     if new_run_count < old_run_count {
         return Ok(None); // Activities dropped from window - full rebuild needed.
     }
@@ -717,15 +768,25 @@ async fn try_incremental(
         if !super::load::is_run(a.activity_type.as_deref()) {
             continue;
         }
-        let Some(Ok(curve)) = a.mean_max_json.as_deref().map(serde_json::from_str::<Value>) else { continue };
+        let Some(Ok(curve)) = a.mean_max_json.as_deref().map(serde_json::from_str::<Value>) else {
+            continue;
+        };
         new_curves.push((age_days(now, a.started_at), curve));
     }
 
     let power_frontier = cached.get("power_frontier").map_or(Some(Vec::new()), |v| {
-        if v.is_null() { Some(Vec::new()) } else { frontier_from(v) }
+        if v.is_null() {
+            Some(Vec::new())
+        } else {
+            frontier_from(v)
+        }
     });
     let pace_frontier = cached.get("pace_frontier").map_or(Some(Vec::new()), |v| {
-        if v.is_null() { Some(Vec::new()) } else { frontier_from(v) }
+        if v.is_null() {
+            Some(Vec::new())
+        } else {
+            frontier_from(v)
+        }
     });
     // `_FrontierPoint(**d)` failing is an uncaught TypeError in the original
     let (Some(power_frontier), Some(pace_frontier)) = (power_frontier, pace_frontier) else {
@@ -736,14 +797,24 @@ async fn try_incremental(
     if new_curves.is_empty() {
         // No new curve data - just refresh the fingerprint and return the cached estimate.
         let Some(est) = cached_estimate else { return Ok(None) };
-        save_cached(db, &est, lookback_days, cutoff, user_id, Some((&power_frontier, &pace_frontier))).await?;
+        save_cached(
+            db,
+            &est,
+            lookback_days,
+            cutoff,
+            user_id,
+            Some((&power_frontier, &pace_frontier)),
+        )
+        .await?;
         return Ok(Some(est));
     }
 
     // Merge new curves into frontiers.
     let mut non_treadmill: Vec<(f64, &Value)> = Vec::new();
     for (age, c) in &new_curves {
-        let Some(obj) = c.as_object() else { return py_err("AttributeError: curve has no attribute 'get'") };
+        let Some(obj) = c.as_object() else {
+            return py_err("AttributeError: curve has no attribute 'get'");
+        };
         if !obj.get("is_treadmill").is_some_and(truthy) {
             non_treadmill.push((*age, c));
         }
@@ -776,11 +847,19 @@ async fn try_incremental(
             lookback_days,
             activities_analyzed: all_runs.len() as i64,
         };
-        save_cached(db, &estimate, lookback_days, cutoff, user_id, Some((&power_new, &pace_new))).await?;
+        save_cached(
+            db,
+            &estimate,
+            lookback_days,
+            cutoff,
+            user_id,
+            Some((&power_new, &pace_new)),
+        )
+        .await?;
         Ok(estimate)
     }
     .await;
-    Ok(swallow(refit).map_err(Fail::Sql)?)
+    swallow(refit).map_err(Fail::Sql)
 }
 
 /// The runs of the window: `Activity.started_at >= cutoff` (and not NULL), filtered by `_is_run`.
@@ -814,7 +893,9 @@ async fn backfill_missing_curves(db: &SqlitePool, user_id: i64) -> R<i64> {
     let mut updated = 0;
     for r in &rows {
         let laps = s(r, "laps_json")?.unwrap_or_default();
-        let Ok(details) = serde_json::from_str::<Value>(&laps) else { continue };
+        let Ok(details) = serde_json::from_str::<Value>(&laps) else {
+            continue;
+        };
         let activity_type = s(r, "activity_type")?;
         let curves = compute_curves_from_details(&details, activity_type.as_deref()).map_err(Fail::Py)?;
         if let Some(curves) = curves {
@@ -839,10 +920,10 @@ pub async fn estimate_thresholds(db: &SqlitePool, lookback_days: i64, user_id: i
     // `_load_cached_threshold`: the fingerprint must match.
     if let Some(data) = load_cached_raw(db, user_id).await? {
         let dict = cache_dict(&data)?;
-        if dict.get("fp") == Some(&Value::String(fingerprint(db, lookback_days, cutoff, user_id).await?)) {
-            if let Some(est) = dict.get("estimate").and_then(estimate_from) {
-                return Ok(est);
-            }
+        if dict.get("fp") == Some(&Value::String(fingerprint(db, lookback_days, cutoff, user_id).await?))
+            && let Some(est) = dict.get("estimate").and_then(estimate_from)
+        {
+            return Ok(est);
         }
     }
 
@@ -858,10 +939,16 @@ pub async fn estimate_thresholds(db: &SqlitePool, lookback_days: i64, user_id: i
     let curves_of = |include_treadmill: bool| -> R<Vec<(f64, Value)>> {
         let mut out = Vec::new();
         for a in &runs {
-            let Some(text) = a.mean_max_json.as_deref().filter(|t| !t.is_empty()) else { continue };
-            let Ok(curve) = serde_json::from_str::<Value>(text) else { continue };
+            let Some(text) = a.mean_max_json.as_deref().filter(|t| !t.is_empty()) else {
+                continue;
+            };
+            let Ok(curve) = serde_json::from_str::<Value>(text) else {
+                continue;
+            };
             if !include_treadmill {
-                let Some(obj) = curve.as_object() else { return py_err("AttributeError: curve has no attribute 'get'") };
+                let Some(obj) = curve.as_object() else {
+                    return py_err("AttributeError: curve has no attribute 'get'");
+                };
                 if obj.get("is_treadmill").is_some_and(truthy) {
                     continue;
                 }
@@ -892,8 +979,18 @@ pub async fn estimate_thresholds(db: &SqlitePool, lookback_days: i64, user_id: i
         activities_analyzed: runs.len() as i64,
     };
     // `except Exception: logger.debug(...)`
-    swallow(save_cached(db, &estimate, lookback_days, cutoff, user_id, Some((&power_frontier, &pace_frontier))).await)
-        .map_err(Fail::Sql)?;
+    swallow(
+        save_cached(
+            db,
+            &estimate,
+            lookback_days,
+            cutoff,
+            user_id,
+            Some((&power_frontier, &pace_frontier)),
+        )
+        .await,
+    )
+    .map_err(Fail::Sql)?;
     Ok(estimate)
 }
 
@@ -926,7 +1023,10 @@ pub fn format_threshold_estimate_context(estimate: &ThresholdEstimate, profile: 
             detail += &format!(", W' {} J", fixed(w.as_f64(), 0));
         }
         detail.push(')');
-        lines.push(format!("- Critical Power (\u{2248}FTP): {} W{detail}", fixed(cp.as_f64(), 0)));
+        lines.push(format!(
+            "- Critical Power (\u{2248}FTP): {} W{detail}",
+            fixed(cp.as_f64(), 0)
+        ));
     }
 
     let has_pace = profile.is_some_and(|p| p.threshold_pace_min_km.is_some_and(|v| v != 0.0));
@@ -979,7 +1079,12 @@ mod tests {
     use super::*;
 
     fn point(duration: i64, value: f64, weight: f64, sample_size: i64) -> FrontierPoint {
-        FrontierPoint { duration, value, weight, sample_size }
+        FrontierPoint {
+            duration,
+            value,
+            weight,
+            sample_size,
+        }
     }
 
     fn curves(v: &[(f64, Value)]) -> Vec<(f64, Value)> {
@@ -989,7 +1094,10 @@ mod tests {
     #[test]
     fn frontier_keeps_best_and_counts_support() {
         let c = curves(&[
-            (1.0, json!({"power": {"300": 300.0, "1200": 250.0, "x": 1, "60": "bad", "5": null}})),
+            (
+                1.0,
+                json!({"power": {"300": 300.0, "1200": 250.0, "x": 1, "60": "bad", "5": null}}),
+            ),
             (10.0, json!({"power": {"300": 310.0, "1200": 240}})),
             (2.0, json!({"power": {}})),
         ]);
@@ -1019,14 +1127,19 @@ mod tests {
         assert_eq!(none.note.as_deref(), Some("No power data in recent activities."));
         assert!(w.is_none());
         let (few, _) = fit_critical_power(&[point(300, 300.0, 1.0, 1)]);
-        assert_eq!(few.note.as_deref(), Some("Not enough power efforts across durations to model Critical Power."));
+        assert_eq!(
+            few.note.as_deref(),
+            Some("Not enough power efforts across durations to model Critical Power.")
+        );
     }
 
     #[test]
     fn threshold_pace_from_critical_velocity() {
         // v(t) = 3.5 + 200 / t -> CV 3.5 m/s = 4:45.7/km
-        let frontier: Vec<FrontierPoint> =
-            [180, 300, 600, 1500].iter().map(|&d| point(d, 3.5 + 200.0 / d as f64, 0.9, 2)).collect();
+        let frontier: Vec<FrontierPoint> = [180, 300, 600, 1500]
+            .iter()
+            .map(|&d| point(d, 3.5 + 200.0 / d as f64, 0.9, 2))
+            .collect();
         let (est, cv) = fit_threshold_pace(&frontier);
         assert_eq!(est.value, Some(Num::Float(4.76)));
         assert!(cv.is_some_and(|c| (c - 3.5).abs() < 1e-9));
@@ -1042,10 +1155,13 @@ mod tests {
         let used: Vec<&FrontierPoint> = long_only.iter().collect();
         let (conf, note) = confidence_and_note(&used);
         assert_eq!(conf, "medium");
-        assert_eq!(note.as_deref(), Some("To sharpen this estimate, add a hard ~3\u{2013}5 min effort to pin down the short end."));
+        assert_eq!(
+            note.as_deref(),
+            Some("To sharpen this estimate, add a hard ~3\u{2013}5 min effort to pin down the short end.")
+        );
         let two: Vec<&FrontierPoint> = long_only.iter().take(2).collect();
         assert_eq!(confidence_and_note(&two).0, "low");
-        let mid: Vec<FrontierPoint> = [200, 600].iter().map(|&d| point(d, 1.0, 1.0, 1)).collect();
+        let mid: Vec<FrontierPoint> = [400, 800].iter().map(|&d| point(d, 1.0, 1.0, 1)).collect();
         let used: Vec<&FrontierPoint> = mid.iter().collect();
         assert!(confidence_and_note(&used).1.is_some_and(|n| n.contains(" and ")));
     }
@@ -1081,7 +1197,12 @@ mod tests {
             duration_sec: Some(dur),
             ..Activity::default()
         };
-        let runs = vec![act(190, 170, 1500.0), act(185, 150, 1500.0), act(195, 172, 3000.0), act(180, 100, 3000.0)];
+        let runs = vec![
+            act(190, 170, 1500.0),
+            act(185, 150, 1500.0),
+            act(195, 172, 3000.0),
+            act(180, 100, 3000.0),
+        ];
         let mx = estimate_max_hr(&runs);
         assert_eq!(mx.value, Some(Num::Float(195.0)));
         assert_eq!((mx.confidence.as_deref(), mx.sample_size), (Some("medium"), 4));
@@ -1093,18 +1214,40 @@ mod tests {
         // an odd count keeps an int
         assert_eq!(round0(median(&[150, 160, 170])), Num::Int(160));
         assert_eq!(round0(median(&[150, 161])), Num::Float(156.0));
-        let none = estimate_threshold_hr(&[], None, None).ok().unwrap_or_else(|| empty(Some("x")));
+        let none = estimate_threshold_hr(&[], None, None)
+            .ok()
+            .unwrap_or_else(|| empty(Some("x")));
         assert_eq!(none, empty(None));
-        let pct = estimate_threshold_hr(&[act(190, 100, 100.0)], Some(190.0), None).ok().unwrap_or_else(|| empty(None));
-        assert_eq!((pct.method.as_deref(), pct.value), (Some("pct_max_hr"), Some(Num::Float(171.0))));
+        let pct = estimate_threshold_hr(&[act(190, 100, 100.0)], Some(190.0), None)
+            .ok()
+            .unwrap_or_else(|| empty(None));
+        assert_eq!(
+            (pct.method.as_deref(), pct.value),
+            (Some("pct_max_hr"), Some(Num::Float(171.0)))
+        );
     }
 
     #[test]
     fn garmin_lthr_is_read_from_raw_json() {
-        let raw = |t: &str| Activity { raw_json: Some(t.into()), started_at: None, ..Activity::default() };
-        assert_eq!(garmin_lactate_threshold_hr(&[raw(r#"{"lactateThresholdHeartRate": 171.6}"#)]), Some(171));
-        assert_eq!(garmin_lactate_threshold_hr(&[raw(r#"{"x": 1, "lactateThresholdBpm": 300, "LactateThresholdHeart": 150}"#)]), Some(150));
-        assert_eq!(garmin_lactate_threshold_hr(&[raw(r#"{"lactateThresholdSpeed": 150}"#), raw("[1]"), raw("")]), None);
+        let raw = |t: &str| Activity {
+            raw_json: Some(t.into()),
+            started_at: None,
+            ..Activity::default()
+        };
+        assert_eq!(
+            garmin_lactate_threshold_hr(&[raw(r#"{"lactateThresholdHeartRate": 171.6}"#)]),
+            Some(171)
+        );
+        assert_eq!(
+            garmin_lactate_threshold_hr(&[raw(
+                r#"{"x": 1, "lactateThresholdBpm": 300, "LactateThresholdHeart": 150}"#
+            )]),
+            Some(150)
+        );
+        assert_eq!(
+            garmin_lactate_threshold_hr(&[raw(r#"{"lactateThresholdSpeed": 150}"#), raw("[1]"), raw("")]),
+            None
+        );
     }
 
     #[test]
@@ -1119,7 +1262,10 @@ mod tests {
             },
             w_prime: Some(Num::Float(15000.0)),
             threshold_pace_min_km: empty(Some("n")),
-            threshold_hr: FieldEstimate { value: Some(Num::Int(152)), ..empty(None) },
+            threshold_hr: FieldEstimate {
+                value: Some(Num::Int(152)),
+                ..empty(None)
+            },
             max_hr: empty(None),
             lookback_days: 90,
             activities_analyzed: 12,
@@ -1127,7 +1273,9 @@ mod tests {
         let text = json_dumps(&estimate_json(&est));
         assert!(text.starts_with(r#"{"critical_power": {"value": 285.0, "method": "critical_power_2p""#));
         assert!(text.contains(r#""threshold_hr": {"value": 152, "#));
-        let back = serde_json::from_str::<Value>(&text).ok().and_then(|v| estimate_from(&v));
+        let back = serde_json::from_str::<Value>(&text)
+            .ok()
+            .and_then(|v| estimate_from(&v));
         assert_eq!(back, Some(est));
         assert!(estimate_from(&json!({"critical_power": {}})).is_none());
         let fr = vec![point(300, 301.5, 0.25, 2)];
@@ -1145,9 +1293,20 @@ mod tests {
                 note: None,
             },
             w_prime: Some(Num::Float(15100.0)),
-            threshold_pace_min_km: FieldEstimate { value: Some(Num::Float(4.99)), confidence: Some("low".into()), ..empty(None) },
-            threshold_hr: FieldEstimate { value: Some(Num::Int(171)), confidence: Some("high".into()), ..empty(None) },
-            max_hr: FieldEstimate { value: Some(Num::Float(192.0)), ..empty(None) },
+            threshold_pace_min_km: FieldEstimate {
+                value: Some(Num::Float(4.99)),
+                confidence: Some("low".into()),
+                ..empty(None)
+            },
+            threshold_hr: FieldEstimate {
+                value: Some(Num::Int(171)),
+                confidence: Some("high".into()),
+                ..empty(None)
+            },
+            max_hr: FieldEstimate {
+                value: Some(Num::Float(192.0)),
+                ..empty(None)
+            },
             lookback_days: 90,
             activities_analyzed: 5,
         };
@@ -1160,15 +1319,27 @@ mod tests {
              - Threshold Pace: 4:59/km (grade-adjusted; confidence: low)\n\
              - Threshold HR (LTHR): 171 bpm (confidence: high)\n- Max HR (observed): 192 bpm"
         );
-        let p = Profile { threshold_power: Some(280), threshold_pace_min_km: Some(4.5), threshold_hr: Some(170), max_hr: Some(190), ..Profile::default() };
-        assert_eq!(format_threshold_estimate_context(&est, Some(&p)).ok().as_deref(), Some(""));
+        let p = Profile {
+            threshold_power: Some(280),
+            threshold_pace_min_km: Some(4.5),
+            threshold_hr: Some(170),
+            max_hr: Some(190),
+            ..Profile::default()
+        };
+        assert_eq!(
+            format_threshold_estimate_context(&est, Some(&p)).ok().as_deref(),
+            Some("")
+        );
         assert_eq!(format_pace(4.999).ok().as_deref(), Some("5:00/km"));
     }
 
     #[test]
     fn age_is_total_seconds_over_a_day() {
         let at = |s: &str| NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S").unwrap_or_default();
-        assert_eq!(age_days(at("2026-06-23 18:30:00"), Some(at("2026-06-22 18:30:00"))), 1.0);
+        assert_eq!(
+            age_days(at("2026-06-23 18:30:00"), Some(at("2026-06-22 18:30:00"))),
+            1.0
+        );
         assert_eq!(age_days(at("2026-06-23 18:30:00"), None), 9999.0);
     }
 }

@@ -198,8 +198,8 @@ def _date(s):
 class Writer:
     """Collects a scenario's SQL; `probe` runs the original on a scratch copy built from it so far."""
 
-    def __init__(self, name: str, now: str, base: Path, work: Path):
-        self.name, self.now, self.base, self.work = name, now, base, work
+    def __init__(self, name: str, now: str, base: Path, work: Path, tz: str = "UTC"):
+        self.name, self.now, self.tz, self.base, self.work = name, now, tz, base, work
         self.parts: list[str] = []
         self.ops: list[dict] = []
         self.notes: list[str] = []
@@ -219,15 +219,26 @@ class Writer:
         con.close()
         return path
 
-    def probe(self, fn, now: str | None = None):
-        """`fn(runner)` on a scratch database holding the SQL written so far; nothing is kept."""
+    def probe(self, fn, query: str | None = None, now: str | None = None):
+        """`fn(runner)` on a scratch database holding the SQL written so far; nothing is kept.
+        With `query`, also returns that query's rows read from the scratch database afterwards."""
         from freezegun import freeze_time
+        from app.config import settings
         path = self._scratch()
         runner = Runner(path)
+        settings.timezone = self.tz
         try:
             with freeze_time(now or self.now, tick=False):
-                return fn(runner)
+                result = fn(runner)
+            if query is None:
+                return result
+            con = sqlite3.connect(path)
+            try:
+                return result, con.execute(query).fetchall()
+            finally:
+                con.close()
         finally:
+            settings.timezone = "UTC"
             runner.close()
             for suffix in ("", "-wal", "-shm"):
                 Path(str(path) + suffix).unlink(missing_ok=True)
@@ -248,8 +259,10 @@ def write_scenario(w: Writer, out: Path):
     setup_dir.mkdir(parents=True, exist_ok=True)
     (setup_dir / f"{w.name}.sql").write_text(w.script(), encoding="utf-8", newline="\n")
     runner = Runner(db)
-    lines = [{"op": "header", "scenario": w.name, "now": w.now, "notes": w.notes}]
+    lines = [{"op": "header", "scenario": w.name, "now": w.now, "timezone": w.tz, "notes": w.notes}]
     errors = 0
+    from app.config import settings
+    settings.timezone = w.tz  # `app.utils.local_today` reads it on every call
     try:
         with freeze_time(w.now, tick=False):
             for op in w.ops:
@@ -257,6 +270,7 @@ def write_scenario(w: Writer, out: Path):
                 errors += "error" in result
                 lines.append({**op, "expect": result})
     finally:
+        settings.timezone = "UTC"
         runner.close()
     lines.append({"op": "state", "expect": dump_state(db)})
     with open(out / f"{w.name}.jsonl", "w", encoding="utf-8", newline="\n") as fh:
@@ -297,8 +311,8 @@ def main():
         for name, build in scenarios.SCENARIOS.items():
             if args.only and name not in args.only:
                 continue
-            now, fn = build
-            w = Writer(name, now, base, work)
+            now, fn, *rest = build
+            w = Writer(name, now, base, work, *rest)
             fn(w)
             n, e = write_scenario(w, out)
             total_ops += n

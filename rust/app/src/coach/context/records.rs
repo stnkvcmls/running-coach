@@ -11,12 +11,18 @@ fn format_duration_label(duration_sec: i64) -> String {
         return format!("{duration_sec}-sec");
     }
     let mins = duration_sec as f64 / 60.0;
-    if mins == mins.trunc() { format!("{}-min", mins as i64) } else { format!("{}-min", fixed(mins, 1)) }
+    if mins == mins.trunc() {
+        format!("{}-min", mins as i64)
+    } else {
+        format!("{}-min", fixed(mins, 1))
+    }
 }
 
 /// `_format_pace_from_speed` (records.py:379).
 fn format_pace_from_speed(speed_ms: Option<f64>) -> R<String> {
-    let Some(speed) = speed_ms.filter(|s| *s != 0.0 && *s > 0.0) else { return Ok("n/a".to_string()) };
+    let Some(speed) = speed_ms.filter(|s| *s != 0.0 && *s > 0.0) else {
+        return Ok("n/a".to_string());
+    };
     let pace_min_km = (1000.0 / speed) / 60.0;
     let mut m = pace_min_km.trunc() as i64;
     let mut sec = round_int((pace_min_km - m as f64) * 60.0)?;
@@ -29,17 +35,29 @@ fn format_pace_from_speed(speed_ms: Option<f64>) -> R<String> {
 
 /// `_format_race_time` (records.py:389).
 fn format_race_time(seconds: Option<f64>) -> R<String> {
-    let Some(seconds) = seconds else { return Ok("n/a".to_string()) };
+    let Some(seconds) = seconds else {
+        return Ok("n/a".to_string());
+    };
     let seconds = round_int(seconds)?;
     let (h, rem) = (seconds.div_euclid(3600), seconds.rem_euclid(3600));
     let (m, sec) = (rem.div_euclid(60), rem.rem_euclid(60));
-    Ok(if h != 0 { format!("{h}:{m:02}:{sec:02}") } else { format!("{m}:{sec:02}") })
+    Ok(if h != 0 {
+        format!("{h}:{m:02}:{sec:02}")
+    } else {
+        format!("{m}:{sec:02}")
+    })
 }
 
 /// `_format_duration_value` (records.py:398).
 fn format_duration_value(metric: Option<&str>, value: Option<f64>) -> R<String> {
-    let Some(value) = value else { return Ok("n/a".to_string()) };
-    if metric == Some("power") { Ok(format!("{} W", fixed(value, 0))) } else { format_pace_from_speed(Some(value)) }
+    let Some(value) = value else {
+        return Ok("n/a".to_string());
+    };
+    if metric == Some("power") {
+        Ok(format!("{} W", fixed(value, 0)))
+    } else {
+        format_pace_from_speed(Some(value))
+    }
 }
 
 /// One `personal_records` row, the columns `format_record_line` reads.
@@ -55,15 +73,24 @@ struct Rec {
 /// `format_record_line` (records.py:424).
 fn format_record_line(r: &Rec) -> R<String> {
     if r.record_type.as_deref() == Some("duration") {
-        let Some(duration) = r.duration_sec else { return py_err("TypeError: '<' not supported for NoneType") };
+        let Some(duration) = r.duration_sec else {
+            return py_err("TypeError: '<' not supported for NoneType");
+        };
         let label = format_duration_label(duration);
-        let metric_label = if r.metric.as_deref() == Some("power") { "power" } else { "GAP-pace" };
+        let metric_label = if r.metric.as_deref() == Some("power") {
+            "power"
+        } else {
+            "GAP-pace"
+        };
         let mut line = format!(
             "New {label} {metric_label} best: {}",
             format_duration_value(r.metric.as_deref(), r.value)?
         );
         if r.previous_value.is_some() {
-            line += &format!(" (previous: {})", format_duration_value(r.metric.as_deref(), r.previous_value)?);
+            line += &format!(
+                " (previous: {})",
+                format_duration_value(r.metric.as_deref(), r.previous_value)?
+            );
         }
         return Ok(line);
     }
@@ -77,13 +104,11 @@ fn format_record_line(r: &Rec) -> R<String> {
 
 /// `format_activity_pr_context` (records.py:447): `""` when the activity set no record.
 pub async fn format_activity_pr_context(db: &SqlitePool, activity_id: i64, user_id: i64) -> R<String> {
-    let rows = sqlx::query(
-        "SELECT * FROM personal_records WHERE user_id = ? AND activity_id = ? ORDER BY id",
-    )
-    .bind(user_id)
-    .bind(activity_id)
-    .fetch_all(db)
-    .await?;
+    let rows = sqlx::query("SELECT * FROM personal_records WHERE user_id = ? AND activity_id = ? ORDER BY id")
+        .bind(user_id)
+        .bind(activity_id)
+        .fetch_all(db)
+        .await?;
     if rows.is_empty() {
         return Ok(String::new());
     }
@@ -99,7 +124,10 @@ pub async fn format_activity_pr_context(db: &SqlitePool, activity_id: i64, user_
         };
         lines.push(format!("- {}", format_record_line(&rec)?));
     }
-    Ok(format!("**Personal Records set in this activity \u{2014} clear fitness signal:**\n{}", lines.join("\n")))
+    Ok(format!(
+        "**Personal Records set in this activity \u{2014} clear fitness signal:**\n{}",
+        lines.join("\n")
+    ))
 }
 
 #[cfg(test)]
@@ -128,7 +156,10 @@ mod tests {
             value: Some(312.4),
             previous_value: Some(300.0),
         };
-        assert_eq!(format_record_line(&power).ok().as_deref(), Some("New 20-min power best: 312 W (previous: 300 W)"));
+        assert_eq!(
+            format_record_line(&power).ok().as_deref(),
+            Some("New 20-min power best: 312 W (previous: 300 W)")
+        );
         let dist = Rec {
             record_type: Some("distance".into()),
             metric: None,
@@ -138,7 +169,10 @@ mod tests {
             previous_value: None,
         };
         assert_eq!(format_record_line(&dist).ok().as_deref(), Some("New 5K best: 20:50"));
-        let broken = Rec { duration_sec: None, ..power };
+        let broken = Rec {
+            duration_sec: None,
+            ..power
+        };
         assert!(format_record_line(&broken).is_err());
     }
 }

@@ -11,7 +11,7 @@ use sqlx::SqlitePool;
 use sqlx::sqlite::SqliteRow;
 
 use super::model::{Activity, Checkin, DailySummary, Profile, date, f, s};
-use super::pyfmt::{R, fixed, signed};
+use super::pyfmt::{R, fixed, shift_date, signed};
 use super::pyval::{date_iso, dt_param, float_repr, parse_dt, round_to};
 use crate::clock;
 use crate::fmt;
@@ -105,7 +105,9 @@ fn point_from_row(r: &SqliteRow) -> R<LoadPoint> {
         acwr: f(r, "acwr")?,
         ramp_rate_7d: f(r, "ramp_rate_7d")?,
         ramp_rate_28d: f(r, "ramp_rate_28d")?,
-        injury_risk: s(r, "injury_risk")?.filter(|t| !t.is_empty()).unwrap_or_else(|| "low".to_string()),
+        injury_risk: s(r, "injury_risk")?
+            .filter(|t| !t.is_empty())
+            .unwrap_or_else(|| "low".to_string()),
     })
 }
 
@@ -134,7 +136,9 @@ async fn series_points(db: &SqlitePool, user_id: i64, end: NaiveDate, start: Opt
 // ---- TSS estimate (training_load.py:95) --------------------------------------------------------
 
 fn sport_category(activity_type: Option<&str>) -> &'static str {
-    let Some(t) = activity_type.filter(|t| !t.is_empty()) else { return "other" };
+    let Some(t) = activity_type.filter(|t| !t.is_empty()) else {
+        return "other";
+    };
     let t = t.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| t.contains(w));
     if has(&["run", "treadmill"]) {
@@ -169,7 +173,11 @@ pub struct Thresholds {
 
 impl Thresholds {
     pub fn of(p: &Profile) -> Self {
-        Self { pace: p.threshold_pace_min_km, hr: p.threshold_hr, max_hr: p.max_hr }
+        Self {
+            pace: p.threshold_pace_min_km,
+            hr: p.threshold_hr,
+            max_hr: p.max_hr,
+        }
     }
 }
 
@@ -190,8 +198,11 @@ pub fn estimate_tss(a: &Activity, profile: Option<&Thresholds>) -> f64 {
         return intensity_to_tss(duration_hr, thr / pace);
     }
     let thr_hr = profile.and_then(|p| {
-        p.hr.filter(|h| *h != 0)
-            .or_else(|| p.max_hr.filter(|m| *m != 0).map(|m| (m as f64 * 0.9).round_ties_even() as i64))
+        p.hr.filter(|h| *h != 0).or_else(|| {
+            p.max_hr
+                .filter(|m| *m != 0)
+                .map(|m| (m as f64 * 0.9).round_ties_even() as i64)
+        })
     });
     if let (Some(thr), Some(hr)) = (thr_hr.filter(|t| *t != 0), a.avg_hr.filter(|h| *h != 0))
         && hr > 0
@@ -211,7 +222,11 @@ pub fn parse_watermark(value: &str) -> Option<NaiveDateTime> {
     ["%Y-%m-%dT%H:%M:%S%.f", "%Y-%m-%d %H:%M:%S%.f"]
         .iter()
         .find_map(|fmt| NaiveDateTime::parse_from_str(t, fmt).ok())
-        .or_else(|| NaiveDate::parse_from_str(t, "%Y-%m-%d").ok().and_then(|d| d.and_hms_opt(0, 0, 0)))
+        .or_else(|| {
+            NaiveDate::parse_from_str(t, "%Y-%m-%d")
+                .ok()
+                .and_then(|d| d.and_hms_opt(0, 0, 0))
+        })
 }
 
 async fn get_watermark(db: &SqlitePool, user_id: i64) -> R<Option<NaiveDateTime>> {
@@ -221,7 +236,10 @@ async fn get_watermark(db: &SqlitePool, user_id: i64) -> R<Option<NaiveDateTime>
             .bind(WATERMARK_KEY)
             .fetch_optional(db)
             .await?;
-    Ok(value.flatten().filter(|v| !v.is_empty()).and_then(|v| parse_watermark(&v)))
+    Ok(value
+        .flatten()
+        .filter(|v| !v.is_empty())
+        .and_then(|v| parse_watermark(&v)))
 }
 
 async fn find_dirty_date(db: &SqlitePool, user_id: i64, watermark: Option<NaiveDateTime>) -> R<Option<NaiveDate>> {
@@ -271,7 +289,9 @@ async fn ensure_series_current(db: &SqlitePool, end_date: NaiveDate, user_id: i6
                 .fetch_one(db)
                 .await?;
             let Some(first) = first else { return Ok(()) };
-            recompute_from = parse_dt(&first).ok_or(sqlx::Error::Protocol("bad started_at".into()))?.date();
+            recompute_from = parse_dt(&first)
+                .ok_or(sqlx::Error::Protocol("bad started_at".into()))?
+                .date();
             (ctl, atl) = (0.0, 0.0);
         }
         Some((last_date, _, _)) if dirty_date.is_some_and(|d| d <= last_date) => {
@@ -287,7 +307,7 @@ async fn ensure_series_current(db: &SqlitePool, end_date: NaiveDate, user_id: i6
             atl = prev.as_ref().map(|r| f(r, "atl")).transpose()?.flatten().unwrap_or(0.0);
         }
         Some((last_date, last_ctl, last_atl)) => {
-            recompute_from = last_date + Duration::days(1);
+            recompute_from = shift_date(last_date, 1)?;
             (ctl, atl) = (last_ctl, last_atl);
         }
     }
@@ -311,7 +331,7 @@ async fn ensure_series_current(db: &SqlitePool, end_date: NaiveDate, user_id: i6
     };
 
     // _daily_tss_range: per-day TSS and its per-sport split, in the activities' query order.
-    let end_exclusive = compute_to + Duration::days(1);
+    let end_exclusive = shift_date(compute_to, 1)?;
     let activities = sqlx::query(
         "SELECT * FROM activities WHERE user_id = ? AND started_at IS NOT NULL AND started_at >= ? AND started_at < ?",
     )
@@ -324,7 +344,9 @@ async fn ensure_series_current(db: &SqlitePool, end_date: NaiveDate, user_id: i6
     let mut sports: HashMap<NaiveDate, Vec<(&'static str, f64)>> = HashMap::new();
     for row in &activities {
         let a = Activity::from_row(row)?;
-        let Some(day) = a.started_at.map(|d| d.date()) else { continue };
+        let Some(day) = a.started_at.map(|d| d.date()) else {
+            continue;
+        };
         let tss = estimate_tss(&a, profile.as_ref());
         if tss > 0.0 {
             *totals.entry(day).or_insert(0.0) += tss;
@@ -365,8 +387,10 @@ async fn ensure_series_current(db: &SqlitePool, end_date: NaiveDate, user_id: i6
             .unwrap_or_default();
         // json.dumps(dict): ", " and ": " separators, floats as repr.
         let breakdown_json = (!breakdown.is_empty()).then(|| {
-            let parts: Vec<String> =
-                breakdown.iter().map(|(k, v)| format!("\"{k}\": {}", float_repr(*v))).collect();
+            let parts: Vec<String> = breakdown
+                .iter()
+                .map(|(k, v)| format!("\"{k}\": {}", float_repr(*v)))
+                .collect();
             format!("{{{}}}", parts.join(", "))
         });
         let (r_ctl, r_atl) = (round_to(ctl, 1), round_to(atl, 1));
@@ -462,7 +486,13 @@ fn hrv_component(d: &DailySummary) -> Option<i64> {
         let ratio = avg / baseline;
         return Some(clamp_int(75.0 + (ratio - 1.0) * 250.0));
     }
-    match d.hrv_status.as_deref().filter(|t| !t.is_empty())?.to_uppercase().as_str() {
+    match d
+        .hrv_status
+        .as_deref()
+        .filter(|t| !t.is_empty())?
+        .to_uppercase()
+        .as_str()
+    {
         "BALANCED" => Some(85),
         "UNBALANCED" => Some(50),
         "LOW" => Some(30),
@@ -514,14 +544,16 @@ pub fn compute_readiness(
         let lo = if x > 0.0 { x } else { 0.0 };
         (if lo < 100.0 { lo } else { 100.0 }).round_ties_even() as i64
     });
-    let rhr = daily.and_then(|d| d.resting_hr.filter(|r| *r != 0)).and_then(|resting| {
-        if recent_rhr.is_empty() {
-            return None;
-        }
-        let avg = recent_rhr.iter().sum::<i64>() as f64 / recent_rhr.len() as f64;
-        let delta = resting as f64 - avg;
-        Some(clamp_int(75.0 - delta * 7.5))
-    });
+    let rhr = daily
+        .and_then(|d| d.resting_hr.filter(|r| *r != 0))
+        .and_then(|resting| {
+            if recent_rhr.is_empty() {
+                return None;
+            }
+            let avg = recent_rhr.iter().sum::<i64>() as f64 / recent_rhr.len() as f64;
+            let delta = resting as f64 - avg;
+            Some(clamp_int(75.0 - delta * 7.5))
+        });
     let comps: [Option<i64>; 6] = [
         int_mean(&sleep),
         int_mean(&recovery),
@@ -567,11 +599,20 @@ pub fn compute_readiness(
         "Overnight HRV is below your baseline.",
         "Your check-in says you're not feeling great.",
     ];
-    let mut low: Vec<(i64, usize)> =
-        comps.iter().enumerate().filter_map(|(k, c)| c.filter(|v| *v < 50).map(|v| (v, k))).collect();
+    let mut low: Vec<(i64, usize)> = comps
+        .iter()
+        .enumerate()
+        .filter_map(|(k, c)| c.filter(|v| *v < 50).map(|v| (v, k)))
+        .collect();
     low.sort_by_key(|(v, _)| *v);
     let reasons = low.iter().take(2).map(|(_, k)| COPY[*k]).collect();
-    Some(Readiness { score, label, verdict_label, reasons, comps })
+    Some(Readiness {
+        score,
+        label,
+        verdict_label,
+        reasons,
+        comps,
+    })
 }
 
 // ---- prompt blocks (training_load.py:697, 744) -------------------------------------------------
@@ -607,10 +648,18 @@ pub fn format_training_load_context(point: Option<&LoadPoint>) -> String {
         "## Training Load".to_string(),
         format!("- Fitness (CTL, 42d): {}", fixed(p.ctl, 0)),
         format!("- Fatigue (ATL, 7d): {}", fixed(p.atl, 0)),
-        format!("- Form (TSB = CTL \u{2212} ATL): {} ({})", signed(p.tsb, 0), interpret_tsb(p.tsb)),
+        format!(
+            "- Form (TSB = CTL \u{2212} ATL): {} ({})",
+            signed(p.tsb, 0),
+            interpret_tsb(p.tsb)
+        ),
     ];
     if let Some(acwr) = p.acwr {
-        lines.push(format!("- ACWR (ATL/CTL): {} \u{2014} {}", fixed(acwr, 2), interpret_acwr(acwr)));
+        lines.push(format!(
+            "- ACWR (ATL/CTL): {} \u{2014} {}",
+            fixed(acwr, 2),
+            interpret_acwr(acwr)
+        ));
     }
     if let Some(r) = p.ramp_rate_7d {
         lines.push(format!("- Ramp rate (7d CTL change): {}", signed(r, 1)));
@@ -639,7 +688,10 @@ pub fn format_training_load_context(point: Option<&LoadPoint>) -> String {
 /// `format_readiness_context` (training_load.py:752).
 pub fn format_readiness_context(r: Option<&Readiness>) -> String {
     let Some(r) = r else { return String::new() };
-    let mut lines = vec![format!("- Score: {}/100 ({})", r.score, r.label), format!("- Verdict: {}", r.verdict_label)];
+    let mut lines = vec![
+        format!("- Score: {}/100 ({})", r.score, r.label),
+        format!("- Verdict: {}", r.verdict_label),
+    ];
     if !r.reasons.is_empty() {
         lines.push(format!("- Why: {}", r.reasons.join(" ")));
     }
@@ -692,7 +744,9 @@ mod tests {
         let hot = format_training_load_context(Some(&point(-35.0, Some(1.62), "high")));
         assert!(hot.contains("(high fatigue \u{2014} overreaching risk)"));
         assert!(hot.contains("large load spike \u{2014} significant overreaching"));
-        assert!(hot.contains("- **Load caution (mandatory)**: load spike is HIGH \u{2014} do not prescribe or encourage"));
+        assert!(
+            hot.contains("- **Load caution (mandatory)**: load spike is HIGH \u{2014} do not prescribe or encourage")
+        );
         assert_eq!(format_training_load_context(None), "");
         assert!(!format_training_load_context(Some(&point(20.0, None, ""))).contains("Load spike level"));
     }
@@ -706,15 +760,29 @@ mod tests {
             avg_hr: Some(150),
             ..Activity::default()
         };
-        let profile = Thresholds { pace: Some(4.5), hr: Some(170), max_hr: None };
+        let profile = Thresholds {
+            pace: Some(4.5),
+            hr: Some(170),
+            max_hr: None,
+        };
         assert!((estimate_tss(&run, Some(&profile)) - 81.0).abs() < 1e-9);
-        let ride = Activity { activity_type: Some("cycling".into()), ..run.clone() };
+        let ride = Activity {
+            activity_type: Some("cycling".into()),
+            ..run.clone()
+        };
         let by_hr = estimate_tss(&ride, Some(&profile));
         assert!((by_hr - (150.0f64 / 170.0).powi(2) * 100.0).abs() < 1e-9);
         assert!((estimate_tss(&ride, None) - 49.0).abs() < 1e-9);
-        let rpe = Activity { rpe: Some(5), avg_hr: None, ..ride.clone() };
+        let rpe = Activity {
+            rpe: Some(5),
+            avg_hr: None,
+            ..ride.clone()
+        };
         assert!((estimate_tss(&rpe, None) - 25.0).abs() < 1e-9);
-        let power = Activity { training_stress_score: Some(77.5), ..ride };
+        let power = Activity {
+            training_stress_score: Some(77.5),
+            ..ride
+        };
         assert_eq!(estimate_tss(&power, None), 77.5);
         assert_eq!(estimate_tss(&Activity::default(), None), 0.0);
         assert!(is_run(Some("Treadmill_Running")) && !is_run(Some("cycling")) && !is_run(None));
@@ -733,7 +801,12 @@ mod tests {
             ..DailySummary::default()
         };
         let load = point(-12.0, None, "low");
-        let c = Checkin { soreness: Some(1), energy: Some(2), mood: None, soreness_note: None };
+        let c = Checkin {
+            soreness: Some(1),
+            energy: Some(2),
+            mood: None,
+            soreness_note: None,
+        };
         let r = compute_readiness(Some(&d), Some(&load), &[50, 52, 51], Some(&c));
         let text = format_readiness_context(r.as_ref());
         assert!(text.starts_with("## Training Readiness\n- Score: "));
@@ -748,11 +821,24 @@ mod tests {
 
     #[test]
     fn wellness_fallbacks_and_half_even() {
-        let status = DailySummary { hrv_avg: Some(30.0), hrv_status: Some("unbalanced".into()), ..DailySummary::default() };
+        let status = DailySummary {
+            hrv_avg: Some(30.0),
+            hrv_status: Some("unbalanced".into()),
+            ..DailySummary::default()
+        };
         assert_eq!(hrv_component(&status), Some(50));
-        let odd = DailySummary { hrv_avg: Some(30.0), hrv_status: Some("weird".into()), ..DailySummary::default() };
+        let odd = DailySummary {
+            hrv_avg: Some(30.0),
+            hrv_status: Some("weird".into()),
+            ..DailySummary::default()
+        };
         assert_eq!(hrv_component(&odd), None);
-        let tap = |s, e, m| Checkin { soreness: s, energy: e, mood: m, soreness_note: None };
+        let tap = |s, e, m| Checkin {
+            soreness: s,
+            energy: e,
+            mood: m,
+            soreness_note: None,
+        };
         // (2 - 1) / 4 * 100 = 25; (1+2)/2 = 1.5 -> 12.5 rounds to 12
         assert_eq!(subjective_component(&tap(Some(2), None, None)), Some(25));
         assert_eq!(subjective_component(&tap(Some(1), Some(2), None)), Some(12));

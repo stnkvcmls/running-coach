@@ -4,7 +4,7 @@ use serde_json::Value;
 use sqlx::SqlitePool;
 
 use super::model::{Activity, MetricZone, ZoneConfig, truthy_f};
-use super::pyfmt::{Fail, Num, R, divmod, fixed, int_of, py_err, py_str, swallow, title, truthy};
+use super::pyfmt::{Fail, Num, R, divmod, fixed, int_of, int_text, py_err, py_str, swallow, title, truthy};
 use super::{records, weather};
 
 /// The metric zones grouped by `metric_key`, in first-seen key order (`_load_zones`).
@@ -43,7 +43,9 @@ pub fn classify_metric(value: f64, zones: &[MetricZone]) -> String {
 
 /// `_classify_by_zones` (context.py:83): ` (Zone N: Name)` against threshold-anchored configs.
 fn classify_by_zones(value: f64, configs: &[ZoneConfig], threshold: Option<f64>) -> String {
-    let Some(threshold) = threshold.filter(|t| *t != 0.0 && *t > 0.0) else { return String::new() };
+    let Some(threshold) = threshold.filter(|t| *t != 0.0 && *t > 0.0) else {
+        return String::new();
+    };
     if configs.is_empty() {
         return String::new();
     }
@@ -61,14 +63,15 @@ fn classify_by_zones(value: f64, configs: &[ZoneConfig], threshold: Option<f64>)
 
 /// `f"{p_min}:{p_sec:02d}"` of `int(pace)` / `int((pace - p_min) * 60)`.
 pub fn pace_text(pace_min_km: f64) -> R<String> {
-    let p_min = int_of(pace_min_km)?;
-    let p_sec = int_of((pace_min_km - p_min as f64) * 60.0)?;
+    let p_min = int_text(pace_min_km)?;
+    // `pace - p_min` subtracts the exactly representable integer part
+    let p_sec = int_of((pace_min_km - pace_min_km.trunc()) * 60.0)?;
     Ok(format!("{p_min}:{p_sec:02}"))
 }
 
 /// `{int(x // 60)}`.
-fn whole_minutes(secs: f64) -> R<i64> {
-    int_of(divmod(secs, 60.0).0)
+fn whole_minutes(secs: f64) -> R<String> {
+    int_text(divmod(secs, 60.0).0)
 }
 
 /// The inputs `_format_activity_context` takes besides the activity.
@@ -89,7 +92,10 @@ fn loads(text: &str) -> Option<Value> {
 fn zget<'a>(z: &'a Value, key: &str) -> R<Option<&'a Value>> {
     match z {
         Value::Object(m) => Ok(m.get(key)),
-        other => py_err(format!("AttributeError: '{}' object has no attribute 'get'", super::pyfmt::type_name(other))),
+        other => py_err(format!(
+            "AttributeError: '{}' object has no attribute 'get'",
+            super::pyfmt::type_name(other)
+        )),
     }
 }
 
@@ -111,18 +117,18 @@ fn zone_parts(zones: &[Value], prefix: &str, min_of_secs: bool) -> R<Option<Vec<
         }
         let zone_num = zget(z, "zoneNumber")?.map_or_else(|| "?".to_string(), py_str);
         let minutes = n.floordiv(60);
-        let shown = if min_of_secs { minutes.to_int()?.to_string() } else { minutes.to_string() };
+        let shown = if min_of_secs {
+            minutes.int_text()?
+        } else {
+            minutes.to_string()
+        };
         parts.push(format!("{prefix}{zone_num}: {shown}m"));
     }
     Ok(Some(parts))
 }
 
 /// `_format_activity_context` (context.py:95). `db` is `None` when the original passes `db=None`.
-pub async fn format_activity_context(
-    a: &Activity,
-    zones: &Zones<'_>,
-    db: Option<&SqlitePool>,
-) -> R<String> {
+pub async fn format_activity_context(a: &Activity, zones: &Zones<'_>, db: Option<&SqlitePool>) -> R<String> {
     let mut parts: Vec<String> = Vec::new();
     parts.push(format!(
         "**{}** ({})",
@@ -131,7 +137,8 @@ pub async fn format_activity_context(
     ));
     parts.push(format!(
         "Date: {}",
-        a.started_at.map_or_else(|| "unknown".to_string(), |d| d.format("%Y-%m-%d %H:%M").to_string())
+        a.started_at
+            .map_or_else(|| "unknown".to_string(), |d| d.format("%Y-%m-%d %H:%M").to_string())
     ));
     // The cadence/GCT/vertical-oscillation classifiers are only consulted when zones_by_metric is non-empty.
     let metric_zones = zones.by_metric.filter(|z| !z.is_empty());
@@ -183,13 +190,25 @@ pub async fn format_activity_context(
 
     // Running dynamics
     if let Some(v) = truthy_f(a.avg_ground_contact_time) {
-        parts.push(format!("Ground Contact Time: {} ms{}", fixed(v, 0), metric_zone_str(v, "gct")));
+        parts.push(format!(
+            "Ground Contact Time: {} ms{}",
+            fixed(v, 0),
+            metric_zone_str(v, "gct")
+        ));
     }
     if let Some(v) = truthy_f(a.avg_vertical_oscillation) {
-        parts.push(format!("Vertical Oscillation: {} cm{}", fixed(v, 1), metric_zone_str(v, "vert_osc")));
+        parts.push(format!(
+            "Vertical Oscillation: {} cm{}",
+            fixed(v, 1),
+            metric_zone_str(v, "vert_osc")
+        ));
     }
     if let Some(v) = truthy_f(a.avg_vertical_ratio) {
-        parts.push(format!("Vertical Ratio: {}%{}", fixed(v, 1), metric_zone_str(v, "vert_ratio")));
+        parts.push(format!(
+            "Vertical Ratio: {}%{}",
+            fixed(v, 1),
+            metric_zone_str(v, "vert_ratio")
+        ));
     }
 
     // Power metrics
@@ -231,19 +250,21 @@ pub async fn format_activity_context(
     }
     match (truthy_f(a.run_time_sec), truthy_f(a.walk_time_sec)) {
         (Some(run), Some(walk)) => {
-            parts.push(format!("Run/Walk: {}min run / {}min walk", whole_minutes(run)?, whole_minutes(walk)?));
+            parts.push(format!(
+                "Run/Walk: {}min run / {}min walk",
+                whole_minutes(run)?,
+                whole_minutes(walk)?
+            ));
         }
         (Some(run), None) => parts.push(format!("Run Time: {}min", whole_minutes(run)?)),
         _ => {}
     }
-    if let Some(text) = a.power_zones_json.as_deref().filter(|t| !t.is_empty()) {
-        if let Some(Value::Array(pz)) = loads(text) {
-            if let Some(zone_parts) = zone_parts(&pz, "PZ", true)? {
-                if !zone_parts.is_empty() {
-                    parts.push(format!("Power Zones: {}", zone_parts.join(", ")));
-                }
-            }
-        }
+    if let Some(text) = a.power_zones_json.as_deref().filter(|t| !t.is_empty())
+        && let Some(Value::Array(pz)) = loads(text)
+        && let Some(zone_parts) = zone_parts(&pz, "PZ", true)?
+        && !zone_parts.is_empty()
+    {
+        parts.push(format!("Power Zones: {}", zone_parts.join(", ")));
     }
 
     // Aerobic coupling metrics
@@ -274,14 +295,12 @@ pub async fn format_activity_context(
     }
 
     // Add HR zones
-    if let Some(text) = a.hr_zones_json.as_deref().filter(|t| !t.is_empty()) {
-        if let Some(Value::Array(zs)) = loads(text) {
-            if let Some(zone_strs) = zone_parts(&zs, "Z", false)? {
-                if !zone_strs.is_empty() {
-                    parts.push(format!("HR Zones: {}", zone_strs.join(", ")));
-                }
-            }
-        }
+    if let Some(text) = a.hr_zones_json.as_deref().filter(|t| !t.is_empty())
+        && let Some(Value::Array(zs)) = loads(text)
+        && let Some(zone_strs) = zone_parts(&zs, "Z", false)?
+        && !zone_strs.is_empty()
+    {
+        parts.push(format!("HR Zones: {}", zone_strs.join(", ")));
     }
 
     // Add splits
@@ -291,10 +310,10 @@ pub async fn format_activity_context(
                 parts.push(format!("Splits: {} segments", splits.len()));
             }
             Some(Value::Object(m)) => {
-                if let Some(details) = split_details(m.get("lapDTOs"))? {
-                    if !details.is_empty() {
-                        parts.push(format!("Split details:\n  {}", details.join("\n  ")));
-                    }
+                if let Some(details) = split_details(m.get("lapDTOs"))?
+                    && !details.is_empty()
+                {
+                    parts.push(format!("Split details:\n  {}", details.join("\n  ")));
                 }
             }
             _ => {}
@@ -304,7 +323,10 @@ pub async fn format_activity_context(
     // Weather-adjusted pace
     if let Some(text) = a.weather_json.as_deref().filter(|t| !t.is_empty()) {
         let parsed = weather::parse_weather(text);
-        if let Some(info) = swallow(weather::weather_pace_info(parsed.as_ref(), a.avg_pace_min_km)).map_err(Fail::Sql)?.flatten() {
+        if let Some(info) = swallow(weather::weather_pace_info(parsed.as_ref(), a.avg_pace_min_km))
+            .map_err(Fail::Sql)?
+            .flatten()
+        {
             parts.push(format!("Weather: {}", info.description));
         }
     }
@@ -312,10 +334,11 @@ pub async fn format_activity_context(
     // Personal records set by this activity (app.records)
     if let Some(db) = db.filter(|_| a.id != 0) {
         let user_id = a.user_id.filter(|u| *u != 0).unwrap_or(1);
-        if let Some(pr_context) = swallow(records::format_activity_pr_context(db, a.id, user_id).await).map_err(Fail::Sql)? {
-            if !pr_context.is_empty() {
-                parts.push(pr_context);
-            }
+        if let Some(pr_context) =
+            swallow(records::format_activity_pr_context(db, a.id, user_id).await).map_err(Fail::Sql)?
+            && !pr_context.is_empty()
+        {
+            parts.push(pr_context);
         }
     }
 
@@ -326,12 +349,16 @@ pub async fn format_activity_context(
 /// uncaught exception (`AttributeError` on a lap that is not a dict).
 fn split_details(lap_list: Option<&Value>) -> R<Option<Vec<String>>> {
     // `splits.get("lapDTOs", [])`, then `if lap_list:`.
-    let Some(lap_list) = lap_list.filter(|v| truthy(v)) else { return Ok(Some(Vec::new())) };
+    let Some(lap_list) = lap_list.filter(|v| truthy(v)) else {
+        return Ok(Some(Vec::new()));
+    };
     let laps: Vec<&Value> = match lap_list {
         Value::Array(a) => a.iter().take(10).collect(),
         // `"text"[:10]` iterates characters, whose `.get` is an AttributeError.
         Value::String(_) => return py_err("AttributeError: 'str' object has no attribute 'get'"),
-        // slicing a dict or a number is a TypeError, which the original swallows
+        // a non-empty dict is indexed with a slice, which Python 3.12 reports as a KeyError (not caught)
+        Value::Object(_) => return py_err("KeyError: slice(None, 10, None)"),
+        // slicing a number is a TypeError, which the original swallows
         _ => return Ok(None),
     };
     let mut details = Vec::new();
@@ -391,8 +418,20 @@ mod tests {
     #[test]
     fn threshold_zones_need_a_positive_threshold() {
         let cfgs = [
-            ZoneConfig { zone_type: "hr".into(), zone_number: 2, zone_name: "Aerobic".into(), min_pct: Some(81.0), max_pct: Some(90.0) },
-            ZoneConfig { zone_type: "hr".into(), zone_number: 1, zone_name: "Recovery".into(), min_pct: None, max_pct: Some(81.0) },
+            ZoneConfig {
+                zone_type: "hr".into(),
+                zone_number: 2,
+                zone_name: "Aerobic".into(),
+                min_pct: Some(81.0),
+                max_pct: Some(90.0),
+            },
+            ZoneConfig {
+                zone_type: "hr".into(),
+                zone_number: 1,
+                zone_name: "Recovery".into(),
+                min_pct: None,
+                max_pct: Some(81.0),
+            },
         ];
         assert_eq!(classify_by_zones(150.0, &cfgs, Some(170.0)), " (Zone 2: Aerobic)");
         assert_eq!(classify_by_zones(100.0, &cfgs, Some(170.0)), " (Zone 1: Recovery)");
@@ -412,8 +451,22 @@ mod tests {
     fn zone_minutes_keep_python_int_or_float_type() {
         let zs: Vec<Value> = serde_json::from_str(r#"[{"zoneNumber":1,"secsInZone":270.5},{"zoneNumber":2,"secsInZone":600},{"zoneNumber":3,"secsInZone":0},{"secsInZone":61}]"#)
             .unwrap_or_default();
-        assert_eq!(zone_parts(&zs, "Z", false).ok().flatten().map(|p| p.join(", ")).as_deref(), Some("Z1: 4.0m, Z2: 10m, Z?: 1m"));
-        assert_eq!(zone_parts(&zs, "PZ", true).ok().flatten().map(|p| p.join(", ")).as_deref(), Some("PZ1: 4m, PZ2: 10m, PZ?: 1m"));
+        assert_eq!(
+            zone_parts(&zs, "Z", false)
+                .ok()
+                .flatten()
+                .map(|p| p.join(", "))
+                .as_deref(),
+            Some("Z1: 4.0m, Z2: 10m, Z?: 1m")
+        );
+        assert_eq!(
+            zone_parts(&zs, "PZ", true)
+                .ok()
+                .flatten()
+                .map(|p| p.join(", "))
+                .as_deref(),
+            Some("PZ1: 4m, PZ2: 10m, PZ?: 1m")
+        );
         let bad: Vec<Value> = serde_json::from_str(r#"[{"secsInZone":"x"}]"#).unwrap_or_default();
         assert!(zone_parts(&bad, "Z", false).is_ok_and(|p| p.is_none()));
         let not_dict: Vec<Value> = serde_json::from_str("[1]").unwrap_or_default();
@@ -431,7 +484,8 @@ mod tests {
         let none_dist: Value = serde_json::from_str(r#"[{"distance":null}]"#).unwrap_or_default();
         assert!(split_details(Some(&none_dist)).is_ok_and(|d| d.is_none()));
         assert!(split_details(Some(&Value::String("ab".into()))).is_err());
-        assert!(split_details(Some(&serde_json::json!({"a": 1}))).is_ok_and(|d| d.is_none()));
+        assert!(split_details(Some(&serde_json::json!({"a": 1}))).is_err());
+        assert!(split_details(Some(&serde_json::json!(5))).is_ok_and(|d| d.is_none()));
         assert!(split_details(None).is_ok_and(|d| d.is_some_and(|d| d.is_empty())));
     }
 }
