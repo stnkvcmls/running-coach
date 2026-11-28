@@ -79,6 +79,22 @@ def wait_ready(port: int, proc: subprocess.Popen, timeout=120):
     raise SystemExit(f"server on :{port} never became ready")
 
 
+EXTRA_HEADERS: list = []  # response headers to compare besides content-type (`--headers`), folded into the type field
+
+
+def _type_field(headers) -> str:
+    ctype = headers.get("content-type")
+    if not EXTRA_HEADERS:
+        return ctype
+    parts = []
+    for name in EXTRA_HEADERS:
+        value = headers.get(name)
+        if name == "allow" and value:  # a set of methods: its order is not part of the contract
+            value = ", ".join(sorted(m.strip() for m in value.split(",")))
+        parts.append(f"{name}={value}")
+    return f"{ctype}|" + "|".join(parts)
+
+
 def send(port: int, method: str, path: str, body):
     data = body.encode("utf-8") if body is not None else None
     req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, method=method)
@@ -86,9 +102,9 @@ def send(port: int, method: str, path: str, body):
         req.add_header("content-type", "application/json")
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
-            return r.status, r.headers.get("content-type"), r.read()
+            return r.status, _type_field(r.headers), r.read()
     except urllib.error.HTTPError as e:
-        return e.code, e.headers.get("content-type"), e.read()
+        return e.code, _type_field(e.headers), e.read()
     except Exception as e:  # no response at all
         return None, None, repr(e).encode()
 
@@ -161,6 +177,24 @@ def compare_ai_logs(py_log: Path, rs_log: Path, show: int) -> int:
     return len(bad)
 
 
+_LONG_FLOAT = re.compile(r"\d+\.\d{7,}")
+
+
+def dump_rows(db: Path, query: str, mask_floats: bool = False):
+    """Rows of `query`; `mask_floats` rounds every decimal inside text cells to 5 places (a value derived from
+    `now`, such as a recency weight, differs in the last digits between two servers started moments apart)."""
+    import sqlite3
+
+    con = sqlite3.connect(db, timeout=60)
+    try:
+        rows = [list(r) for r in con.execute(query).fetchall()]
+    finally:
+        con.close()
+    if mask_floats:
+        rows = [[_LONG_FLOAT.sub(lambda m: f"{float(m.group(0)):.5f}", c) if isinstance(c, str) else c for c in r] for r in rows]
+    return rows
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles are cp1250
     ap = argparse.ArgumentParser()
@@ -173,10 +207,18 @@ def main():
                     help="start an AI stub (rust/tools/ai_stub.py) per server and diff what each sent upstream")
     ap.add_argument("--stub-rules", default="", help="rules file for the AI stubs (see ai_stub.py)")
     ap.add_argument("--settle", type=float, default=2.0, help="seconds to wait before reading the stub logs")
+    ap.add_argument("--dump-sql", action="append", default=[], metavar="SELECT",
+                    help="after the requests, run this query on both database copies and diff the rows (repeatable): "
+                         "proves writes the HTTP answers do not show, e.g. a cache row or the stored profile")
+    ap.add_argument("--headers", default="", metavar="NAMES",
+                    help="comma-separated response headers to compare as well (e.g. allow,content-length); `allow` "
+                         "is compared as a set of methods")
+    ap.add_argument("--mask-db-floats", action="store_true", help="with --dump-sql: round decimals in text cells to 5 places")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     args = ap.parse_args()
+    EXTRA_HEADERS[:] = [h.strip().lower() for h in args.headers.split(",") if h.strip()]
     reqs = parse_requests(Path(args.requests))
-    tmp = Path(tempfile.mkdtemp(prefix="rc_compare_"))
+    tmp =Path(tempfile.mkdtemp(prefix="rc_compare_"))
     procs = []
     try:
         py_db, rs_db = tmp / "py" / "running_coach.db", tmp / "rs" / "running_coach.db"
@@ -226,13 +268,21 @@ def main():
         if args.stubs:
             time.sleep(args.settle)
             ai_diffs = compare_ai_logs(py_log, rs_log, args.show)
+        db_diffs = 0
+        for query in args.dump_sql:
+            rows_py, rows_rs = dump_rows(py_db, query, args.mask_db_floats), dump_rows(rs_db, query, args.mask_db_floats)
+            if rows_py != rows_rs:
+                db_diffs += 1
+                print(f"\nDB DIFFERENCE for: {query}\npython: {rows_py[:5]}\nrust:   {rows_rs[:5]}")
+            else:
+                print(f"DB identical ({len(rows_py)} row(s)): {query}")
         for method, path, body, a, b, by_rust in diffs[: args.show]:
             print(f"\n--- {method} {path} {body or ''} (rust answered itself: {by_rust})")
             print(f"python: {a[0]} {a[1]} {a[2][:600]!r}")
             print(f"rust:   {b[0]} {b[1]} {b[2][:600]!r}")
         for method, path, *_ in diffs[args.show:]:
             print(f"also different: {method} {path}")
-        sys.exit(1 if diffs or ai_diffs else 0)
+        sys.exit(1 if diffs or ai_diffs or db_diffs else 0)
     finally:
         for p in procs:
             # The Rust front door starts the Python original as a child; terminating only the parent leaks it

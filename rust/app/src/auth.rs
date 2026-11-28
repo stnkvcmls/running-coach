@@ -536,6 +536,7 @@ fn takes_json_body(method: &axum::http::Method, path: &str) -> bool {
         (method, segments.as_slice()),
         (&Method::POST, ["api", "v1", "daily-checkin" | "ai-config" | "athlete-profile" | "coach-memory" | "push-subscriptions" | "garmin-credentials"])
             | (&Method::POST, ["api", "v1", "garmin-credentials", "mfa"])
+            | (&Method::POST, ["api", "v1", "threshold-estimate", "apply"])
             | (&Method::POST, ["api", "v1", "races", _, "pacing", "push"])
             | (&Method::POST, ["api", "v1", "training-plan", "adapt-day" | "realign"])
             | (&Method::PUT, ["api", "v1", "zones" | "notification-preferences"])

@@ -1,14 +1,14 @@
 //! AI config writes, athlete profile and zone configs (`app/routers/settings.py`).
 //!
-//! Not ported here: `GET /health-detail` (its canary status is in-memory state of whichever
-//! process runs the Garmin sync, which is not this one: it stays with the original), the
-//! Garmin credential routes and the threshold estimates.
+//! Threshold estimates live in `threshold.rs`. Not ported here: `GET /health-detail` and the Garmin
+//! credential routes (see `routes/garmin.rs`).
 //!
 //! Request bodies follow FastAPI/pydantic exactly (see `pybody`); a body this module cannot
 //! judge byte for byte (a NaN, an odd numeric string, a non-JSON content type, ...) is handed
 //! to the original untouched, before anything is written, so its answer stands.
 
 mod pybody;
+mod threshold;
 
 use axum::body::{Body, Bytes};
 use axum::extract::{Request, State};
@@ -37,6 +37,8 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v1/ai-config", ai_config_post())
         .route("/api/v1/athlete-profile", or_original(get(get_profile).post(set_profile)))
         .route("/api/v1/zones", or_original(get(get_zones).put(put_zones)))
+        .route("/api/v1/threshold-estimate", or_original(get(threshold::get_estimate)))
+        .route("/api/v1/threshold-estimate/apply", or_original(post(threshold::apply_estimate)))
 }
 
 /// `GET /ai-config` lives in `account`, whose route already carries the proxy fallback, and axum
