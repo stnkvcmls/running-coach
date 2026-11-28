@@ -39,6 +39,10 @@ _job_executor = concurrent.futures.ThreadPoolExecutor(
     max_workers=_JOB_POOL_SIZE, thread_name_prefix="ai-job-worker"
 )
 
+# RC_PYTHON_JOBS=0 hands the AI job worker (poll, reaper, startup reap) to the Rust front door, which runs
+# its own (rust/DECISIONS.md ADR-012). Unset, or anything else, keeps it here, as before.
+_PYTHON_JOBS = os.environ.get("RC_PYTHON_JOBS", "1").strip().lower() not in ("0", "false", "no", "off")
+
 _LOOPBACK_HOSTS: frozenset[str] = frozenset({"127.0.0.1", "::1", "localhost"})
 
 
@@ -687,7 +691,8 @@ async def lifespan(app: FastAPI):
     # "running" job left over is from a previous process: reap them all now.
     from app.ai_coach import reap_stuck_jobs
     try:
-        reap_stuck_jobs(older_than_minutes=0)
+        if _PYTHON_JOBS:
+            reap_stuck_jobs(older_than_minutes=0)
     except Exception:
         logger.exception("Startup stuck AI job reaping failed")
 
@@ -738,22 +743,28 @@ async def lifespan(app: FastAPI):
         replace_existing=True,
     )
 
-    # Poll the AI job ledger every 30 seconds and execute pending jobs
-    scheduler.add_job(
-        _worker_run_pending_jobs,
-        IntervalTrigger(seconds=30),
-        id="ai_job_worker",
-        name="AI Job Worker",
-        replace_existing=True,
-    )
+    if _PYTHON_JOBS:
+        # Poll the AI job ledger every 30 seconds and execute pending jobs
+        scheduler.add_job(
+            _worker_run_pending_jobs,
+            IntervalTrigger(seconds=30),
+            id="ai_job_worker",
+            name="AI Job Worker",
+            replace_existing=True,
+        )
 
-    # Reap AI jobs left stuck in 'running' past the timeout every 10 minutes
-    scheduler.add_job(
-        _reap_stuck_jobs,
-        IntervalTrigger(minutes=10),
-        id="ai_job_reaper",
-        name="AI Job Reaper",
-        replace_existing=True,
+        # Reap AI jobs left stuck in 'running' past the timeout every 10 minutes
+        scheduler.add_job(
+            _reap_stuck_jobs,
+            IntervalTrigger(minutes=10),
+            id="ai_job_reaper",
+            name="AI Job Reaper",
+            replace_existing=True,
+        )
+
+    logger.info(
+        "AI job worker: %s",
+        "Python" if _PYTHON_JOBS else "skipped (RC_PYTHON_JOBS=0, the Rust front door runs it)",
     )
 
     scheduler.add_listener(_trim_after_job, EVENT_JOB_EXECUTED | EVENT_JOB_ERROR)

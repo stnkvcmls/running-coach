@@ -1,0 +1,16 @@
+# The feedback flow: `analyze_feedback` jobs (nothing in the app enqueues them any more, so they are written to the table).
+# jobs-activities.sql gives activities 872 (bad: tags, comment with quotes), 871 (good), 870 (bad, tags not JSON, empty comment),
+# 869 (bad, empty tag list, comment) and 868 (a rating that is neither: no feedback section) their feedback. The feedback
+# prompt has no personal-record block (the original passes no db).
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-feedback.txt \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --mask-now --mask-recent-insights
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'analyze_feedback', '{"activity_id": 872}', 'pending', 0, 3, '2026-06-23 18:29:00.000000', '2026-06-23 18:29:00.000000'), (1, 'analyze_feedback', '{"activity_id": 871}', 'pending', 0, 3, '2026-06-23 18:29:01.000000', '2026-06-23 18:29:01.000000'), (1, 'analyze_feedback', '{"activity_id": 870}', 'pending', 0, 3, '2026-06-23 18:29:02.000000', '2026-06-23 18:29:02.000000'), (1, 'analyze_feedback', '{"activity_id": 869}', 'pending', 0, 3, '2026-06-23 18:29:03.000000', '2026-06-23 18:29:03.000000'), (1, 'analyze_feedback', '{"activity_id": 868}', 'pending', 0, 3, '2026-06-23 18:29:04.000000', '2026-06-23 18:29:04.000000'), (1, 'analyze_feedback', '{"activity_id": 424242}', 'pending', 0, 3, '2026-06-23 18:29:05.000000', '2026-06-23 18:29:05.000000');
+SLEEP 35
+SNAPSHOT first-poll
+SLEEP 32
+SNAPSHOT second-poll
+GET /api/v1/jobs/2
+GET /api/v1/jobs/7

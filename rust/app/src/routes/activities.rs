@@ -1,12 +1,12 @@
-//! Activity list, detail, RPE update (`app/routers/activities.py`). `POST /activities/{id}/analyze`
-//! calls an AI provider and stays with the original.
+//! Activity list, detail, RPE update and the analyze trigger (`app/routers/activities.py`). `POST
+//! /activities/{id}/analyze` only ENQUEUES an `analyze_activity` job (`coach/jobs.rs` runs it).
 
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
-use axum::routing::{get, patch};
+use axum::routing::{get, patch, post};
 use serde_json::{Value, json};
 use sqlx::Row;
 use sqlx::sqlite::SqliteRow;
@@ -32,6 +32,32 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v1/activities", or_original(get(list)))
         .route("/api/v1/activities/{activity_id}", or_original(get(detail::detail)))
         .route("/api/v1/activities/{activity_id}/rpe", or_original(patch(set_rpe)))
+        .route("/api/v1/activities/{activity_id}/analyze", or_original(post(analyze)))
+}
+
+/// `POST /activities/{id}/analyze` (activities.py:231): queue an AI analysis of one of the user's activities.
+async fn analyze(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Path(raw_id): Path<String>,
+) -> Result<Response, ApiError> {
+    let id = match int_param("path", "activity_id", &raw_id, None, None) {
+        Ok(id) => id,
+        Err(e) => return Ok(unprocessable(vec![e])),
+    };
+    let Some(id) = id.to_i64() else {
+        return Err(ApiError::Internal("id out of range".into()));
+    };
+    let found: Option<i64> = sqlx::query_scalar("SELECT id FROM activities WHERE id = ? AND user_id = ? LIMIT 1")
+        .bind(id)
+        .bind(user.id)
+        .fetch_optional(&state.db)
+        .await?;
+    if found.is_none() {
+        return Err(ApiError::not_found("Activity not found"));
+    }
+    let job_id = crate::coach::jobs::enqueue_job(&state.db, "analyze_activity", &json!({ "activity_id": id }), user.id).await?;
+    Ok(json_response(StatusCode::OK, &json!({ "status": "queued", "job_id": job_id })))
 }
 
 // ---- row access --------------------------------------------------------------------------------

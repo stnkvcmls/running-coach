@@ -8,6 +8,7 @@ mod fmt;
 mod original;
 mod pyb64;
 mod routes;
+mod scheduler;
 mod state;
 mod units;
 mod user;
@@ -23,6 +24,8 @@ async fn main() {
     clock::init();
     let original = original::Original::start().await;
     let state = state::AppState::new(original.clone(), config::Settings::from_env());
+    // After the original is up: it creates and migrates the database before it listens.
+    scheduler::start(&state.db, &state.settings).await;
     let app = units::router(&state).with_state(state);
     let port = std::env::var("PORT")
         .ok()

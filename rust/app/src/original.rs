@@ -69,6 +69,9 @@ impl Original {
             .current_dir(ROOT)
             .env("PORT", port.to_string())
             .env_remove(FALLBACK_LOG)
+            // ADR-012: exactly one process runs the AI job worker. Set explicitly, so an inherited value
+            // cannot leave both (or neither) running.
+            .env("RC_PYTHON_JOBS", if crate::scheduler::rust_worker_enabled() { "0" } else { "1" })
             .stdin(Stdio::null())
             .spawn()
             .expect("starting the original");

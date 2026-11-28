@@ -1,0 +1,10 @@
+# A job whose payload_json is not JSON: json.loads raises inside _claim_pending_jobs, so the WHOLE claim fails (nothing is
+# claimed, the poll logs an error every 30 s) and the healthy job queued with it never runs. Both workers must do the same.
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-poison.txt --mask-now
+GET /api/v1/today
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'analyze_activity', '{nope', 'pending', 0, 3, '2026-06-23 18:29:00.000000', '2026-06-23 18:29:00.000000');
+POST /api/v1/activities/877/analyze
+SLEEP 65
+SNAPSHOT two-polls-later
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2

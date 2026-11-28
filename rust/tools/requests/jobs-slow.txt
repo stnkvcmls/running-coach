@@ -1,0 +1,20 @@
+# The poll's patience (_JOB_TIMEOUT_SECONDS = 120): a job whose model call takes 140 s. The poll that claimed it waits 120 s,
+# while it waits no other poll runs (max_instances=1, so a job queued meanwhile stays pending), then the poll moves on and
+# claims what is waiting; the slow job finishes on its own and records its outcome. Takes about 4 minutes.
+# No warm-up job on purpose: with cold caches the context build COMMITS in the original, which releases the write lock the
+# insight DELETE took; with warm caches the original keeps that lock for the whole 140 s and every other write (this very
+# POST /analyze) fails with a 500 "database is locked" (ROUTES.md trap 21). The Rust worker never holds it.
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-slow.txt \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --stub-rules rust/tools/requests/jobs-slow.rules.json \
+#           --mask-now --mask-recent-insights
+GET /api/v1/today
+POST /api/v1/activities/9109/analyze
+SLEEP 75
+# the slow job is running; this one must wait for the end of the poll that is waiting for it
+POST /api/v1/activities/876/analyze
+SLEEP 50
+SNAPSHOT slow-job-running-other-still-pending
+SLEEP 80
+SNAPSHOT both-done
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2

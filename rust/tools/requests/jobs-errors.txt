@@ -1,0 +1,33 @@
+# QUICK failures, several at once (the stub answers at once and the SDK does not retry them, so the jobs do not overlap long
+# enough to fight over the SQLite write lock the way slow ones do in the original; see jobs-slowfail.txt):
+#   9103 401 and 9104 400: fatal, the job fails at attempt 1 (error insight "configuration error")
+#   9108 413 and 9107 a 200 without text: errors the app maps to nothing: retried by the job queue 3 times (generic error insight)
+#   SQL jobs: an unknown task type, a payload without activity_id (KeyError), a list payload (TypeError), a task name with a quote
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-errors.txt \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --stub-rules rust/tools/requests/jobs-errors.rules.json \
+#           --mask-now --mask-recent-insights
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SNAPSHOT warm
+POST /api/v1/activities/9103/analyze
+POST /api/v1/activities/9104/analyze
+POST /api/v1/activities/9108/analyze
+POST /api/v1/activities/9107/analyze
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'mystery', '{}', 'pending', 0, 3, '2026-06-23 18:29:00.000000', '2026-06-23 18:29:00.000000'), (1, 'analyze_activity', '{}', 'pending', 0, 3, '2026-06-23 18:29:01.000000', '2026-06-23 18:29:01.000000'), (1, 'analyze_feedback', '[1]', 'pending', 0, 3, '2026-06-23 18:29:02.000000', '2026-06-23 18:29:02.000000'), (1, 'it''s', NULL, 'pending', 0, 3, '2026-06-23 18:29:03.000000', '2026-06-23 18:29:03.000000');
+SLEEP 35
+SNAPSHOT poll-1
+SLEEP 32
+SNAPSHOT poll-2
+SLEEP 32
+SNAPSHOT poll-3
+SLEEP 32
+SNAPSHOT poll-4
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4
+GET /api/v1/jobs/5
+GET /api/v1/jobs/6
+GET /api/v1/jobs/7
+GET /api/v1/jobs/8
+GET /api/v1/jobs/9

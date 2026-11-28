@@ -1,0 +1,62 @@
+# Activity analysis through the job queue, ONE JOB AT A TIME so every prompt is compared byte for byte (the concurrent batch
+# is jobs-batch.txt): the analyze route, success, scoping, other activity kinds, re-analysis.
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-analyze.txt \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --mask-now
+# (each SLEEP lets one 30 s poll of each worker go by)
+
+# requests that enqueue nothing
+POST /api/v1/activities/9002/analyze
+POST /api/v1/activities/999999/analyze
+POST /api/v1/activities/abc/analyze
+POST /api/v1/activities/0/analyze
+POST /api/v1/activities/-5/analyze
+POST /api/v1/activities/1.5/analyze
+POST /api/v1/activities/99999999999999999999/analyze
+GET /api/v1/jobs/1
+
+# poll 1: a seed run (warms the caches the analysis writes: load series, threshold cache)
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SNAPSHOT run-877
+GET /api/v1/jobs/1
+GET /api/v1/activities/877
+
+# poll 2: a run, with two jobs that find no activity (the job still ends done: a warning, no insight)
+POST /api/v1/activities/876/analyze
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'analyze_activity', '{"activity_id": 424242}', 'pending', 0, 3, '2026-06-23 18:29:01.000000', '2026-06-23 18:29:01.000000'), (1, 'analyze_activity', '{"activity_id": null}', 'pending', 0, 3, '2026-06-23 18:29:03.000000', '2026-06-23 18:29:03.000000');
+SLEEP 35
+SNAPSHOT run-876-and-missing
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4
+
+# polls 3-5: not a run, missing data, another run type
+POST /api/v1/activities/9001/analyze
+SLEEP 35
+SNAPSHOT cycling
+POST /api/v1/activities/9003/analyze
+SLEEP 35
+SNAPSHOT bare
+POST /api/v1/activities/9004/analyze
+SLEEP 35
+SNAPSHOT trail
+
+# poll 6: a job for an activity of ANOTHER user (jobs are not user scoped; the insight goes to the activity's owner)
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'analyze_activity', '{"activity_id": 9002}', 'pending', 0, 3, '2026-06-23 18:29:00.000000', '2026-06-23 18:29:00.000000');
+SLEEP 35
+SNAPSHOT other-user
+
+# poll 7: the id as a string (SQLite compares it as a number)
+SQL INSERT INTO ai_jobs (user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at) VALUES (1, 'analyze_activity', '{"activity_id": "871"}', 'pending', 0, 3, '2026-06-23 18:29:00.000000', '2026-06-23 18:29:00.000000');
+SLEEP 35
+SNAPSHOT string-id
+
+# poll 8: analysing an activity that already has an insight replaces it, and the old one is NOT in the prompt's recent insights
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SNAPSHOT replaced
+GET /api/v1/activities/877
+GET /api/v1/activities/9001
+GET /api/v1/activities/9003
+GET /api/v1/insights

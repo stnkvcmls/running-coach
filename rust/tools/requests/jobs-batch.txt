@@ -1,0 +1,31 @@
+# Claim races: many jobs queued at once. The pool is 5: the first poll claims the 5 oldest, the next one the rest (the
+# oldest first: a retried job keeps its age). The jobs of a batch run concurrently, so the stub log is compared as a set
+# and the "Recent Insights" prompt section (it depends on which job finished first) is blanked.
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-batch.txt \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --mask-now --mask-recent-insights
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SNAPSHOT warm
+
+POST /api/v1/activities/876/analyze
+POST /api/v1/activities/875/analyze
+POST /api/v1/activities/874/analyze
+POST /api/v1/activities/873/analyze
+POST /api/v1/activities/872/analyze
+POST /api/v1/activities/9001/analyze
+POST /api/v1/activities/9003/analyze
+POST /api/v1/activities/9004/analyze
+POST /api/v1/activities/871/analyze
+POST /api/v1/activities/870/analyze
+SLEEP 35
+SNAPSHOT first-poll
+SLEEP 32
+SNAPSHOT second-poll
+SLEEP 32
+SNAPSHOT third-poll
+GET /api/v1/jobs/2
+GET /api/v1/jobs/6
+GET /api/v1/jobs/7
+GET /api/v1/jobs/11
+GET /api/v1/activities/877
