@@ -43,9 +43,6 @@ MUTATIONS = {
 TYPICAL = {"type": "activities", "sync_type": "activities", "full_path": "some/page", "file": "sw.js"}
 # Why a (method, path) is still proxied, once it was looked at. Anything not listed prints without a reason.
 REASONS = {
-    ("GET", "/api/v1/threshold-estimate"): "no Rust route yet (settings.py api_get_threshold_estimate)",
-    ("POST", "/api/v1/threshold-estimate/apply"): "no Rust route yet (settings.py api_apply_threshold_estimate)",
-    ("GET", "/api/v1/activities/{activity_id}"): "the on-demand GPS re-fetch needs Garmin (routers/activities.py:98)",
     ("POST", "/api/v1/races/{race_id}/pacing/push"): "a non-integer id: the original's 422 text is not reproduced, on purpose",
     ("POST", "/api/v1/sync/{sync_type}"): "an unknown sync type / non-integer input: the original answers (405 / 422), on purpose",
     ("POST", "/api/v1/training-plan/days/{day_id}/push-to-garmin"): "a non-integer id: the original's 422 text is not reproduced, on purpose",

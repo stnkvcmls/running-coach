@@ -234,8 +234,9 @@ answers, DB tables, fake-Garmin call logs (same order and arguments) and token d
 runs queued jobs, Rust only enqueues them), and clock-derived timestamps (`--mask-now`).
 
 Remains / not covered:
-* `GET /activities/{id}` on-demand GPS re-fetch (`routers/activities.py:98`, bootstrap client) still delegates to the
-  original; the building blocks (`get_garmin_client(None)`, `get_activity_details`) exist.
+* (done) `GET /activities/{id}` on-demand GPS re-fetch (`routers/activities.py:98`, bootstrap client) is
+  `routes/activities/detail.rs::refetch_route`; proof `requests/garmin_gps.txt` x scenarios `gps`, `auth_fail`,
+  `login_conn`, `--no-user` (in `compare_garmin_all.sh`).
 * Scheduler/startup wiring (calling `seed_bootstrap_user`, scheduled loops, `_run_backfill`) belongs to the jobs port.
 * Web Push: Rust `notify` is a logged no-op; with VAPID keys set the sync routes delegate to the original.
 * Request bodies that are not plainly valid (and non-integer path ids) are delegated to the original (its 422 text).

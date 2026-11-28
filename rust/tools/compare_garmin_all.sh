@@ -29,4 +29,11 @@ for scenario in push_upload_500 push_upload_no_id push_upload_list push_schedule
 done
 run garmin_routes base "2026-06-23 18:30:00" "$@"
 run garmin_routes base "2026-06-28 06:00:00" "$@"
+# GET /activities/{id}: the on-demand GPS re-fetch
+for pin in "2026-06-23 18:30:00" "2026-09-10 08:00:00"; do
+  run garmin_gps gps "$pin" "$@"
+done
+run garmin_gps gps "2026-06-23 18:30:00" --no-user "$@"
+run garmin_gps auth_fail "2026-06-23 18:30:00" "$@"
+run garmin_gps login_conn "2026-06-23 18:30:00" "$@"
 exit $fail
