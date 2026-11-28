@@ -233,6 +233,9 @@ pub fn strptime(text: &str, fmt: &str) -> Option<NaiveDateTime> {
     if ti != t.len() || second > 61 {
         return None;
     }
+    if year < 1 {
+        return None; // datetime.MINYEAR
+    }
     NaiveDate::from_ymd_opt(year, month, day)?.and_hms_micro_opt(hour, minute, second.min(59), micro)
 }
 

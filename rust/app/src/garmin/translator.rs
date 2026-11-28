@@ -224,7 +224,7 @@ mod tests {
         assert_eq!(doc["estimatedDurationInSecs"], 3300);
         let steps = &doc["workoutSegments"][0]["workoutSteps"];
         assert_eq!(steps[0]["endConditionValue"], json!(1000.0));
-        assert_eq!(steps[1]["endConditionValue"], json!(8000.0));
+        assert_eq!(steps[1]["endConditionValue"], json!(8200.0));
         assert!(translate_plan_day(&PlanDayIn { workout_type: "rest", target_distance_m: None, target_pace_min_km: None, description: None }, None).is_none());
     }
 

@@ -214,3 +214,31 @@ Scenarios x clock pins (`RC_FAKE_NOW`).
   (`Fail::Delegate`-style) instead of silently dropping pushes.
 * `POST /sync/{type}` replies `{"status":"accepted"}` immediately and runs the sync on a spawned task, like Python's
   daemon thread. The route proof therefore uses `SLEEP` before the state checks.
+
+## 9. Status (what is built, proof results, what remains)
+
+Built: sidecar (`rust/sidecar/garmin_sidecar.py`), fake Garmin (`rust/tools/garmin_fake/`, 12 scenarios), Rust port in
+`rust/app/src/garmin/` (account, canary, cooldown, parse, push, pyval, sidecar, sync, tail, translator) and
+`routes/garmin.rs`: `GET /garmin-credentials/status`, `POST /garmin-credentials`, `POST /garmin-credentials/mfa`,
+`DELETE /garmin-credentials`, `GET /health-detail`, `POST /training-plan/days/{id}/push-to-garmin`,
+`POST /races/{id}/pacing/push`, `POST /sync/{activities,daily,calendar}` (spawned task), plus the callable
+`sync_activities`, `sync_daily_summary`, `sync_athlete_profile`, `sync_calendar`, `backfill_*`,
+`run_activity_sync_for_user`, `run_daily_sync_for_user` (with the morning tail: plan-adaptation, race-week reminder,
+briefing job, canary alarm), `authenticate_or_flag`, `seed_bootstrap_user`, cooldown. Test-only `POST /__rc/garmin/call`
+(`RC_GARMIN_TEST_HOOKS=1`, twin of `original_hooks.py`).
+
+Proof: `rust/tools/compare_garmin_all.sh` (16 runs: hooks x 4 clock pins, errors/empty/drift/weird, errors at a second
+pin, login failures x3, push failures x4, routes x 2 pins) plus `requests/garmin_backfill.txt`: 0 differences in HTTP
+answers, DB tables, fake-Garmin call logs (same order and arguments) and token dirs. Noise masked on purpose
+(compare_garmin.py): the `threshold_estimate` cache and the execution fields of `ai_jobs` (the original's job worker
+runs queued jobs, Rust only enqueues them), and clock-derived timestamps (`--mask-now`).
+
+Remains / not covered:
+* `GET /activities/{id}` on-demand GPS re-fetch (`routers/activities.py:98`, bootstrap client) still delegates to the
+  original; the building blocks (`get_garmin_client(None)`, `get_activity_details`) exist.
+* Scheduler/startup wiring (calling `seed_bootstrap_user`, scheduled loops, `_run_backfill`) belongs to the jobs port.
+* Web Push: Rust `notify` is a logged no-op; with VAPID keys set the sync routes delegate to the original.
+* Request bodies that are not plainly valid (and non-integer path ids) are delegated to the original (its 422 text).
+* Python's `time.sleep` pacing is reproduced with real sleeps, so `/sync/*` takes as long as the original.
+* No real Garmin account was contacted; a real-login smoke test of the sidecar needs the owner's account.
+* `cargo test`: `tests/context.rs` needs `RC_TEST_DB` and a venv at `.venv2/bin` (environment, not touched here).

@@ -364,7 +364,7 @@ async fn hook_call(state: &AppState, name: &str, kw: &Value) -> Result<Value, Fa
     Ok(match name {
         "sync_activities" => {
             let new = sync::sync_activities(state, user.as_ref()).await?;
-            json!({"garmin_ids": new.iter().map(|a| a.garmin_id.clone()).collect::<Vec<_>>()})
+            json!({"count": new.len()})
         }
         "sync_daily_summary" => {
             let s = sync::sync_daily_summary(state, day, user.as_ref()).await?;

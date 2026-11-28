@@ -96,14 +96,14 @@ mod tests {
 
     #[test]
     fn records_missing_fields_and_keeps_first_position() {
-        reset();
+        // global state is shared with parallel tests: look at this test's own sources only
         assert!(!check_payload_fields(&json!({"hrvSummary": {}}), SLEEP_DATA, "sleep_data"));
         assert!(check_payload_fields(&json!({"hrvSummary": {}}), HRV_DATA, "hrv_data"));
         assert!(check_payload_fields(&json!({"dailySleepDTO": {}}), SLEEP_DATA, "sleep_data"));
-        let status = get_canary_status();
+        let status: Vec<CanaryEntry> = get_canary_status().into_iter().filter(|e| e.source == "sleep_data" || e.source == "hrv_data").collect();
         assert_eq!(status.iter().map(|e| e.source.as_str()).collect::<Vec<_>>(), ["sleep_data", "hrv_data"]);
         assert!(status[0].ok && status[0].missing.is_empty());
         assert!(!check_payload_fields(&json!([1]), HRV_DATA, "hrv_data"));
-        assert_eq!(get_canary_status()[1].missing, ["hrvSummary"]);
+        assert_eq!(get_canary_status().iter().find(|e| e.source == "hrv_data").map(|e| e.missing.clone()), Some(vec!["hrvSummary".to_string()]));
     }
 }

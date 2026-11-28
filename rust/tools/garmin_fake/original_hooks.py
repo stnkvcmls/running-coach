@@ -28,7 +28,8 @@ def _call(fn: str, kw: dict):
 
     uid = kw.get("user_id")
     if fn == "sync_activities":
-        return {"garmin_ids": [a.garmin_id for a in gs.sync_activities(_user(uid))]}
+        # only the count: the returned ORM objects may be detached after a failed sync (their attributes unreadable)
+        return {"count": len(gs.sync_activities(_user(uid)))}
     if fn == "sync_daily_summary":
         d = date.fromisoformat(kw["date"]) if kw.get("date") else None
         s = gs.sync_daily_summary(d, _user(uid))

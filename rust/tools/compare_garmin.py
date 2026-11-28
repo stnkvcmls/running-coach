@@ -95,6 +95,8 @@ def db_state(db: Path, fernet) -> dict:
         order = "id" if "id" in cols else "rowid"
         rows = []
         for r in con.execute(f"select * from {name} order by {order}"):
+            if name == "sync_status" and r["key"] == "threshold_estimate":
+                continue  # a cache the AI context fills when the original's job worker runs: worker timing, not Garmin data
             d = {}
             for c in cols:
                 v = r[c]
@@ -110,6 +112,9 @@ def db_state(db: Path, fernet) -> dict:
                             # a cached estimate whose `weight`s decay with the (pinned, ticking) clock: not Garmin data
                             v = re.sub(r'"weight": [0-9.e-]+', '"weight": [t]', v)
                 d[c] = v
+            if name == "ai_jobs":  # what was enqueued is compared; whether the original's worker already ran it is timing
+                for k in ("status", "attempts", "error_message", "started_at", "completed_at", "updated_at", "result_json"):
+                    d.pop(k, None)
             rows.append(d)
         out[name] = rows
     con.close()
