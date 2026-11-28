@@ -22,7 +22,7 @@ pub(super) mod data;
 mod load;
 mod plan;
 pub(super) mod pyval;
-pub(super) mod validate;
+pub(crate) mod validate;
 
 use data::{Act, categorize, checkin_value, date_str, event_value, f, i, insight_value, km1, midnight, parse_date_col, py_sum, s, summary_value};
 use load::{Taps, Wellness};
