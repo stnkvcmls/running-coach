@@ -139,6 +139,12 @@ def compare_ai_logs(py_log: Path, rs_log: Path, show: int) -> int:
     """Diff what each server sent to its AI stub, in order. Returns the number of differing requests."""
     a, b = _ai_entries(py_log), _ai_entries(rs_log)
     bad = [i for i in range(max(len(a), len(b))) if (a[i] if i < len(a) else None) != (b[i] if i < len(b) else None)]
+    key = lambda e: json.dumps(e, sort_keys=True, ensure_ascii=False)  # noqa: E731
+    if bad and sorted(map(key, a)) == sorted(map(key, b)):
+        # Queued jobs run concurrently in the Python worker, so two requests can swap places: same set = same behaviour.
+        print(f"AI upstream: python sent {len(a)} request(s), rust sent {len(b)}; identical except the order of "
+              f"{len(bad)} (concurrently executed background jobs)")
+        return 0
     print(f"AI upstream: python sent {len(a)} request(s), rust sent {len(b)}; {len(bad)} different")
     for i in bad[:show]:
         pa, pb = (a[i] if i < len(a) else None), (b[i] if i < len(b) else None)
@@ -146,11 +152,17 @@ def compare_ai_logs(py_log: Path, rs_log: Path, show: int) -> int:
         for key in sorted(set(pa or {}) | set(pb or {})):
             va, vb = (pa or {}).get(key), (pb or {}).get(key)
             if va != vb:
-                print(f"  {key}:\n    python: {json.dumps(va, ensure_ascii=False)[:1500]}\n    rust:   {json.dumps(vb, ensure_ascii=False)[:1500]}")
+                ja, jb = json.dumps(va, ensure_ascii=False), json.dumps(vb, ensure_ascii=False)
+                at = next((k for k in range(min(len(ja), len(jb))) if ja[k] != jb[k]), min(len(ja), len(jb)))
+                lo = max(0, at - 200)
+                print(f"  {key}: first difference at char {at} of {len(ja)} / {len(jb)}")
+                print(f"    python: ...{ja[lo:at + 300]}")
+                print(f"    rust:   ...{jb[lo:at + 300]}")
     return len(bad)
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles are cp1250
     ap = argparse.ArgumentParser()
     ap.add_argument("requests")
     ap.add_argument("--show", type=int, default=5, help="differences to print in full")

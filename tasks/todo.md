@@ -473,10 +473,10 @@ Proof for anything that calls a model: both servers talk to their OWN instance o
 auth header) between Python and Rust. Same prompt bytes + same answers = same behaviour.
 - [ ] A. Tooling: ai_stub.py (non-stream, SSE stream, tool_use / function_call by magic phrase, 429/500 modes),
       compare_routes `--stubs`, run_original base URLs.
-- [ ] B. Rust `ai` core: provider/model config (`_get_ai_config`), Anthropic + Gemini REST clients, retry/backoff,
+- [x] B. Rust `ai` core: provider/model config (`_get_ai_config`), Anthropic + Gemini REST clients, retry/backoff,
       SSE, errors (AITransientError / AIFatalError).
-- [ ] C. `coach/context.py` prompt building in Rust (shared by chat, analyze, plans, briefings).
-- [ ] D. Chat POST (SSE + tools), analyze (job queue), jobs worker/enqueue/reap, briefings.
+- [x] C. `coach/context.py` prompt building in Rust (shared by chat, analyze, plans, briefings).
+- [~] D. Chat POST (DONE) ; jobs/analyze/briefings TODO: Chat POST (SSE + tools), analyze (job queue), jobs worker/enqueue/reap, briefings.
 - [ ] E. Plan generate / adapt-day / realign.
 - [x] F. Auth (Cloudflare Access JWT) + Fernet.
 - [ ] G. Garmin sidecar interface + sync/credentials/push; health-detail; threshold-estimate.
