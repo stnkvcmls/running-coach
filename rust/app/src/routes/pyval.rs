@@ -729,7 +729,8 @@ pub fn int_bound_errors(value: &BigInt, ge: i64, le: i64, loc: &[Loc], raw: &str
     None
 }
 
-fn percent_decode(raw: &str, plus_is_space: bool) -> String {
+/// `urllib.parse.unquote` (`plus_is_space`: `unquote_plus`) as Starlette applies it; invalid UTF-8 becomes U+FFFD.
+pub fn percent_decode(raw: &str, plus_is_space: bool) -> String {
     let bytes = raw.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -756,6 +757,21 @@ fn percent_decode(raw: &str, plus_is_space: bool) -> String {
 /// A path segment as Starlette hands it to the endpoint (percent-decoded, bad UTF-8 replaced).
 pub fn decode_path_segment(raw: &str) -> String {
     percent_decode(raw, false)
+}
+
+/// `parse_qsl(query, keep_blank_values=True)`: `&`-separated, a bare name has an empty value; every pair, in order.
+pub fn parse_query(query: Option<&str>) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for part in query.unwrap_or("").split('&').filter(|p| !p.is_empty()) {
+        let (k, v) = part.split_once('=').unwrap_or((part, ""));
+        out.push((percent_decode(k, true), percent_decode(v, true)));
+    }
+    out
+}
+
+/// The value FastAPI hands a scalar parameter: the last occurrence of the name.
+pub fn query_last<'a>(pairs: &'a [(String, String)], name: &str) -> Option<&'a str> {
+    pairs.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
 }
 
 /// `request.query_params.get(name)`: `parse_qsl(keep_blank_values=True)`, the last value wins.
