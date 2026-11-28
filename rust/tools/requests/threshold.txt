@@ -1,0 +1,47 @@
+# GET /threshold-estimate and POST /threshold-estimate/apply (routes/profile/threshold.rs).
+# Run with several clock pins (RC_FAKE_NOW), on the seed and on the mutated copies (--setup-sql, see threshold-*.sql),
+# and with --dump-sql for the cache row and the stored profile (see rust/tools/threshold_proof.sh).
+GET /api/v1/athlete-profile
+GET /api/v1/threshold-estimate
+GET /api/v1/threshold-estimate
+GET /api/v1/threshold-estimate?lookback_days=30
+GET /api/v1/threshold-estimate/
+HEAD /api/v1/threshold-estimate
+# --- apply: body validation (422 before anything else)
+POST /api/v1/threshold-estimate/apply
+POST /api/v1/threshold-estimate/apply {}
+POST /api/v1/threshold-estimate/apply null
+POST /api/v1/threshold-estimate/apply []
+POST /api/v1/threshold-estimate/apply "max_hr"
+POST /api/v1/threshold-estimate/apply 5
+POST /api/v1/threshold-estimate/apply not json
+POST /api/v1/threshold-estimate/apply {"fields": }
+POST /api/v1/threshold-estimate/apply {"fields": ["max_hr",]}
+POST /api/v1/threshold-estimate/apply {"fields": "max_hr"}
+POST /api/v1/threshold-estimate/apply {"fields": 3}
+POST /api/v1/threshold-estimate/apply {"fields": {"a": 1}}
+POST /api/v1/threshold-estimate/apply {"fields": ["max_hr", 3, null, true, 1.5, ["x"]]}
+POST /api/v1/threshold-estimate/apply {"fields": [1e400]}
+POST /api/v1/threshold-estimate/apply {"fields": [NaN]}
+POST /api/v1/threshold-estimate/apply {"fields": ["\ud800"]}
+# --- apply: nothing to apply
+POST /api/v1/threshold-estimate/apply {"fields": ["bogus"]}
+POST /api/v1/threshold-estimate/apply {"fields": ["name", "weight_kg"]}
+# --- apply: partial, repeated (a no-op write must not touch updated_at), then everything
+POST /api/v1/threshold-estimate/apply {"fields": ["max_hr"]}
+GET /api/v1/athlete-profile
+POST /api/v1/threshold-estimate/apply {"fields": ["max_hr"]}
+POST /api/v1/threshold-estimate/apply {"fields": ["threshold_hr", "threshold_power"], "extra": 1}
+GET /api/v1/threshold-estimate
+POST /api/v1/threshold-estimate/apply {"fields": []}
+GET /api/v1/athlete-profile
+POST /api/v1/threshold-estimate/apply {"fields": null}
+POST /api/v1/threshold-estimate/apply {"fields": ["threshold_pace_min_km"]}
+GET /api/v1/threshold-estimate
+GET /api/v1/zones
+# --- methods
+PUT /api/v1/threshold-estimate/apply {}
+DELETE /api/v1/threshold-estimate
+POST /api/v1/threshold-estimate {}
+GET /api/v1/threshold-estimate/apply
+OPTIONS /api/v1/threshold-estimate

@@ -9,9 +9,13 @@
 
 use serde_json::{Value, json};
 
+use crate::routes::pyval::{self as shared, PyVal};
+
 const MAX_SAFE_INT: i64 = 9_007_199_254_740_991;
 /// Nesting depth at which Python's JSON decoder gives up with a `RecursionError` (approximate).
-const MAX_DEPTH: usize = 980;
+/// Nesting this port follows (CPython allows about 990; deeper documents are an error here). The shared scanner and
+/// the value walks recurse per level, so this is what a 2 MB thread stack carries comfortably.
+const MAX_DEPTH: usize = 400;
 
 /// A Python value as `json.loads` produces it.
 #[derive(Clone, Debug, PartialEq)]
@@ -143,50 +147,8 @@ pub(super) fn repr_str(s: &str) -> String {
     out
 }
 
-/// `repr(float)`: shortest round-trip digits, exponent form outside 1e-4 <= |x| < 1e16.
-pub(super) fn repr_float(x: f64) -> String {
-    if x.is_nan() {
-        return "nan".to_string();
-    }
-    if x.is_infinite() {
-        return String::from(if x > 0.0 { "inf" } else { "-inf" });
-    }
-    let sign = if x.is_sign_negative() { "-" } else { "" };
-    if x == 0.0 {
-        return format!("{sign}0.0");
-    }
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((e.as_str(), "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mant.chars().filter(|c| *c != '.').collect();
-    let decpt = exp + 1;
-    let body = if (-4..16).contains(&exp) {
-        if decpt > 0 {
-            let d = decpt as usize;
-            if digits.len() <= d {
-                format!("{digits}{}.0", "0".repeat(d - digits.len()))
-            } else {
-                format!("{}.{}", &digits[..d], &digits[d..])
-            }
-        } else {
-            format!("0.{}{digits}", "0".repeat((-decpt) as usize))
-        }
-    } else {
-        let rest = &digits[1..];
-        let frac = if rest.is_empty() {
-            String::new()
-        } else {
-            format!(".{rest}")
-        };
-        format!(
-            "{}{frac}e{}{:02}",
-            &digits[..1],
-            if exp < 0 { '-' } else { '+' },
-            exp.abs()
-        )
-    };
-    format!("{sign}{body}")
-}
+/// `repr(float)` (the shared copy: `crate::pyfloat`).
+pub(super) use crate::pyfloat::repr as repr_float;
 
 pub(super) fn py_repr(v: &Py) -> String {
     match v {
@@ -360,254 +322,32 @@ pub(super) fn divmod_60(digits: &str) -> (String, u32) {
 
 // ---- Python's JSON reader ---------------------------------------------------------------------
 
-pub(super) enum JErr {
-    Syntax,
-    Fatal(String),
-}
-
-struct Json<'a> {
-    s: &'a str,
-    i: usize,
-    depth: usize,
-}
-
-impl Json<'_> {
-    fn peek(&self) -> Option<u8> {
-        self.s.as_bytes().get(self.i).copied()
-    }
-
-    fn ws(&mut self) {
-        while matches!(self.peek(), Some(b' ' | b'\t' | b'\n' | b'\r')) {
-            self.i += 1;
-        }
-    }
-
-    fn lit(&mut self, word: &str, v: Py) -> Result<Py, JErr> {
-        if self.s[self.i..].starts_with(word) {
-            self.i += word.len();
-            Ok(v)
-        } else {
-            Err(JErr::Syntax)
-        }
-    }
-
-    fn enter(&mut self, what: &str) -> Result<(), JErr> {
-        self.depth += 1;
-        if self.depth > MAX_DEPTH {
-            Err(JErr::Fatal(format!(
-                "RecursionError: maximum recursion depth exceeded while decoding a JSON {what} from a unicode string"
-            )))
-        } else {
-            Ok(())
-        }
-    }
-
-    fn value(&mut self) -> Result<Py, JErr> {
-        match self.peek() {
-            Some(b'{') => self.object(),
-            Some(b'[') => self.array(),
-            Some(b'"') => self.string().map(Py::Str),
-            Some(b'n') => self.lit("null", Py::None),
-            Some(b't') => self.lit("true", Py::Bool(true)),
-            Some(b'f') => self.lit("false", Py::Bool(false)),
-            Some(b'N') => self.lit("NaN", Py::Float(f64::NAN)),
-            Some(b'I') => self.lit("Infinity", Py::Float(f64::INFINITY)),
-            Some(b'-') if self.s[self.i..].starts_with("-Infinity") => {
-                self.i += 9;
-                Ok(Py::Float(f64::NEG_INFINITY))
-            }
-            Some(b'-' | b'0'..=b'9') => self.number(),
-            _ => Err(JErr::Syntax),
-        }
-    }
-
-    fn digits(&mut self) {
-        while matches!(self.peek(), Some(b'0'..=b'9')) {
-            self.i += 1;
-        }
-    }
-
-    fn number(&mut self) -> Result<Py, JErr> {
-        let s = self.s;
-        let b = s.as_bytes();
-        let start = self.i;
-        if self.peek() == Some(b'-') {
-            self.i += 1;
-        }
-        match self.peek() {
-            Some(b'0') => self.i += 1,
-            Some(b'1'..=b'9') => self.digits(),
-            _ => return Err(JErr::Syntax),
-        }
-        let mut float = false;
-        if self.peek() == Some(b'.') && matches!(b.get(self.i + 1), Some(b'0'..=b'9')) {
-            self.i += 1;
-            self.digits();
-            float = true;
-        }
-        if matches!(self.peek(), Some(b'e' | b'E')) {
-            let mut j = self.i + 1;
-            if matches!(b.get(j), Some(b'+' | b'-')) {
-                j += 1;
-            }
-            if matches!(b.get(j), Some(b'0'..=b'9')) {
-                self.i = j;
-                self.digits();
-                float = true;
-            }
-        }
-        let text = &s[start..self.i];
-        if float {
-            text.parse::<f64>().map(Py::Float).map_err(|_| JErr::Syntax)
-        } else {
-            Ok(text
-                .parse::<i64>()
-                .map_or_else(|_| Py::Big(text.to_string()), Py::Int))
-        }
-    }
-
-    fn hex4(&mut self) -> Result<u32, JErr> {
-        let h = self.s.get(self.i..self.i + 4).ok_or(JErr::Syntax)?;
-        if !h.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(JErr::Syntax);
-        }
-        self.i += 4;
-        u32::from_str_radix(h, 16).map_err(|_| JErr::Syntax)
-    }
-
-    /// A string literal; lone surrogates (which Rust strings cannot hold) become U+FFFD.
-    fn string(&mut self) -> Result<String, JErr> {
-        self.i += 1;
-        let mut out = String::new();
-        loop {
-            let c = self.s[self.i..].chars().next().ok_or(JErr::Syntax)?;
-            self.i += c.len_utf8();
-            match c {
-                '"' => return Ok(out),
-                '\\' => {
-                    let e = self.peek().ok_or(JErr::Syntax)?;
-                    self.i += 1;
-                    match e {
-                        b'"' => out.push('"'),
-                        b'\\' => out.push('\\'),
-                        b'/' => out.push('/'),
-                        b'b' => out.push('\u{8}'),
-                        b'f' => out.push('\u{c}'),
-                        b'n' => out.push('\n'),
-                        b'r' => out.push('\r'),
-                        b't' => out.push('\t'),
-                        b'u' => {
-                            let hi = self.hex4()?;
-                            let mut ch = char::from_u32(hi);
-                            if (0xD800..0xDC00).contains(&hi) && self.s[self.i..].starts_with("\\u")
-                            {
-                                let save = self.i;
-                                self.i += 2;
-                                let lo = self.hex4()?;
-                                if (0xDC00..0xE000).contains(&lo) {
-                                    ch = char::from_u32(
-                                        0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00),
-                                    );
-                                } else {
-                                    self.i = save;
-                                }
-                            }
-                            out.push(ch.unwrap_or('\u{FFFD}'));
-                        }
-                        _ => return Err(JErr::Syntax),
-                    }
-                }
-                c if (c as u32) < 0x20 => return Err(JErr::Syntax),
-                c => out.push(c),
-            }
-        }
-    }
-
-    fn array(&mut self) -> Result<Py, JErr> {
-        self.i += 1;
-        self.enter("array")?;
-        let mut items = Vec::new();
-        self.ws();
-        if self.peek() == Some(b']') {
-            self.i += 1;
-            self.depth -= 1;
-            return Ok(Py::List(items));
-        }
-        loop {
-            self.ws();
-            items.push(self.value()?);
-            self.ws();
-            match self.peek() {
-                Some(b',') => self.i += 1,
-                Some(b']') => {
-                    self.i += 1;
-                    break;
-                }
-                _ => return Err(JErr::Syntax),
-            }
-        }
-        self.depth -= 1;
-        Ok(Py::List(items))
-    }
-
-    fn object(&mut self) -> Result<Py, JErr> {
-        self.i += 1;
-        self.enter("object")?;
-        let mut items: Vec<(String, Py)> = Vec::new();
-        self.ws();
-        if self.peek() == Some(b'}') {
-            self.i += 1;
-            self.depth -= 1;
-            return Ok(Py::Dict(items));
-        }
-        loop {
-            self.ws();
-            if self.peek() != Some(b'"') {
-                return Err(JErr::Syntax);
-            }
-            let key = self.string()?;
-            self.ws();
-            if self.peek() != Some(b':') {
-                return Err(JErr::Syntax);
-            }
-            self.i += 1;
-            self.ws();
-            let v = self.value()?;
-            // A repeated key keeps its first position and takes the last value, like a dict.
-            match items.iter_mut().find(|(k, _)| *k == key) {
-                Some(slot) => slot.1 = v,
-                None => items.push((key, v)),
-            }
-            self.ws();
-            match self.peek() {
-                Some(b',') => self.i += 1,
-                Some(b'}') => {
-                    self.i += 1;
-                    break;
-                }
-                _ => return Err(JErr::Syntax),
-            }
-        }
-        self.depth -= 1;
-        Ok(Py::Dict(items))
+fn from_shared(v: PyVal) -> Py {
+    match v {
+        PyVal::Null => Py::None,
+        PyVal::Bool(b) => Py::Bool(b),
+        PyVal::Int(digits) => digits.parse::<i64>().map_or_else(|_| Py::Big(digits), Py::Int),
+        PyVal::Float(x) => Py::Float(x),
+        PyVal::Str(s) => Py::Str(s),
+        PyVal::List(items) => Py::List(items.into_iter().map(from_shared).collect()),
+        PyVal::Dict(items) => Py::Dict(items.into_iter().map(|(k, v)| (k, from_shared(v))).collect()),
     }
 }
 
-/// `json.loads`: `Ok(None)` for the `JSONDecodeError` the source swallows.
+/// `json.loads` (the shared decoder, nesting capped where CPython's recursion limit is): `Ok(None)` for the
+/// `JSONDecodeError` the source swallows. Lone surrogates (which Rust strings cannot hold) become U+FFFD.
 pub(super) fn parse_json(text: &str) -> Result<Option<Py>, String> {
-    let mut p = Json {
-        s: text,
-        i: 0,
-        depth: 0,
-    };
-    p.ws();
-    let v = match p.value() {
-        Ok(v) => v,
-        Err(JErr::Syntax) => return Ok(None),
-        Err(JErr::Fatal(m)) => return Err(m),
-    };
-    p.ws();
-    Ok(if p.i == text.len() { Some(v) } else { None })
+    match shared::parse_with_depth(text, MAX_DEPTH) {
+        Ok((v, _lone_surrogate)) => Ok(Some(from_shared(v))),
+        Err(shared::ParseFail::Json(_)) => Ok(None),
+        Err(shared::ParseFail::TooDeep) => Err(
+            "RecursionError: maximum recursion depth exceeded while decoding a JSON object from a unicode string".to_string(),
+        ),
+        Err(shared::ParseFail::IntTooLong) => Err(
+            "ValueError: Exceeds the limit (4300 digits) for integer string conversion: use sys.set_int_max_str_digits() to increase the limit"
+                .to_string(),
+        ),
+    }
 }
 
 // ---- step formatting -------------------------------------------------------------------------
@@ -950,4 +690,19 @@ pub(super) fn parse_workout_steps(raw_json_str: String) -> Result<Vec<serde_json
         }
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stored_json_parses_to_python_values_and_deep_nesting_is_an_error_not_a_crash() {
+        assert_eq!(parse_json("[1, 2.5, \"x\", null, 12345678901234567890]").unwrap(), Some(Py::List(vec![Py::Int(1), Py::Float(2.5), Py::Str("x".into()), Py::None, Py::Big("12345678901234567890".into())])));
+        assert_eq!(parse_json("{bad").unwrap(), None);
+        let deep = format!("{}{}", "[".repeat(390), "]".repeat(390));
+        assert!(parse_json(&deep).unwrap().is_some());
+        let too_deep = format!("{}{}", "[".repeat(410), "]".repeat(410));
+        assert!(parse_json(&too_deep).is_err());
+    }
 }

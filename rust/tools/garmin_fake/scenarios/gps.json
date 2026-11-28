@@ -1,0 +1,208 @@
+{
+ "name": "gps",
+ "accounts": {
+  "fake.runner@example.test": {
+   "password": "fake-pass-1"
+  },
+  "mfa.runner@example.test": {
+   "password": "fake-pass-1",
+   "mfa_code": "123456"
+  }
+ },
+ "routes": [
+  {
+   "path": "/userprofile-service/socialProfile",
+   "respond": {
+    "status": 200,
+    "json": {
+     "displayName": "fakerunner",
+     "fullName": "Fake Runner",
+     "profileId": 4242
+    }
+   }
+  },
+  {
+   "path": "/userprofile-service/userprofile/user-settings",
+   "respond": {
+    "status": 200,
+    "json": {
+     "id": 4242,
+     "userData": {
+      "birthDate": "1988-04-12",
+      "weight": 72400.0,
+      "height": 178.0,
+      "measurementSystem": "metric"
+     }
+    }
+   }
+  },
+  {
+   "path": "/weight-service/weight/dateRange",
+   "respond": {
+    "status": 200,
+    "json": {
+     "dateWeightList": [
+      {
+       "calendarDate": "2026-06-10",
+       "weight": 72900.0
+      },
+      {
+       "calendarDate": "2026-06-20",
+       "weight": 72100.0
+      },
+      {
+       "calendarDate": "2026-06-21",
+       "weight": null
+      }
+     ],
+     "totalAverage": {}
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000001/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/1.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000002/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/2.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000003/details",
+   "respond": {
+    "status": 404,
+    "json": {
+     "message": "Activity not found"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000004/details",
+   "respond": {
+    "status": 500,
+    "json": {
+     "message": "Internal Server Error"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000005/details",
+   "respond": {
+    "status": 200,
+    "json": {}
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000006/details",
+   "respond": {
+    "status": 429,
+    "json": {
+     "message": "Too Many Requests"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000007/details",
+   "sequence": [
+    {
+     "status": 500,
+     "json": {
+      "message": "boom"
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "$file": "payloads/gps/7.json"
+     }
+    }
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000008/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/8.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000009/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/9.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000010/details",
+   "respond": {
+    "status": 200,
+    "text": "<html>maintenance</html>"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000011/details",
+   "respond": {
+    "status": 200,
+    "json": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000012/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/12.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000013/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/13.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9100000014/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/gps/1.json"
+    }
+   }
+  }
+ ]
+}

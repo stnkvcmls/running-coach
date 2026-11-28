@@ -25,7 +25,7 @@ pub mod records;
 pub mod streams;
 pub mod utils;
 
-use pyval::{IntField, Py, PyInt, int_from_json, int_param, json_response, query_params, unprocessable};
+use pyval::{Echo, IntField, LoadsError, Py, PyInt, int_from_json, int_param, json_response, query_params, unprocessable};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -250,7 +250,8 @@ async fn set_rpe(
                 lone_surrogate = d.lone_surrogate;
                 Body::Json(d.value)
             }
-            Err(e) => return Ok(unprocessable(vec![pyval::json_invalid(&e)])),
+            Err(LoadsError::Json(e)) => return Ok(unprocessable(vec![pyval::json_invalid(&e)])),
+            Err(LoadsError::BadBody) => return Err(ApiError::bad_request("There was an error parsing the body")),
         }
     } else {
         Body::Raw(String::from_utf8_lossy(&body).into_owned())

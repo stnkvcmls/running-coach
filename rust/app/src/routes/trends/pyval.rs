@@ -40,43 +40,8 @@ pub fn py_sum(items: &[f64]) -> Option<f64> {
     Some(sum)
 }
 
-/// `repr(float)`: the shortest round-trip digits, fixed notation for 1e-4 <= |x| < 1e16 and
-/// exponent notation (`1e-05`, `1.5e+16`) outside it.
-pub fn float_repr(x: f64) -> String {
-    if x.is_nan() {
-        return "nan".to_string();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "inf" } else { "-inf" }.to_string();
-    }
-    if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0" } else { "0.0" }.to_string();
-    }
-    let sci = format!("{:e}", x.abs());
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
-    let decpt = exp + 1; // value = 0.DIGITS * 10^decpt
-    let sign = if x < 0.0 { "-" } else { "" };
-    if decpt <= -4 || decpt > 16 {
-        let mut m = digits[..1].to_string();
-        if digits.len() > 1 {
-            m.push('.');
-            m.push_str(&digits[1..]);
-        }
-        let e = decpt - 1;
-        return format!("{sign}{m}e{}{:02}", if e < 0 { '-' } else { '+' }, e.abs());
-    }
-    let n = digits.len() as i32;
-    let body = if decpt <= 0 {
-        format!("0.{}{}", "0".repeat((-decpt) as usize), digits)
-    } else if decpt >= n {
-        format!("{}{}.0", digits, "0".repeat((decpt - n) as usize))
-    } else {
-        format!("{}.{}", &digits[..decpt as usize], &digits[decpt as usize..])
-    };
-    format!("{sign}{body}")
-}
+/// `repr(float)` (the shared copy: `crate::pyfloat`).
+pub use crate::pyfloat::repr as float_repr;
 
 /// `json.dumps(value)` with Python's defaults (`", "` / `": "` separators, ASCII-only output,
 /// float `repr`). Integers and floats are told apart by serde_json's number kind.
@@ -313,43 +278,12 @@ pub struct Query(Vec<(String, String)>);
 
 impl Query {
     pub fn parse(raw: Option<&str>) -> Self {
-        let mut pairs = Vec::new();
-        for part in raw.unwrap_or("").split('&') {
-            if part.is_empty() {
-                continue;
-            }
-            let (k, v) = part.split_once('=').unwrap_or((part, ""));
-            pairs.push((unquote_plus(k), unquote_plus(v)));
-        }
-        Self(pairs)
+        Self(crate::pyquery::parse_query(raw))
     }
 
     pub fn get(&self, key: &str) -> Option<&str> {
-        self.0.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+        crate::pyquery::query_last(&self.0, key)
     }
-}
-
-/// `urllib.parse.unquote(s.replace('+', ' '), errors='replace')`.
-fn unquote_plus(s: &str) -> String {
-    let src = s.as_bytes();
-    let mut out = Vec::with_capacity(src.len());
-    let mut i = 0;
-    while i < src.len() {
-        match src[i] {
-            b'+' => out.push(b' '),
-            b'%' if i + 2 < src.len() && hex(src[i + 1]).is_some() && hex(src[i + 2]).is_some() => {
-                out.push(hex(src[i + 1]).unwrap_or(0) * 16 + hex(src[i + 2]).unwrap_or(0));
-                i += 2;
-            }
-            c => out.push(c),
-        }
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
-fn hex(c: u8) -> Option<u8> {
-    char::from(c).to_digit(16).and_then(|d| u8::try_from(d).ok())
 }
 
 /// Why pydantic rejected an integer query value (FastAPI's 422 detail entries).
@@ -362,35 +296,13 @@ pub enum IntError {
 /// digits that may be separated by single underscores, optionally followed by `.` and only
 /// zeros. Saturates beyond i64 (the bounds checks are all that matter then).
 fn str_as_int(raw: &str) -> Result<i128, IntError> {
-    let s = raw.trim();
-    if s.len() > 4300 {
-        return Err(IntError::TooLong);
-    }
-    let (int_part, frac) = match s.split_once('.') {
-        Some((i, f)) => (i, Some(f)),
-        None => (s, None),
-    };
-    if frac.is_some_and(|f| f.is_empty() || !f.bytes().all(|c| c == b'0')) {
-        return Err(IntError::Parsing);
-    }
-    let (neg, digits) = match int_part.as_bytes().first() {
-        Some(b'-') => (true, &int_part[1..]),
-        Some(b'+') => (false, &int_part[1..]),
-        _ => (false, int_part),
-    };
-    let ok = !digits.is_empty()
-        && !digits.starts_with('_')
-        && !digits.ends_with('_')
-        && !digits.contains("__")
-        && digits.bytes().all(|c| c.is_ascii_digit() || c == b'_');
-    if !ok {
-        return Err(IntError::Parsing);
-    }
-    let magnitude = digits
-        .bytes()
-        .filter(|c| *c != b'_')
-        .fold(0i128, |acc, c| acc.saturating_mul(10).saturating_add(i128::from(c - b'0')));
-    Ok(if neg { -magnitude } else { magnitude })
+    use crate::pyquery::{IntFail, parse_int_str};
+    let big = parse_int_str(raw).map_err(|f| match f {
+        IntFail::Parsing => IntError::Parsing,
+        IntFail::TooLong => IntError::TooLong,
+    })?;
+    let magnitude = big.digits.parse::<i128>().unwrap_or(i128::MAX);
+    Ok(if big.negative { -magnitude } else { magnitude })
 }
 
 /// `Query(default, ge=lo, le=hi)` for an `int` parameter; `Err` carries the 422 detail entry.

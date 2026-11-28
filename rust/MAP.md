@@ -58,8 +58,11 @@ JSONL recordings cannot express `date`/`datetime` values or ORM/dataclass object
 | auth + Fernet | `auth.rs`, `user.rs`, `crypto.rs`, `pyb64.rs` | done (merged): `compare_auth.py` all identical (514 requests x 2 pins, JWKS failure modes, 12-way race), 1206 fixture cases from PyJWT/Fernet |
 | jobs | `coach/jobs.rs`, `scheduler.rs`: queue, worker, reaper, analyze_* + POST analyze | done (merged), ADR-012: `rust/tools/compare_jobs.py` (jobs-analyze/batch/errors/slowfail/gemini/feedback/reap/poison/slow/plans-serial) 0 differences except documented Python concurrency failures |
 | Garmin | `garmin/` + `routes/garmin.rs` + `rust/sidecar/garmin_sidecar.py`: garmin-credentials*, health-detail, push-to-garmin, pacing push, sync/*, all sync functions | done (merged), `rust/GARMIN.md`: `compare_garmin_all.sh` 0 differences (DB, call logs, token dirs) against the fake Garmin; never run against a real account |
-| still Python | threshold-estimate*, GPS re-fetch on activity detail, the 5 other APScheduler jobs + startup/backfill, Web Push sending | open (agents port/routes-final and port/scheduler) |
+| routes final | threshold-estimate*, GPS re-fetch on activity detail, HEAD parity, one shared Python-JSON validation module | done (merged): audit `rust/tools/audit_routes.py`: 58 of 69 routes always answered by Rust, 3 input-dependent, 8 proxied (docs, static, SPA) |
+| still Python | the 5 other APScheduler jobs + startup/backfill, Web Push sending, static/SPA/docs serving | open (agent port/scheduler; static serving not started) |
 
-Debt: three copies of the Python-json/pydantic validation port (daily/validate.rs, profile/pybody.rs, routes/pyval.rs); a shared Python-float repr; HEAD-on-GET parity; `compare_routes.make_db` migrates the default DB path (harmless).
+Branch port/routes-final: `GET /threshold-estimate` and `POST /threshold-estimate/apply` (routes/profile/threshold.rs, proof `threshold_proof.sh`), the activity-detail GPS re-fetch (proof `requests/garmin_gps.txt`), HEAD parity (routes/head.rs), one JSON/int/query/float-repr module (routes/pyval.rs, src/pyquery.rs, src/pyfloat.rs), and `rust/tools/audit_routes.py` (which (method, path) still fall through to the original: only the docs, static files and SPA, plus the deliberate input delegations).
+
+Debt: `plan/pyparse.rs` and `garmin/pyval.rs` keep small Python-value helpers of their own; `compare_routes.make_db` migrates the default DB path (harmless).
 
 State after merging all six groups (2026-11-28): replay 120/120, fallback rate 9.2% (11/120), 154 unit tests, clippy clean. The remaining fallbacks are the AI/Garmin/health-detail/POST-chat style cases.

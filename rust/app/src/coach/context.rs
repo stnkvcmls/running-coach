@@ -56,7 +56,8 @@ pub use load::{LoadPoint, Readiness, compute_readiness, format_readiness_context
 pub use model::{Activity, Checkin, DailySummary, MetricZone, Profile, ZoneConfig};
 pub use profile::{calculate_age, format_checkin_note, format_daily_context};
 pub use prompt::SYSTEM_PROMPT;
-pub use threshold::ThresholdEstimate;
+pub use pyfmt::Num;
+pub use threshold::{DEFAULT_LOOKBACK_DAYS, FieldEstimate, ThresholdEstimate};
 
 use model::{date, f, i, s, truthy_f};
 pub use pyfmt::fixed;

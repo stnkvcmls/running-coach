@@ -60,8 +60,11 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
    The 422 echoes the raw string. `strptime("%Y-%m-%d")` accepts `2026-6-3` and rejects year 0.
 3. **Body validation**: a non-JSON Content-Type is validated as a string (`model_attributes_type`); a JSON `null` or
    empty body counts as missing; 422 bodies, "There was an error parsing the body" and JSON error positions come from
-   Python's `json` module (ported in `daily/validate.rs`, `profile/pybody.rs` and `routes/pyval.rs`: THREE copies, to be
-   merged into one shared module). Floats in bodies print with Python `repr` (`1e+22`, `1e-05`), not Rust's.
+   Python's `json` module: ONE decoder, `routes/pyval.rs` (`decode_json`, `parse_with_depth`; the profile, daily,
+   activities and coach groups all use it), with `src/pyquery.rs` (lax int, percent decoding, `parse_qsl`) and
+   `src/pyfloat.rs` (`repr(float)`) beside it. Floats in bodies print with Python `repr` (`1e+22`, `1e-05`), not Rust's.
+   Not on the shared decoder: `plan/pyparse.rs` and `garmin/pyval.rs` (small value helpers, no JSON scanner) and the
+   response writers (`dumps`, `json_dumps`, `dumps_py`, different separators per use).
 4. **FastAPI resolves dependencies (user upsert) before reporting a 422**: take `CurrentUser` first.
 5. **CPython 3.12 `sum()` over floats is compensated (Neumaier)**: plain `+=` differs in the last bits. Use the shared
    `py_sum`.
@@ -71,7 +74,11 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
 8. **Inputs a port cannot reproduce** (lone surrogates, UTF-16/32 bodies, `%2F` in ids, NaN in bodies) are handed to the
    original from inside the handler (`pyval::serve` / `Fail::Delegate`) instead of answering wrongly. Do not follow a
    delegated write with an order-sensitive read: the original child uses its own clock.
-9. **HEAD on a GET route**: axum answers it, FastAPI answers 405. Not yet handled (applies to every `get(...)`).
+9. **HEAD on a GET route**: axum answers it, FastAPI answers 405 (`allow` = the route's method; on every unknown path
+   too, because the SPA catch-all is an APIRoute). Handled once for all groups by `routes/head.rs` over the generated
+   route table `head_table.rs` (`rust/tools/gen_route_table.py`: regenerate when the original gains a route); proof
+   `requests/head.txt` with `compare_routes.py --headers allow,content-length`. The docs routes and the `/static`,
+   `/assets` mounts answer HEAD in Starlette, so those requests are proxied.
 10. **Timestamps from "now"**: the two servers' pinned clocks tick from different start moments, so output derived from
     `utcnow()` can never byte-match. `compare_routes.py --mask-now` masks timestamps within an hour of the pin;
     `rust/tools/trends_inject_check.py` masks only the window fields of `/performance-curve` and also injects synthetic

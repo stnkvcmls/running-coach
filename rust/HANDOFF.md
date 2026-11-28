@@ -16,9 +16,8 @@ analyze, briefings, plans, then Garmin sidecar, scheduler, push. See the "Phase 
 **Caveats to remember**
 - The recording has no AI/Garmin/push/weather traffic (ADR-010); phase 2 is proven with the stub and the compare
   harnesses, not with `app replay`.
-- Known gaps: three copies of the Python-JSON/pydantic validation port (daily, profile, coach) to merge into one
-  module; HEAD on a GET route (Rust answers, FastAPI 405); no `.env` file support in Rust; inputs the ports cannot
-  reproduce are handed to the original from inside the handler.
+- Known gaps (the validation-port merge and HEAD parity are done, see ROUTES.md traps 3 and 9): no `.env` file
+  support in Rust; inputs the ports cannot reproduce are handed to the original from inside the handler.
 - The Rust front door starts the Python original as a child; killing only the parent leaks it (the compare harness
   now kills the process tree). Check for stray `run_original.py` processes if a run was interrupted.
 - Gemini (agy) and its Claude-model option ran out of quota earlier; ports were done by Claude subagents. agy needs

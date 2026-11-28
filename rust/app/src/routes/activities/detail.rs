@@ -2,9 +2,9 @@
 //!
 //! Besides reading, the original repairs data on the way: it back-fills the aerobic metrics of an
 //! activity that lacks them and runs the lazy personal-record re-mine (`records::ensure_backfilled`).
-//! Both writes are reproduced. The on-demand GPS download from Garmin is not: a request that would
-//! trigger it (no route in the stored details, a Garmin id, a summary advertising a polyline) is
-//! handed to the original.
+//! Both writes are reproduced, and so is the on-demand GPS download from Garmin (`refetch_route`, through the
+//! Garmin sidecar; the request is no longer handed to the original for it). Only the personal-record re-mine
+//! can still hand the request to the original (see `records::ensure_backfilled`).
 
 use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
@@ -392,6 +392,15 @@ fn feedback_tags(raw: Option<&str>) -> Result<Value, ApiError> {
     Ok(safe_json_loads(Some(raw)).unwrap_or(Value::Null))
 }
 
+/// The try-block of the on-demand GPS backfill (`routers/activities.py:104`): the activity's details with the
+/// polyline from Garmin, and the route parsed from them. `None` for every failure (the original logs it and goes on).
+async fn refetch_route(state: &AppState, garmin_id: i64) -> Option<(Value, Value)> {
+    let client = crate::garmin::account::get_garmin_client(state, None).await.ok()?;
+    let fresh = client.get_activity_details(&json!(garmin_id)).await.ok()?;
+    let route = parse_activity_route(&fresh).ok()??;
+    Some((fresh, route))
+}
+
 pub async fn detail(
     State(state): State<AppState>,
     user: CurrentUser,
@@ -414,22 +423,32 @@ pub async fn detail(
     let hr_zones = safe_json_loads(get_s(&row, "hr_zones_json")?.as_deref());
     let weather = safe_json_loads(get_s(&row, "weather_json")?.as_deref());
     let power_zones = safe_json_loads(get_s(&row, "power_zones_json")?.as_deref());
-    let laps = safe_json_loads(get_s(&row, "laps_json")?.as_deref());
-    let route = match &laps {
+    let mut laps = safe_json_loads(get_s(&row, "laps_json")?.as_deref());
+    let mut route = match &laps {
         Some(l) => parse_activity_route(l).map_err(ApiError::Internal)?,
         None => None,
     };
 
-    // On-demand GPS backfill needs Garmin: leave that request to the original.
-    if route.is_none() && get_i(&row, "garmin_id")?.is_some_and(|g| g != 0) {
+    // On-demand GPS backfill: activities synced before route support lack the polyline. When the summary
+    // advertises one, the details are fetched again from Garmin (the bootstrap client, like the original) and
+    // cached back into laps_json. Any failure is swallowed (`except Exception: logger.debug`).
+    if route.is_none()
+        && let Some(garmin_id) = get_i(&row, "garmin_id")?.filter(|g| *g != 0)
+    {
         let summary = safe_json_loads(get_s(&row, "raw_json")?.as_deref()).filter(truthy);
         let advertises_polyline = match &summary {
             None => false,
             Some(Value::Object(o)) => o.get("hasPolyline").is_some_and(truthy),
             Some(_) => return fail("raw_json is not a dict"),
         };
-        if advertises_polyline {
-            return Ok(original::proxy(State(state.original.clone()), req).await);
+        if advertises_polyline && let Some((fresh, refreshed)) = refetch_route(&state, garmin_id).await {
+            sqlx::query("UPDATE activities SET laps_json = ? WHERE id = ?")
+                .bind(crate::garmin::parse::dumps(&fresh))
+                .bind(id)
+                .execute(&state.db)
+                .await?;
+            laps = Some(fresh);
+            route = Some(refreshed);
         }
     }
 

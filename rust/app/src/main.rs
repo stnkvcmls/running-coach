@@ -8,6 +8,8 @@ mod fmt;
 mod garmin;
 mod original;
 mod pyb64;
+mod pyfloat;
+mod pyquery;
 mod routes;
 mod scheduler;
 mod state;

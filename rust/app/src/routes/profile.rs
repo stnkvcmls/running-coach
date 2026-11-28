@@ -1,14 +1,14 @@
 //! AI config writes, athlete profile and zone configs (`app/routers/settings.py`).
 //!
-//! Not ported here: `GET /health-detail` (its canary status is in-memory state of whichever
-//! process runs the Garmin sync, which is not this one: it stays with the original), the
-//! Garmin credential routes and the threshold estimates.
+//! Threshold estimates live in `threshold.rs`. Not ported here: `GET /health-detail` and the Garmin
+//! credential routes (see `routes/garmin.rs`).
 //!
 //! Request bodies follow FastAPI/pydantic exactly (see `pybody`); a body this module cannot
 //! judge byte for byte (a NaN, an odd numeric string, a non-JSON content type, ...) is handed
 //! to the original untouched, before anything is written, so its answer stands.
 
 mod pybody;
+mod threshold;
 
 use axum::body::{Body, Bytes};
 use axum::extract::{Request, State};
@@ -20,7 +20,8 @@ use chrono::{Datelike, NaiveDate, TimeZone};
 use sqlx::sqlite::SqliteArguments;
 use sqlx::{Row, SqlitePool};
 
-use self::pybody::{Delegate, J, Kind, Loaded, Loc, PyError, Spec, Val, V};
+use self::pybody::{Delegate, Kind, Loaded, Loc, PyError, Spec, Val, V};
+use super::pyval::PyVal;
 use super::account::ai_config_body;
 use super::or_original;
 use crate::config::Settings;
@@ -37,6 +38,8 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v1/ai-config", ai_config_post())
         .route("/api/v1/athlete-profile", or_original(get(get_profile).post(set_profile)))
         .route("/api/v1/zones", or_original(get(get_zones).put(put_zones)))
+        .route("/api/v1/threshold-estimate", or_original(get(threshold::get_estimate)))
+        .route("/api/v1/threshold-estimate/apply", or_original(post(threshold::apply_estimate)))
 }
 
 /// `GET /ai-config` lives in `account`, whose route already carries the proxy fallback, and axum
@@ -61,7 +64,7 @@ fn unprocessable(errors: &[PyError]) -> Response {
 /// A body FastAPI would hand to pydantic as JSON, with the request kept in case it must go to
 /// the original after all.
 struct Incoming {
-    json: J,
+    json: PyVal,
     parts: Parts,
     bytes: Bytes,
 }
@@ -97,7 +100,8 @@ async fn incoming(state: &AppState, req: Request) -> Result<Incoming, Box<Respon
     match pybody::loads(&bytes) {
         Err(Delegate) => Err(Box::new(hand_over(state, parts, bytes).await)),
         Ok(Loaded::Invalid { pos, msg }) => Err(Box::new(reply(StatusCode::UNPROCESSABLE_ENTITY, PyError::json_invalid(pos, msg)))),
-        Ok(Loaded::Json(J::Null)) => Err(Box::new(unprocessable(&[PyError::body_missing()]))),
+        Ok(Loaded::BadBody) => Err(Box::new(ApiError::bad_request("There was an error parsing the body").into_response())),
+        Ok(Loaded::Json(PyVal::Null)) => Err(Box::new(unprocessable(&[PyError::body_missing()]))),
         Ok(Loaded::Json(json)) => Ok(Incoming { json, parts, bytes }),
     }
 }
@@ -533,7 +537,7 @@ fn named_float(val: &Option<Val>) -> Option<Option<f64>> {
 }
 
 /// `ZoneConfigBulkUpdate`: the updates, or pydantic's errors.
-fn parse_zone_updates(json: &J) -> V<Result<Vec<ZoneUpdate>, Vec<PyError>>> {
+fn parse_zone_updates(json: &PyVal) -> V<Result<Vec<ZoneUpdate>, Vec<PyError>>> {
     let mut errors = Vec::new();
     let mut updates = Vec::new();
     let loc = body_loc();

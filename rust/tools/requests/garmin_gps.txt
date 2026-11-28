@@ -1,0 +1,60 @@
+# GET /activities/{id}: the on-demand GPS re-fetch (routers/activities.py:98), Rust + Garmin sidecar vs in-process garminconnect.
+# Scenario gps (rust/tools/garmin_fake/gen_gps.py). Run: compare_garmin.py rust/tools/requests/garmin_gps.txt --scenario gps
+# (also with --no-user, and --scenario auth_fail: every re-fetch fails at the login, swallowed).
+SQL UPDATE activities SET garmin_id = 9100000001, raw_json = '{"hasPolyline": true, "n": 1}' WHERE id = 1
+SQL UPDATE activities SET garmin_id = 9100000002, raw_json = '{"hasPolyline": true, "n": 2}' WHERE id = 2
+SQL UPDATE activities SET garmin_id = 9100000003, raw_json = '{"hasPolyline": true, "n": 3}' WHERE id = 3
+SQL UPDATE activities SET garmin_id = 9100000004, raw_json = '{"hasPolyline": true, "n": 4}' WHERE id = 4
+SQL UPDATE activities SET garmin_id = 9100000005, raw_json = '{"hasPolyline": true, "n": 5}' WHERE id = 5
+SQL UPDATE activities SET garmin_id = 9100000006, raw_json = '{"hasPolyline": true, "n": 6}' WHERE id = 6
+SQL UPDATE activities SET garmin_id = 9100000007, raw_json = '{"hasPolyline": true, "n": 7}' WHERE id = 7
+SQL UPDATE activities SET garmin_id = 9100000008, raw_json = '{"hasPolyline": true, "n": 8}' WHERE id = 8
+SQL UPDATE activities SET garmin_id = 9100000009, raw_json = '{"hasPolyline": true, "n": 9}' WHERE id = 9
+SQL UPDATE activities SET garmin_id = 9100000010, raw_json = '{"hasPolyline": true, "n": 10}' WHERE id = 10
+SQL UPDATE activities SET garmin_id = 9100000011, raw_json = '{"hasPolyline": true, "n": 11}' WHERE id = 11
+SQL UPDATE activities SET garmin_id = 9100000012, raw_json = '{"hasPolyline": true, "n": 12}' WHERE id = 12
+SQL UPDATE activities SET garmin_id = 9100000013, raw_json = '{"hasPolyline": true, "n": 13}' WHERE id = 13
+SQL UPDATE activities SET garmin_id = 9100000099, raw_json = '{"hasPolyline": true}' WHERE id = 14
+SQL UPDATE activities SET garmin_id = 9100000101, raw_json = '{"hasPolyline": false}' WHERE id = 15
+SQL UPDATE activities SET garmin_id = 9100000102, raw_json = '{"hasPolyline": 1}' WHERE id = 16
+SQL UPDATE activities SET garmin_id = 9100000103, raw_json = NULL WHERE id = 17
+SQL UPDATE activities SET garmin_id = 9100000104, raw_json = '{"hasPolyline": "yes"}' WHERE id = 18
+SQL UPDATE activities SET garmin_id = 9100000105, raw_json = '[1]' WHERE id = 19
+SQL UPDATE activities SET garmin_id = 0, raw_json = '{"hasPolyline": true}' WHERE id = 20
+SQL UPDATE activities SET garmin_id = 9100000106, raw_json = '{"hasPolyline": 0}' WHERE id = 21
+SQL UPDATE activities SET garmin_id = 9100000107, raw_json = '{}' WHERE id = 22
+# an activity that has streams but no GPS columns and advertises a polyline: the fresh details replace its laps_json
+SQL UPDATE activities SET garmin_id = 9100000014, raw_json = '{"hasPolyline": true}' WHERE id = 807
+GET /api/v1/activities/1
+GET /api/v1/activities/2
+GET /api/v1/activities/3
+GET /api/v1/activities/4
+GET /api/v1/activities/5
+GET /api/v1/activities/6
+GET /api/v1/activities/7
+GET /api/v1/activities/8
+GET /api/v1/activities/9
+GET /api/v1/activities/10
+GET /api/v1/activities/11
+GET /api/v1/activities/12
+GET /api/v1/activities/13
+GET /api/v1/activities/14
+GET /api/v1/activities/15
+GET /api/v1/activities/16
+GET /api/v1/activities/17
+GET /api/v1/activities/18
+GET /api/v1/activities/19
+GET /api/v1/activities/20
+GET /api/v1/activities/21
+GET /api/v1/activities/22
+GET /api/v1/activities/807
+# second opens: a stored route is not fetched again, a failure is tried again (7 answers on its second call)
+GET /api/v1/activities/1
+GET /api/v1/activities/2
+GET /api/v1/activities/3
+GET /api/v1/activities/7
+GET /api/v1/activities/8
+GET /api/v1/activities/12
+GET /api/v1/activities/807
+GET /api/v1/activities/7
+GET /api/v1/activities?limit=5

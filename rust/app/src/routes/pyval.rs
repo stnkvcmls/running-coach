@@ -71,10 +71,12 @@ pub enum ParseFail {
 }
 
 const MAX_DEPTH: usize = 150;
-const MAX_INT_DIGITS: usize = 4300;
+use crate::pyquery::MAX_INT_DIGITS;
+pub use crate::pyquery::{BigInt, IntFail, parse_int_str, parse_query, percent_decode, query_last};
 
 struct Scanner<'a> {
     s: &'a [char],
+    max_depth: usize,
     /// A `\uD800`-style lone surrogate was seen (a Python str holds it; a Rust String cannot).
     surrogate: bool,
 }
@@ -263,7 +265,7 @@ impl Scanner<'_> {
 
     /// `_parse_object_unicode`, `idx` just after the `{`.
     fn object(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
-        if depth > MAX_DEPTH {
+        if depth > self.max_depth {
             return Err(ParseFail::TooDeep);
         }
         let mut idx = self.skip_ws(idx);
@@ -299,7 +301,7 @@ impl Scanner<'_> {
 
     /// `_parse_array_unicode`, `idx` just after the `[`.
     fn array(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
-        if depth > MAX_DEPTH {
+        if depth > self.max_depth {
             return Err(ParseFail::TooDeep);
         }
         let mut idx = self.skip_ws(idx);
@@ -324,8 +326,30 @@ impl Scanner<'_> {
 
 /// `json.loads(text)`; the flag says a lone surrogate was decoded (see `Scanner::surrogate`).
 pub fn parse(text: &str) -> Result<(PyVal, bool), ParseFail> {
+    parse_with_depth(text, MAX_DEPTH)
+}
+
+/// `json.loads(text)` with the nesting limit the caller wants (CPython fails near its recursion limit).
+///
+/// The scanner recurses once per nesting level (a couple of KB of stack each), so a thread's own stack only takes
+/// `MAX_DEPTH` levels. A document nested deeper than that (and no deeper than `max_depth`) is scanned again on a
+/// thread with a stack of its own; the common case never pays for it.
+pub fn parse_with_depth(text: &str, max_depth: usize) -> Result<(PyVal, bool), ParseFail> {
+    let first = scan(text, max_depth.min(MAX_DEPTH));
+    if max_depth <= MAX_DEPTH || !matches!(first, Err(ParseFail::TooDeep)) {
+        return first;
+    }
+    std::thread::scope(|s| {
+        std::thread::Builder::new()
+            .stack_size(256 << 20)
+            .spawn_scoped(s, || scan(text, max_depth))
+            .map_or(Err(ParseFail::TooDeep), |h| h.join().unwrap_or(Err(ParseFail::TooDeep)))
+    })
+}
+
+fn scan(text: &str, max_depth: usize) -> Result<(PyVal, bool), ParseFail> {
     let chars: Vec<char> = text.chars().collect();
-    let mut scanner = Scanner { s: &chars, surrogate: false };
+    let mut scanner = Scanner { s: &chars, max_depth, surrogate: false };
     let start = scanner.skip_ws(0);
     let (val, end) = scanner.value(start, 0)?;
     let end = scanner.skip_ws(end);
@@ -338,32 +362,8 @@ pub fn parse(text: &str) -> Result<(PyVal, bool), ParseFail> {
 // ---------------------------------------------------------------------------------------------
 // Output: Python's `json.dumps(..., ensure_ascii=False, separators=(",", ":"), allow_nan=False)`.
 
-/// `repr(float)`.
-pub fn float_repr(x: f64) -> String {
-    if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
-    }
-    let sci = format!("{:e}", x.abs());
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let decpt = exp + 1;
-    let sign = if x < 0.0 { "-" } else { "" };
-    let n = digits.len() as i32;
-    let body = if decpt <= -4 || decpt > 16 {
-        let (first, rest) = digits.split_at(1);
-        let point = if rest.is_empty() { String::new() } else { format!(".{rest}") };
-        format!("{first}{point}e{}{:02}", if exp < 0 { '-' } else { '+' }, exp.abs())
-    } else if decpt <= 0 {
-        format!("0.{}{digits}", "0".repeat((-decpt) as usize))
-    } else if decpt >= n {
-        format!("{digits}{}.0", "0".repeat((decpt - n) as usize))
-    } else {
-        let (int, frac) = digits.split_at(decpt as usize);
-        format!("{int}.{frac}")
-    };
-    format!("{sign}{body}")
-}
+/// `repr(float)` (the shared copy: `crate::pyfloat`).
+pub use crate::pyfloat::repr as float_repr;
 
 /// A response value as JSON text; `Err` for NaN/Infinity (`allow_nan=False` -> a 500).
 pub fn dumps(v: &PyVal, out: &mut String) -> Result<(), ()> {
@@ -474,7 +474,7 @@ pub enum ReqBody {
 
 
 /// `email.message` view of a content type: is it `application/json` or `application/*+json`?
-fn is_json_type(value: &str) -> bool {
+pub fn is_json_type(value: &str) -> bool {
     let essence = value.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     match essence.split_once('/') {
         Some(("application", sub)) => sub == "json" || sub.ends_with("+json"),
@@ -486,22 +486,59 @@ fn bad_body() -> Fail {
     Fail::Reply(Box::new(ApiError::bad_request("There was an error parsing the body").into_response()))
 }
 
-/// The bytes `json.loads` would decode as UTF-8, or why not. UTF-16/32 (BOM or NUL pattern) and
-/// surrogate-bearing UTF-8 (`surrogatepass`) are left to the original.
-fn decode_json_bytes(bytes: &[u8]) -> Result<&str, Fail> {
+/// A request body's bytes read the way `json.loads` reads them; each caller decides what an outcome becomes.
+#[derive(Debug, PartialEq)]
+pub enum Decoded {
+    /// The value (a JSON `null` included).
+    Json(PyVal),
+    /// `json.JSONDecodeError`.
+    Invalid(JsonError),
+    /// Not decodable at all (invalid UTF-8, an int over 4300 digits): FastAPI's 400 "There was an error parsing the body".
+    BadBody,
+    /// Only the original can judge it: UTF-16/32, lone surrogates, nesting deeper than this port follows.
+    Delegate,
+}
+
+/// `json.loads(bytes)` as Starlette's `request.json()` runs it. UTF-16/32 (BOM or NUL pattern) and surrogate-bearing
+/// UTF-8 (`surrogatepass`) are left to the original; a UTF-8 BOM is skipped like Python's `utf-8-sig` detection.
+pub fn decode_json(bytes: &[u8]) -> Decoded {
     let utf16_32_bom = bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) || bytes.starts_with(&[0, 0, 0xFE, 0xFF]);
     let nul_pattern = match bytes {
         [a, b, _, _, ..] | [a, b] => *a == 0 || *b == 0,
         _ => false,
     };
     if utf16_32_bom || nul_pattern {
-        return Err(Fail::Delegate);
+        return Decoded::Delegate;
     }
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
-    match std::str::from_utf8(bytes) {
-        Ok(text) => Ok(text),
-        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => Err(Fail::Delegate),
-        Err(_) => Err(bad_body()),
+    let text = match std::str::from_utf8(bytes) {
+        Ok(text) => text,
+        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => return Decoded::Delegate,
+        Err(_) => return Decoded::BadBody,
+    };
+    match parse(text) {
+        Ok((_, true)) | Err(ParseFail::TooDeep) => Decoded::Delegate,
+        Ok((val, false)) => Decoded::Json(val),
+        Err(ParseFail::IntTooLong) => Decoded::BadBody,
+        Err(ParseFail::Json(e)) => Decoded::Invalid(e),
+    }
+}
+
+/// The 422 body FastAPI answers for a body that is not JSON (`json.JSONDecodeError` at character `pos`).
+pub fn json_invalid_detail(pos: usize, msg: &str) -> String {
+    format!(
+        r#"{{"detail":[{{"type":"json_invalid","loc":["body",{pos}],"msg":"JSON decode error","input":{{}},"ctx":{{"error":{}}}}}]}}"#,
+        serde_json::to_string(msg).unwrap_or_default()
+    )
+}
+
+/// Does the value hold a NaN or an infinity (which Python keeps and a response cannot print)?
+pub fn has_non_finite(v: &PyVal) -> bool {
+    match v {
+        PyVal::Float(f) => !f.is_finite(),
+        PyVal::List(items) => items.iter().any(has_non_finite),
+        PyVal::Dict(items) => items.iter().any(|(_, v)| has_non_finite(v)),
+        _ => false,
     }
 }
 
@@ -516,14 +553,13 @@ pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, Fail> {
             Fail::Api(ApiError::Internal("non-UTF-8 body echoed in a validation error".into()))
         })?));
     }
-    let text = decode_json_bytes(bytes)?;
-    match parse(text) {
-        Ok((_, true)) | Err(ParseFail::TooDeep) => Err(Fail::Delegate),
+    match decode_json(bytes) {
+        Decoded::Delegate => Err(Fail::Delegate),
+        Decoded::BadBody => Err(bad_body()),
         // `null` is not Undefined to FastAPI, but a None body counts as absent for a required parameter.
-        Ok((PyVal::Null, false)) => Ok(ReqBody::Missing),
-        Ok((val, false)) => Ok(ReqBody::Json(val)),
-        Err(ParseFail::IntTooLong) => Err(bad_body()),
-        Err(ParseFail::Json(JsonError { msg, pos })) => {
+        Decoded::Json(PyVal::Null) => Ok(ReqBody::Missing),
+        Decoded::Json(val) => Ok(ReqBody::Json(val)),
+        Decoded::Invalid(JsonError { msg, pos }) => {
             let mut e = VErr::new("json_invalid", &[key("body"), Loc::Pos(pos)], "JSON decode error", PyVal::Dict(vec![]));
             e.ctx = Some(format!("{{\"error\":{}}}", serde_json::to_string(msg).unwrap_or_default()));
             Err(invalid(&[e]))
@@ -626,63 +662,6 @@ pub fn v_bool(v: &PyVal, at: &[Loc]) -> Result<bool, VErr> {
 // ---------------------------------------------------------------------------------------------
 // Path and query values.
 
-/// A parsed pydantic lax `int` from text: sign and canonical digits (any size).
-#[derive(Debug, PartialEq)]
-pub struct BigInt {
-    pub negative: bool,
-    pub digits: String,
-}
-
-impl BigInt {
-    pub fn to_i64(&self) -> Option<i64> {
-        let text = if self.negative { format!("-{}", self.digits) } else { self.digits.clone() };
-        text.parse().ok()
-    }
-
-    /// Compare with a small integer.
-    pub fn cmp_i64(&self, other: i64) -> std::cmp::Ordering {
-        match self.to_i64() {
-            Some(v) => v.cmp(&other),
-            None if self.negative => std::cmp::Ordering::Less,
-            None => std::cmp::Ordering::Greater,
-        }
-    }
-}
-
-pub enum IntFail {
-    Parsing,
-    TooLong,
-}
-
-/// pydantic-core lax `int` from a str: trimmed, optional sign, digits with single underscores
-/// between them, optionally `.` and only zeros (`"1.0"`); no exponent, no other digits.
-pub fn parse_int_str(raw: &str) -> Result<BigInt, IntFail> {
-    let s = raw.trim();
-    if s.len() > MAX_INT_DIGITS {
-        return Err(IntFail::TooLong);
-    }
-    let (negative, rest) = match s.as_bytes().first() {
-        Some(b'-') => (true, &s[1..]),
-        Some(b'+') => (false, &s[1..]),
-        _ => (false, s),
-    };
-    let (int_part, frac) = match rest.split_once('.') {
-        Some((i, f)) => (i, Some(f)),
-        None => (rest, None),
-    };
-    if frac.is_some_and(|f| f.is_empty() || !f.bytes().all(|b| b == b'0')) {
-        return Err(IntFail::Parsing);
-    }
-    let groups: Vec<&str> = int_part.split('_').collect();
-    if groups.iter().any(|g| g.is_empty() || !g.bytes().all(|b| b.is_ascii_digit())) {
-        return Err(IntFail::Parsing);
-    }
-    let joined: String = groups.concat();
-    let trimmed = joined.trim_start_matches('0');
-    let digits = if trimmed.is_empty() { "0".to_string() } else { trimmed.to_string() };
-    Ok(BigInt { negative: negative && digits != "0", digits })
-}
-
 /// The `int_parsing` / `int_parsing_size` error for a path or query value.
 pub fn int_error(fail: &IntFail, loc: &[Loc], raw: &str) -> VErr {
     match fail {
@@ -715,30 +694,6 @@ pub fn int_bound_errors(value: &BigInt, ge: i64, le: i64, loc: &[Loc], raw: &str
         return Some(e);
     }
     None
-}
-
-fn percent_decode(raw: &str, plus_is_space: bool) -> String {
-    let bytes = raw.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'%' if i + 2 < bytes.len() && bytes[i + 1].is_ascii_hexdigit() && bytes[i + 2].is_ascii_hexdigit() => {
-                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("00");
-                out.push(u8::from_str_radix(hex, 16).unwrap_or(0));
-                i += 3;
-            }
-            b'+' if plus_is_space => {
-                out.push(b' ');
-                i += 1;
-            }
-            b => {
-                out.push(b);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// A path segment as Starlette hands it to the endpoint (percent-decoded, bad UTF-8 replaced).

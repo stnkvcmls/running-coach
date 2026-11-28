@@ -9,3 +9,9 @@ pub mod fmt;
 /// The coach prompt context port (`app/coach/context.py`).
 #[path = "coach/context.rs"]
 pub mod context;
+
+/// Python `repr(float)`, the one copy (routes, prompts and the context port all use it).
+pub mod pyfloat;
+
+/// Lax int / query-string parsing, the shared copy (see `routes/pyval.rs`).
+pub mod pyquery;
