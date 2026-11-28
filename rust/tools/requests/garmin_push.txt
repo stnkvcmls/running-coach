@@ -1,0 +1,6 @@
+# Pushes against the push_* failure scenarios (upload 500 / no workoutId / a list / scheduling refused).
+POST /api/v1/training-plan/days/1/push-to-garmin
+POST /api/v1/training-plan/days/2/push-to-garmin
+POST /api/v1/races/76/pacing/push {"target_time_sec": 12600}
+POST /api/v1/races/74/pacing/push {}
+GET /api/v1/health-detail

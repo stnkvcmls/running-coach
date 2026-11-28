@@ -519,38 +519,6 @@ pub async fn personal_records_body(state: &AppState, user_id: i64, days: i64) ->
     }))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn labels_and_values_format_like_python() {
-        assert_eq!(format_duration_label(30), "30-sec");
-        assert_eq!(format_duration_label(1200), "20-min");
-        assert_eq!(format_duration_label(90), "1.5-min");
-        assert_eq!(format_pace_from_speed(Some(3.0)), "5:33/km");
-        assert_eq!(format_pace_from_speed(Some(0.0)), "n/a");
-        assert_eq!(format_pace_from_speed(None), "n/a");
-        assert_eq!(format_race_time(Some(5530.4)), "1:32:10");
-        assert_eq!(format_race_time(Some(59.5)), "1:00");
-        assert_eq!(format_race_time(Some(0.5)), "0:00");
-    }
-
-    #[test]
-    fn a_faster_effort_beats_the_state_in_stored_order() {
-        let mut state = BestState::default();
-        let at = NaiveDateTime::default();
-        let json1 = r#"{"power":{"5":300.0,"15":280.0},"gap_speed":{},"distance_efforts":{"5K":1500.0}}"#;
-        let first = check_and_record(1, Some("running"), at, Some(json1), &mut state).ok().unwrap_or_default();
-        assert_eq!(first.len(), 3);
-        assert_eq!(first[0].duration_sec, Some(5));
-        let json2 = r#"{"power":{"5":290.0,"15":290.0},"distance_efforts":{"5K":1400.0}}"#;
-        let second = check_and_record(2, Some("running"), at, Some(json2), &mut state).ok().unwrap_or_default();
-        assert_eq!(second.iter().map(|r| (r.duration_sec, r.previous_value)).collect::<Vec<_>>(), vec![(Some(15), Some(280.0)), (None, Some(1500.0))]);
-        assert!(check_and_record(3, Some("cycling"), at, Some(json2), &mut state).ok().unwrap_or_default().is_empty());
-    }
-}
-
 // ---- the Garmin sync's view (`crate::garmin::sync`) ---------------------------------------------------------------
 
 /// `records._accumulate`: fold a stored activity into the running bests without generating records.
@@ -589,4 +557,36 @@ pub(crate) fn check(
 /// `records.rebuild_personal_records`.
 pub(crate) async fn rebuild(state: &AppState, user_id: i64) -> Result<(), String> {
     rebuild_personal_records(state, user_id).await.map_err(|e| format!("{e:?}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn labels_and_values_format_like_python() {
+        assert_eq!(format_duration_label(30), "30-sec");
+        assert_eq!(format_duration_label(1200), "20-min");
+        assert_eq!(format_duration_label(90), "1.5-min");
+        assert_eq!(format_pace_from_speed(Some(3.0)), "5:33/km");
+        assert_eq!(format_pace_from_speed(Some(0.0)), "n/a");
+        assert_eq!(format_pace_from_speed(None), "n/a");
+        assert_eq!(format_race_time(Some(5530.4)), "1:32:10");
+        assert_eq!(format_race_time(Some(59.5)), "1:00");
+        assert_eq!(format_race_time(Some(0.5)), "0:00");
+    }
+
+    #[test]
+    fn a_faster_effort_beats_the_state_in_stored_order() {
+        let mut state = BestState::default();
+        let at = NaiveDateTime::default();
+        let json1 = r#"{"power":{"5":300.0,"15":280.0},"gap_speed":{},"distance_efforts":{"5K":1500.0}}"#;
+        let first = check_and_record(1, Some("running"), at, Some(json1), &mut state).ok().unwrap_or_default();
+        assert_eq!(first.len(), 3);
+        assert_eq!(first[0].duration_sec, Some(5));
+        let json2 = r#"{"power":{"5":290.0,"15":290.0},"distance_efforts":{"5K":1400.0}}"#;
+        let second = check_and_record(2, Some("running"), at, Some(json2), &mut state).ok().unwrap_or_default();
+        assert_eq!(second.iter().map(|r| (r.duration_sec, r.previous_value)).collect::<Vec<_>>(), vec![(Some(15), Some(280.0)), (None, Some(1500.0))]);
+        assert!(check_and_record(3, Some("cycling"), at, Some(json2), &mut state).ok().unwrap_or_default().is_empty());
+    }
 }

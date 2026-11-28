@@ -91,7 +91,9 @@ POST /v1/connect/start             {user_id, email, password, token_dir}
 POST /v1/connect/mfa               {user_id, code, token_dir}
      = connect_garmin_mfa: pop the stash (missing -> ValueError "No pending Garmin MFA login; restart the connect
        flow."; older than 300 s -> ValueError "MFA session expired; restart the connect flow."),
-       resume_login(None, code), dump, drop cached client.   -> {"ok":true,"result":{"status":"connected"}}
+       resume_login(None, code), dump, drop cached client. Returns the email/password the first step stashed
+       (Python stores them from the stash: `_finalize_connect(db, user, garmin, email, password)`).
+                                    -> {"ok":true,"result":{"status":"connected","email":str,"password":str}}
 GET  /v1/connect/pending?user_id=N -> {"ok":true,"result":{"mfa_pending":bool}}   (membership only, no purge, like Python)
 POST /v1/client/drop               {user_id} = pop the cached client AND the MFA stash (disconnect_garmin)
 ```

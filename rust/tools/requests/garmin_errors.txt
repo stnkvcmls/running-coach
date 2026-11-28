@@ -1,0 +1,21 @@
+# Failure handling against the `errors` scenario (and, for the hooks, the others): transient 500s/429s inside a sync,
+# non-JSON bodies, 204/empty days, a privacy-protected day. Both builds must stop, skip or swallow in the same places.
+HOOK sync_activities {"kwargs": {"user_id": 1}}
+HOOK sync_activities {"kwargs": {"user_id": 1}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-20"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-19"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-18"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-17"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-16"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-15"}}
+HOOK sync_athlete_profile {"kwargs": {"user_id": 1}}
+HOOK sync_calendar {"kwargs": {"user_id": 1}}
+HOOK sync_calendar {"kwargs": {"user_id": 1}}
+HOOK canary {"kwargs": {}}
+HOOK cooldown {"kwargs": {"user_id": 1}}
+HOOK run_activity_sync_for_user {"kwargs": {"user_id": 1, "include_calendar": true}}
+HOOK run_daily_sync_for_user {"kwargs": {"user_id": 1}}
+HOOK cooldown {"kwargs": {"user_id": 1}}
+HOOK nonsense {"kwargs": {}}
+GET /api/v1/health-detail
+GET /api/v1/garmin-credentials/status

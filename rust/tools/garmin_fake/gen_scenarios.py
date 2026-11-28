@@ -73,10 +73,13 @@ def full_from_row(r, s):
     return f
 
 
-def typed_list(run, walk):
-    out = [{"splitType": "RWD_RUN", "totalElapsedDuration": run}]
+def typed_list(run, walk, style="RWD"):
+    """Typed splits. Garmin's own names are RWD_RUN/RWD_WALK, which `_store_activity` (it looks for RUNNING / WALK)
+    only half recognises; the `plain` style spells RUNNING/WALKING so both branches are exercised."""
+    names = ("RUNNING", "WALKING") if style == "plain" else ("RWD_RUN", "RWD_WALK")
+    out = [{"splitType": names[0], "totalElapsedDuration": run}]
     if walk:
-        out.append({"splitType": "RWD_WALK", "totalElapsedDuration": walk})
+        out.append({"splitType": names[1], "totalElapsedDuration": walk})
     return out
 
 
@@ -101,7 +104,7 @@ def activity_payloads(rows):
         full = full_from_row(r, s)
         splits, zones, weather = j(r["splits_json"]), j(r["hr_zones_json"]), j(r["weather_json"])
         details = j(r["laps_json"])
-        typed = typed_list(float(r["run_time_sec"] or 0), float(r["walk_time_sec"] or 0)) if shape != "walk" else \
+        typed = typed_list(float(r["run_time_sec"] or 0), float(r["walk_time_sec"] or 0), "plain" if idx % 2 == 0 else "RWD") if shape != "walk" else \
             [{"splitType": "RWD_RUN", "totalElapsedDuration": 1500.5}, {"splitType": "RWD_WALK", "totalElapsedDuration": 240.0},
              {"splitType": "RWD_RUN", "totalElapsedDuration": 900.0}, {"splitType": "RWD_STAND", "totalElapsedDuration": 30.0}]
         gen = f"/activity-service/activity/{gid}"
@@ -216,12 +219,16 @@ def main():
             rule["respond"] = {"status": 429, "json": {"message": "Too Many Requests"}}
         if rule.get("path", "").endswith("9000000001/splits"):
             rule["respond"] = {"status": 200, "text": "<html>maintenance</html>"}
+    ok_day = {"status": 200, "json": dict(fix("garmin_daily_stats.json"), calendarDate="x"), "vary": {"date_fields": ["calendarDate"]}}
+    # One entry per request (get_stats and get_user_summary are two requests of one day): day 1 healthy, day 2's
+    # second request is a 429, day 3 answers empty, day 4 a 500, day 5 a privacy-protected day, then healthy again.
     daily_err = [{"path_re": r"/usersummary-service/usersummary/daily/.*", "params": {"calendarDate": "*"}, "sequence": [
-        {"status": 200, "json": dict(fix("garmin_daily_stats.json"), calendarDate="x"), "vary": {"date_fields": ["calendarDate"]}},
+        ok_day, ok_day, ok_day,
         {"status": 429, "json": {"message": "Too Many Requests"}},
         {"status": 200, "json": {}},
         {"status": 500, "text": "boom"},
         {"status": 200, "json": dict(fix("garmin_daily_stats.json"), calendarDate="x", privacyProtected=True)},
+        ok_day,
     ]}]
     cal_err = [{"path": "/calendar-service/year/2026/month/6", "respond": {"status": 429, "json": {"message": "Too Many Requests"}}}]
     scenario("errors", err_routes + err + daily_err + [r for r in daily_routes() if "usersummary" not in r["path_re"]] + profile_routes() + cal_err + calendar_routes() + push_routes())

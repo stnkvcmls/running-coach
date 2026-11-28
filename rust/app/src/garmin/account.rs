@@ -255,10 +255,11 @@ pub async fn seed_bootstrap_user(state: &AppState) -> Res<()> {
                 .execute(&state.db)
                 .await?
                 .last_insert_rowid();
-            if !s.garmin_password.is_empty() && crypto::is_configured(&s.encryption_key) {
-                if let Ok(token) = crypto::encrypt(&s.encryption_key, &s.garmin_password) {
-                    sqlx::query("UPDATE users SET garmin_password_encrypted = ? WHERE id = ?").bind(token).bind(id).execute(&state.db).await?;
-                }
+            if !s.garmin_password.is_empty()
+                && crypto::is_configured(&s.encryption_key)
+                && let Ok(token) = crypto::encrypt(&s.encryption_key, &s.garmin_password)
+            {
+                sqlx::query("UPDATE users SET garmin_password_encrypted = ? WHERE id = ?").bind(token).bind(id).execute(&state.db).await?;
             }
             id
         }

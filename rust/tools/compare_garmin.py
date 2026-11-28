@@ -106,6 +106,9 @@ def db_state(db: Path, fernet) -> dict:
                             v = "<undecryptable>"
                     else:
                         v = mask_text(v)
+                        if name == "sync_status" and r["key"] == "threshold_estimate":
+                            # a cached estimate whose `weight`s decay with the (pinned, ticking) clock: not Garmin data
+                            v = re.sub(r'"weight": [0-9.e-]+', '"weight": [t]', v)
                 d[c] = v
             rows.append(d)
         out[name] = rows
@@ -158,6 +161,7 @@ def main():
     ap.add_argument("--no-user", action="store_true", help="leave the seed user unconnected (no garmin_email)")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     ap.add_argument("--settle", type=float, default=1.0)
+    ap.add_argument("--trace", action="store_true", help="print every request with the original's answer")
     ap.add_argument("--keep", action="store_true", help="keep the temp dir (DBs, logs) and print its path")
     args = ap.parse_args()
 
@@ -220,6 +224,8 @@ def main():
             after = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             total += 1
             by_rust = after == before
+            if args.trace:
+                print(f"  {method} {target} {(payload or '')[:70]} -> {a[0]} {a[2][:160]!r}")
             rust_served += by_rust
             if args.mask_now:
                 a, b = cr.mask_now(a), cr.mask_now(b)

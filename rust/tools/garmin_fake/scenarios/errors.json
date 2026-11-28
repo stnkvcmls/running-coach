@@ -683,6 +683,52 @@
      }
     },
     {
+     "status": 200,
+     "json": {
+      "totalSteps": 9842,
+      "totalKilocalories": 2310,
+      "activeKilocalories": 680,
+      "restingHeartRate": 48,
+      "maxHeartRate": 172,
+      "averageStressLevel": 32,
+      "bodyBatteryHighestValue": 88,
+      "bodyBatteryLowestValue": 14,
+      "moderateIntensityMinutes": 22,
+      "vigorousIntensityMinutes": 18,
+      "floorsAscended": 9,
+      "floorsDescended": 8,
+      "calendarDate": "x"
+     },
+     "vary": {
+      "date_fields": [
+       "calendarDate"
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "totalSteps": 9842,
+      "totalKilocalories": 2310,
+      "activeKilocalories": 680,
+      "restingHeartRate": 48,
+      "maxHeartRate": 172,
+      "averageStressLevel": 32,
+      "bodyBatteryHighestValue": 88,
+      "bodyBatteryLowestValue": 14,
+      "moderateIntensityMinutes": 22,
+      "vigorousIntensityMinutes": 18,
+      "floorsAscended": 9,
+      "floorsDescended": 8,
+      "calendarDate": "x"
+     },
+     "vary": {
+      "date_fields": [
+       "calendarDate"
+      ]
+     }
+    },
+    {
      "status": 429,
      "json": {
       "message": "Too Many Requests"
@@ -713,6 +759,29 @@
       "floorsDescended": 8,
       "calendarDate": "x",
       "privacyProtected": true
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "totalSteps": 9842,
+      "totalKilocalories": 2310,
+      "activeKilocalories": 680,
+      "restingHeartRate": 48,
+      "maxHeartRate": 172,
+      "averageStressLevel": 32,
+      "bodyBatteryHighestValue": 88,
+      "bodyBatteryLowestValue": 14,
+      "moderateIntensityMinutes": 22,
+      "vigorousIntensityMinutes": 18,
+      "floorsAscended": 9,
+      "floorsDescended": 8,
+      "calendarDate": "x"
+     },
+     "vary": {
+      "date_fields": [
+       "calendarDate"
+      ]
      }
     }
    ]

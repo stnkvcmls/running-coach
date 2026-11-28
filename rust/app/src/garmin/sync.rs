@@ -429,10 +429,10 @@ async fn fetch_latest_weight(state: &AppState, client: &GarminClient<'_>) -> Opt
 /// `_fetch_garmin_profile_fields` (:891).
 async fn fetch_profile_fields(state: &AppState, client: &GarminClient<'_>) -> Res<Vec<(&'static str, Value)>> {
     let mut fields: Vec<(&'static str, Value)> = Vec::new();
-    if let Ok(name) = client.get_full_name().await {
-        if truthy(&name) {
-            fields.push(("name", name));
-        }
+    if let Ok(name) = client.get_full_name().await
+        && truthy(&name)
+    {
+        fields.push(("name", name));
     }
     let mut user_data = json!({});
     if let Ok(settings) = client.get_user_profile().await {
@@ -769,10 +769,10 @@ pub async fn sync_calendar(state: &AppState, user: Option<&GUser>) -> Res<usize>
                 }
             };
             let Some(detail) = detail.filter(truthy) else { continue };
-            if !evt.get("goal_time_sec").is_some_and(truthy) {
-                if let Some(goal) = parse::extract_goal_time(&detail)? {
-                    evt.insert("goal_time_sec".into(), json!(goal));
-                }
+            if !evt.get("goal_time_sec").is_some_and(truthy)
+                && let Some(goal) = parse::extract_goal_time(&detail)?
+            {
+                evt.insert("goal_time_sec".into(), json!(goal));
             }
             let customization = dget(&detail, "eventCustomization")?;
             let customization = if truthy(customization) { customization.clone() } else { json!({}) };
@@ -781,15 +781,15 @@ pub async fn sync_calendar(state: &AppState, user: Option<&GUser>) -> Res<usize>
             }
             let projected = dget(&customization, "projectedRaceTimeDurationSeconds")?.clone();
             let predicted = dget(&customization, "predictedRaceTimeDurationSeconds")?.clone();
-            if truthy(&projected) {
-                if let Some(p) = py_int(&projected) {
-                    evt.insert("projected_race_time_sec".into(), json!(p));
-                }
+            if truthy(&projected)
+                && let Some(p) = py_int(&projected)
+            {
+                evt.insert("projected_race_time_sec".into(), json!(p));
             }
-            if truthy(&predicted) {
-                if let Some(p) = py_int(&predicted) {
-                    evt.insert("predicted_race_time_sec".into(), json!(p));
-                }
+            if truthy(&predicted)
+                && let Some(p) = py_int(&predicted)
+            {
+                evt.insert("predicted_race_time_sec".into(), json!(p));
             }
             if let Value::Object(o) = &mut raw {
                 o.insert("_eventDetail".into(), detail);
