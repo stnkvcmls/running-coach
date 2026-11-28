@@ -32,7 +32,7 @@ MFA_TTL = 300  # seconds, `_MFA_TTL` in app/garmin_sync.py
 
 _clients: dict[int, Garmin] = {}
 _clients_lock = threading.Lock()
-_mfa: dict[int, tuple] = {}  # user id -> (Garmin, started_at)
+_mfa: dict[int, tuple] = {}  # user id -> (Garmin, email, password, started_at), like `_mfa_sessions`
 _mfa_lock = threading.Lock()
 
 ALLOWED = {
@@ -80,7 +80,7 @@ def _call(user_id: int, method: str, args: list, kwargs: dict):
 def _purge_mfa() -> None:
     now = time.time()
     with _mfa_lock:
-        for uid in [u for u, (_g, started) in _mfa.items() if now - started > MFA_TTL]:
+        for uid in [u for u, entry in _mfa.items() if now - entry[-1] > MFA_TTL]:
             _mfa.pop(uid, None)
 
 
@@ -99,7 +99,7 @@ def _connect_start(b: dict) -> dict:
     result, _ = garmin.login()  # no tokenstore: forces the credential login
     if result == "needs_mfa":
         with _mfa_lock:
-            _mfa[b["user_id"]] = (garmin, time.time())
+            _mfa[b["user_id"]] = (garmin, b["email"], b["password"], time.time())
         return {"ok": True, "result": {"status": "mfa_required"}}
     _finalize(b["user_id"], garmin, b["token_dir"])
     return {"ok": True, "result": {"status": "connected"}}
@@ -110,12 +110,12 @@ def _connect_mfa(b: dict) -> dict:
         entry = _mfa.pop(b["user_id"], None)
     if entry is None:
         raise ValueError("No pending Garmin MFA login; restart the connect flow.")
-    garmin, started = entry
+    garmin, email, password, started = entry
     if time.time() - started > MFA_TTL:
         raise ValueError("MFA session expired; restart the connect flow.")
     garmin.resume_login(None, b["code"])  # client_state is held on the client instance
     _finalize(b["user_id"], garmin, b["token_dir"])
-    return {"ok": True, "result": {"status": "connected"}}
+    return {"ok": True, "result": {"status": "connected", "email": email, "password": password}}
 
 
 def _drop(b: dict) -> dict:

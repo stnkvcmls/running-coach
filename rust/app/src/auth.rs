@@ -534,7 +534,9 @@ fn takes_json_body(method: &axum::http::Method, path: &str) -> bool {
     let segments: Vec<&str> = path.trim_start_matches('/').split('/').collect();
     matches!(
         (method, segments.as_slice()),
-        (&Method::POST, ["api", "v1", "daily-checkin" | "ai-config" | "athlete-profile" | "coach-memory" | "push-subscriptions"])
+        (&Method::POST, ["api", "v1", "daily-checkin" | "ai-config" | "athlete-profile" | "coach-memory" | "push-subscriptions" | "garmin-credentials"])
+            | (&Method::POST, ["api", "v1", "garmin-credentials", "mfa"])
+            | (&Method::POST, ["api", "v1", "races", _, "pacing", "push"])
             | (&Method::PUT, ["api", "v1", "zones" | "notification-preferences"])
             | (&Method::DELETE, ["api", "v1", "push-subscriptions"])
             | (&Method::PUT, ["api", "v1", "coach-memory", _])

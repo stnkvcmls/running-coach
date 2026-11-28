@@ -5,6 +5,7 @@ mod config;
 mod crypto;
 mod error;
 mod fmt;
+mod garmin;
 mod original;
 mod pyb64;
 mod routes;
@@ -23,7 +24,7 @@ async fn main() {
     clock::init();
     let original = original::Original::start().await;
     let state = state::AppState::new(original.clone(), config::Settings::from_env());
-    let app = units::router(&state).with_state(state);
+    let app = units::router(&state).with_state(state.clone());
     let port = std::env::var("PORT")
         .ok()
         .and_then(|p| p.parse().ok())
@@ -39,4 +40,5 @@ async fn main() {
         .await
         .expect("serving");
     original.stop();
+    state.garmin.stop();
 }

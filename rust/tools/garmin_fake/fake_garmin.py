@@ -81,7 +81,8 @@ def _load_file(rel: str):
 def _resolve_json(value):
     if isinstance(value, dict) and set(value) == {"$file"}:
         return _load_file(value["$file"])
-    return value
+    # A fresh copy every time, like a freshly decoded response: callers (and `vary`) must not share or mutate the scenario.
+    return json.loads(json.dumps(value))
 
 
 def _date_token(path: str, params: dict) -> str:

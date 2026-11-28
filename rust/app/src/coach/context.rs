@@ -26,6 +26,8 @@ mod activity;
 mod intensity;
 #[path = "context/load.rs"]
 mod load;
+/// `training_load.is_run` for code outside the prompt context (the Garmin sync).
+pub(crate) use load::is_run as training_load_is_run;
 #[path = "context/model.rs"]
 mod model;
 #[path = "context/profile.rs"]

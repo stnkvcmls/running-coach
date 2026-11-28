@@ -14,6 +14,17 @@ pub struct Settings {
     pub auth_enabled: bool,
     pub dev_user_email: String,
     pub garmin_email: String,
+    /// `GARMIN_PASSWORD`: the env fallback of a user with no stored encrypted password (`_user_credentials`).
+    pub garmin_password: String,
+    /// `GARMIN_TOKEN_DIR`: root of the per-user token dirs `{root}/{user_id}/` (kept by the sidecar).
+    pub garmin_token_dir: String,
+    /// `DAILY_SYNC_WINDOW_DAYS`: days (today and the previous ones) the daily sync refreshes.
+    pub daily_sync_window_days: i64,
+    /// `AUTO_ANALYZE_ACTIVITIES`: enqueue AI analysis for newly synced recent runs.
+    pub auto_analyze_activities: bool,
+    /// `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`: Web Push is configured when both are set (Rust cannot push yet).
+    pub vapid_public_key: String,
+    pub vapid_private_key: String,
     pub timezone: String,
     pub anthropic_api_key: String,
     pub gemini_api_key: String,
@@ -80,6 +91,12 @@ impl Settings {
             auth_enabled: env("AUTH_ENABLED").and_then(|v| parse_bool(&v)).unwrap_or(false),
             dev_user_email: env("DEV_USER_EMAIL").unwrap_or_default(),
             garmin_email: env("GARMIN_EMAIL").unwrap_or_default(),
+            garmin_password: env("GARMIN_PASSWORD").unwrap_or_default(),
+            garmin_token_dir: env("GARMIN_TOKEN_DIR").unwrap_or_else(|| "/data/garmin_tokens".to_string()),
+            daily_sync_window_days: env("DAILY_SYNC_WINDOW_DAYS").and_then(|v| v.trim().parse().ok()).unwrap_or(3),
+            auto_analyze_activities: env("AUTO_ANALYZE_ACTIVITIES").and_then(|v| parse_bool(&v)).unwrap_or(true),
+            vapid_public_key: env("VAPID_PUBLIC_KEY").unwrap_or_default(),
+            vapid_private_key: env("VAPID_PRIVATE_KEY").unwrap_or_default(),
             timezone: env("TIMEZONE").unwrap_or_else(|| "UTC".to_string()),
             anthropic_api_key: env("ANTHROPIC_API_KEY").unwrap_or_default(),
             gemini_api_key: env("GEMINI_API_KEY").unwrap_or_default(),
