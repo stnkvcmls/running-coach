@@ -1,0 +1,9 @@
+{
+ "splitSummaries": [
+  {
+   "splitType": "INTERVAL_ACTIVE",
+   "noOfSplits": 6,
+   "distance": 4800.0
+  }
+ ]
+}

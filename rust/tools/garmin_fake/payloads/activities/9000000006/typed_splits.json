@@ -1,0 +1,18 @@
+[
+ {
+  "splitType": "RWD_RUN",
+  "totalElapsedDuration": 1500.5
+ },
+ {
+  "splitType": "RWD_WALK",
+  "totalElapsedDuration": 240.0
+ },
+ {
+  "splitType": "RWD_RUN",
+  "totalElapsedDuration": 900.0
+ },
+ {
+  "splitType": "RWD_STAND",
+  "totalElapsedDuration": 30.0
+ }
+]

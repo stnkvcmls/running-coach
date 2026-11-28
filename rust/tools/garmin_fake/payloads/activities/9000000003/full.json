@@ -1,0 +1,68 @@
+{
+ "activityId": 9000000003,
+ "activityName": "Treadmill Easy",
+ "startTimeLocal": "2026-06-21 08:30:00",
+ "activityType": {
+  "typeId": 1,
+  "typeKey": "treadmill_running",
+  "parentTypeId": 17
+ },
+ "duration": 3407.7,
+ "distance": 9770.0,
+ "averageHR": 140,
+ "maxHR": 152,
+ "calories": 635.0,
+ "elevationGain": 203.9,
+ "elevationLoss": 161.7,
+ "averageRunningCadenceInStepsPerMinute": 180.0,
+ "avgStrideLength": 123.0,
+ "aerobicTrainingEffect": 2.1,
+ "anaerobicTrainingEffect": 2.0,
+ "vO2MaxValue": 52.8,
+ "avgPower": 252.0,
+ "hasPolyline": false,
+ "beginTimestamp": 1782000000000,
+ "ownerId": 4242,
+ "manufacturer": "GARMIN",
+ "avgGroundContactTime": 235.0,
+ "avgVerticalOscillation": 9.2,
+ "avgVerticalRatio": 8.0,
+ "normPower": 254.0,
+ "trainingStressScore": 53.0,
+ "intensityFactor": 0.84,
+ "avgRespirationRate": 40.6,
+ "maxRespirationRate": 47.1,
+ "averageSpeed": 2.867,
+ "maxSpeed": 3.584,
+ "minHR": 114,
+ "maxElevation": 120.0,
+ "minElevation": 9.0,
+ "maxRunningCadenceInStepsPerMinute": 195.0,
+ "powerZoneSummaries": [
+  {
+   "zoneNumber": 1,
+   "secsInZone": 996,
+   "zoneLowBoundary": 115
+  },
+  {
+   "zoneNumber": 2,
+   "secsInZone": 1026,
+   "zoneLowBoundary": 130
+  },
+  {
+   "zoneNumber": 3,
+   "secsInZone": 826,
+   "zoneLowBoundary": 145
+  },
+  {
+   "zoneNumber": 4,
+   "secsInZone": 1194,
+   "zoneLowBoundary": 160
+  },
+  {
+   "zoneNumber": 5,
+   "secsInZone": 1074,
+   "zoneLowBoundary": 175
+  }
+ ]
+}
