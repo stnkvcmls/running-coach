@@ -177,22 +177,40 @@ def compare_ai_logs(py_log: Path, rs_log: Path, show: int) -> int:
     return len(bad)
 
 
-_LONG_FLOAT = re.compile(r"\d+\.\d{7,}")
+_LONG_FLOAT = re.compile(r"-?\d+\.\d{7,}")
 
 
-def dump_rows(db: Path, query: str, mask_floats: bool = False):
-    """Rows of `query`; `mask_floats` rounds every decimal inside text cells to 5 places (a value derived from
-    `now`, such as a recency weight, differs in the last digits between two servers started moments apart)."""
+def dump_rows(db: Path, query: str):
     import sqlite3
 
     con = sqlite3.connect(db, timeout=60)
     try:
-        rows = [list(r) for r in con.execute(query).fetchall()]
+        return [list(r) for r in con.execute(query).fetchall()]
     finally:
         con.close()
-    if mask_floats:
-        rows = [[_LONG_FLOAT.sub(lambda m: f"{float(m.group(0)):.5f}", c) if isinstance(c, str) else c for c in r] for r in rows]
-    return rows
+
+
+def rows_equal(a, b, close: bool) -> bool:
+    """Equal rows; with `close`, long decimals inside text cells may differ by up to 1e-6 (a value derived from `now`,
+    such as a recency weight, differs in the last digits between two servers started moments apart)."""
+    if a == b:
+        return True
+    if not close or len(a) != len(b):
+        return False
+    for ra, rb in zip(a, b):
+        if len(ra) != len(rb):
+            return False
+        for ca, cb in zip(ra, rb):
+            if ca == cb:
+                continue
+            if not (isinstance(ca, str) and isinstance(cb, str)):
+                return False
+            if _LONG_FLOAT.sub("#", ca) != _LONG_FLOAT.sub("#", cb):
+                return False
+            fa, fb = _LONG_FLOAT.findall(ca), _LONG_FLOAT.findall(cb)
+            if len(fa) != len(fb) or any(abs(float(x) - float(y)) > 1e-6 for x, y in zip(fa, fb)):
+                return False
+    return True
 
 
 def main():
@@ -213,7 +231,7 @@ def main():
     ap.add_argument("--headers", default="", metavar="NAMES",
                     help="comma-separated response headers to compare as well (e.g. allow,content-length); `allow` "
                          "is compared as a set of methods")
-    ap.add_argument("--mask-db-floats", action="store_true", help="with --dump-sql: round decimals in text cells to 5 places")
+    ap.add_argument("--mask-db-floats", action="store_true", help="with --dump-sql: decimals with 7+ digits inside text cells may differ by 1e-6")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     args = ap.parse_args()
     EXTRA_HEADERS[:] = [h.strip().lower() for h in args.headers.split(",") if h.strip()]
@@ -270,8 +288,8 @@ def main():
             ai_diffs = compare_ai_logs(py_log, rs_log, args.show)
         db_diffs = 0
         for query in args.dump_sql:
-            rows_py, rows_rs = dump_rows(py_db, query, args.mask_db_floats), dump_rows(rs_db, query, args.mask_db_floats)
-            if rows_py != rows_rs:
+            rows_py, rows_rs = dump_rows(py_db, query), dump_rows(rs_db, query)
+            if not rows_equal(rows_py, rows_rs, args.mask_db_floats):
                 db_diffs += 1
                 print(f"\nDB DIFFERENCE for: {query}\npython: {rows_py[:5]}\nrust:   {rows_rs[:5]}")
             else:
