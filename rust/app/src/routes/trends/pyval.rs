@@ -278,43 +278,12 @@ pub struct Query(Vec<(String, String)>);
 
 impl Query {
     pub fn parse(raw: Option<&str>) -> Self {
-        let mut pairs = Vec::new();
-        for part in raw.unwrap_or("").split('&') {
-            if part.is_empty() {
-                continue;
-            }
-            let (k, v) = part.split_once('=').unwrap_or((part, ""));
-            pairs.push((unquote_plus(k), unquote_plus(v)));
-        }
-        Self(pairs)
+        Self(crate::pyquery::parse_query(raw))
     }
 
     pub fn get(&self, key: &str) -> Option<&str> {
-        self.0.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+        crate::pyquery::query_last(&self.0, key)
     }
-}
-
-/// `urllib.parse.unquote(s.replace('+', ' '), errors='replace')`.
-fn unquote_plus(s: &str) -> String {
-    let src = s.as_bytes();
-    let mut out = Vec::with_capacity(src.len());
-    let mut i = 0;
-    while i < src.len() {
-        match src[i] {
-            b'+' => out.push(b' '),
-            b'%' if i + 2 < src.len() && hex(src[i + 1]).is_some() && hex(src[i + 2]).is_some() => {
-                out.push(hex(src[i + 1]).unwrap_or(0) * 16 + hex(src[i + 2]).unwrap_or(0));
-                i += 2;
-            }
-            c => out.push(c),
-        }
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
-fn hex(c: u8) -> Option<u8> {
-    char::from(c).to_digit(16).and_then(|d| u8::try_from(d).ok())
 }
 
 /// Why pydantic rejected an integer query value (FastAPI's 422 detail entries).
@@ -327,35 +296,13 @@ pub enum IntError {
 /// digits that may be separated by single underscores, optionally followed by `.` and only
 /// zeros. Saturates beyond i64 (the bounds checks are all that matter then).
 fn str_as_int(raw: &str) -> Result<i128, IntError> {
-    let s = raw.trim();
-    if s.len() > 4300 {
-        return Err(IntError::TooLong);
-    }
-    let (int_part, frac) = match s.split_once('.') {
-        Some((i, f)) => (i, Some(f)),
-        None => (s, None),
-    };
-    if frac.is_some_and(|f| f.is_empty() || !f.bytes().all(|c| c == b'0')) {
-        return Err(IntError::Parsing);
-    }
-    let (neg, digits) = match int_part.as_bytes().first() {
-        Some(b'-') => (true, &int_part[1..]),
-        Some(b'+') => (false, &int_part[1..]),
-        _ => (false, int_part),
-    };
-    let ok = !digits.is_empty()
-        && !digits.starts_with('_')
-        && !digits.ends_with('_')
-        && !digits.contains("__")
-        && digits.bytes().all(|c| c.is_ascii_digit() || c == b'_');
-    if !ok {
-        return Err(IntError::Parsing);
-    }
-    let magnitude = digits
-        .bytes()
-        .filter(|c| *c != b'_')
-        .fold(0i128, |acc, c| acc.saturating_mul(10).saturating_add(i128::from(c - b'0')));
-    Ok(if neg { -magnitude } else { magnitude })
+    use crate::pyquery::{IntFail, parse_int_str};
+    let big = parse_int_str(raw).map_err(|f| match f {
+        IntFail::Parsing => IntError::Parsing,
+        IntFail::TooLong => IntError::TooLong,
+    })?;
+    let magnitude = big.digits.parse::<i128>().unwrap_or(i128::MAX);
+    Ok(if big.negative { -magnitude } else { magnitude })
 }
 
 /// `Query(default, ge=lo, le=hi)` for an `int` parameter; `Err` carries the 422 detail entry.
