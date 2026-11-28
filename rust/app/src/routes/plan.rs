@@ -1,9 +1,9 @@
-//! Training plan reads (`app/routers/plan.py`): the plan, realignment status, the season plan
-//! and the strength routine catalogue.
+//! Training plan routes (`app/routers/plan.py`): the plan, realignment status, the season plan, the strength routine
+//! catalogue, and the writes `POST /training-plan/{generate,adapt-day,realign}` and
+//! `POST /training-plan/days/{id}/briefing` (`plan/actions.rs`; generating a plan or a briefing only enqueues the job
+//! `coach::plans` runs).
 //!
-//! Stays proxied to the original (they call an AI provider or Garmin): `POST /training-plan/generate`,
-//! `POST /training-plan/adapt-day`, `POST /training-plan/realign`,
-//! `POST /training-plan/days/{id}/briefing`, `POST /training-plan/days/{id}/push-to-garmin`.
+//! Stays proxied to the original (Garmin): `POST /training-plan/days/{id}/push-to-garmin`.
 
 //! Known approximations (none is reachable from the seed data or from anything the app writes):
 //! stored JSON text holding `NaN`/`Infinity` literals (Python's `json.loads` reads them, serde
@@ -11,20 +11,22 @@
 //! Python's `repr`, and `TIMEZONE` values other than the recorded `UTC` (the date arithmetic is
 //! unit-tested; the differential runs pin UTC).
 
-use axum::extract::State;
+use axum::extract::{Request, State};
 use axum::response::Response;
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::Router;
 use chrono::NaiveDate;
 use serde_json::Value;
 
 use super::or_original;
+use super::pyval::serve;
 use crate::clock;
 use crate::config::Settings;
 use crate::error::ApiError;
 use crate::user::CurrentUser;
 use crate::state::AppState;
 
+pub mod actions;
 pub mod adherence;
 pub mod pyparse;
 pub mod realign;
@@ -40,6 +42,26 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v1/training-plan/realignment-status", or_original(get(realignment_status)))
         .route("/api/v1/season-plan", or_original(get(season_plan)))
         .route("/api/v1/training-plan", or_original(get(training_plan)))
+        .route("/api/v1/training-plan/generate", or_original(post(generate_plan)))
+        .route("/api/v1/training-plan/days/{day_id}/briefing", or_original(post(day_briefing)))
+        .route("/api/v1/training-plan/adapt-day", or_original(post(adapt_day)))
+        .route("/api/v1/training-plan/realign", or_original(post(realign)))
+}
+
+async fn generate_plan(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
+    serve(state, user, req, actions::generate_plan).await
+}
+
+async fn day_briefing(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
+    serve(state, user, req, actions::day_briefing).await
+}
+
+async fn adapt_day(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
+    serve(state, user, req, actions::adapt_day).await
+}
+
+async fn realign(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
+    serve(state, user, req, actions::realign).await
 }
 
 async fn training_plan(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
@@ -49,12 +71,12 @@ async fn training_plan(State(state): State<AppState>, user: CurrentUser) -> Resu
 
 async fn season_plan(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
     let today = local_today(&state.settings);
-    Ok(pyparse::json_response(&season::season_plan(&state, user.id, today).await?))
+    Ok(pyparse::json_response(&season::season_plan(&state.db, user.id, today).await?))
 }
 
 async fn realignment_status(State(state): State<AppState>, user: CurrentUser) -> Result<Response, ApiError> {
     let today = local_today(&state.settings);
-    let status = realign::detect(&state, today, user.id).await?;
+    let status = realign::detect(&state.db, today, user.id).await?;
     Ok(pyparse::json_response(&status.to_json()))
 }
 

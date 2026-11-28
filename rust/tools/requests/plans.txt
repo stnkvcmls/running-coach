@@ -1,0 +1,115 @@
+# The routes of app/routers/plan.py that call into app/coach/plans.py (plan generate, briefing POST, realign, adapt-day
+# is in plans-adapt.txt): validation, 404s, 422 bodies, the enqueued ai_jobs rows.
+#   .venv2/Scripts/python.exe rust/tools/compare_plan.py rust/tools/requests/plans.txt --stubs --mask-now
+# The job WORKER is the original's (it polls ai_jobs every 30 s); every request below runs within a few seconds of the
+# servers' start, before the first poll. Run it at more than one RC_FAKE_NOW: the realign snooze date follows the day.
+
+# --- POST /training-plan/generate: enqueue (any body is ignored)
+POST /api/v1/training-plan/generate
+POST /api/v1/training-plan/generate {"anything": [1, 2, 3]}
+POST /api/v1/training-plan/generate not json at all
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4
+
+# --- POST /training-plan/days/{day_id}/briefing
+POST /api/v1/training-plan/days/1/briefing
+POST /api/v1/training-plan/days/28/briefing
+POST /api/v1/training-plan/days/2/briefing {"ignored": true}
+GET /api/v1/jobs/5
+GET /api/v1/jobs/6
+GET /api/v1/jobs/7
+POST /api/v1/training-plan/days/29/briefing
+POST /api/v1/training-plan/days/0/briefing
+POST /api/v1/training-plan/days/-1/briefing
+POST /api/v1/training-plan/days/999999/briefing
+POST /api/v1/training-plan/days/abc/briefing
+POST /api/v1/training-plan/days/1.5/briefing
+POST /api/v1/training-plan/days/1.0/briefing
+POST /api/v1/training-plan/days/%201%20/briefing
+POST /api/v1/training-plan/days/+3/briefing
+POST /api/v1/training-plan/days/1_0/briefing
+POST /api/v1/training-plan/days/00007/briefing
+POST /api/v1/training-plan/days/1e1/briefing
+POST /api/v1/training-plan/days/0x10/briefing
+POST /api/v1/training-plan/days/%D9%A3/briefing
+POST /api/v1/training-plan/days/%F0%9F%8F%83/briefing
+POST /api/v1/training-plan/days/99999999999999999999/briefing
+POST /api/v1/training-plan/days/9223372036854775807/briefing
+POST /api/v1/training-plan/days/9223372036854775808/briefing
+POST /api/v1/training-plan/days/1%2F2/briefing
+POST /api/v1/training-plan/days//briefing
+GET /api/v1/training-plan/days/1/briefing
+PUT /api/v1/training-plan/days/1/briefing
+DELETE /api/v1/training-plan/days/1/briefing
+GET /api/v1/training-plan/generate
+DELETE /api/v1/training-plan/generate
+GET /api/v1/jobs/8
+
+# --- POST /training-plan/realign: validation
+POST /api/v1/training-plan/realign
+POST /api/v1/training-plan/realign {}
+POST /api/v1/training-plan/realign {"action": "bogus"}
+POST /api/v1/training-plan/realign {"action": null}
+POST /api/v1/training-plan/realign {"action": 1}
+POST /api/v1/training-plan/realign {"action": ["dismiss"]}
+POST /api/v1/training-plan/realign {"action": "Dismiss"}
+POST /api/v1/training-plan/realign {"action": " dismiss"}
+POST /api/v1/training-plan/realign [1]
+POST /api/v1/training-plan/realign "dismiss"
+POST /api/v1/training-plan/realign null
+POST /api/v1/training-plan/realign {broken json
+POST /api/v1/training-plan/realign {"other": 1}
+GET /api/v1/training-plan/realign
+# --- and its two actions, in sequence
+GET /api/v1/training-plan/realignment-status
+POST /api/v1/training-plan/realign {"action": "dismiss"}
+GET /api/v1/training-plan/realignment-status
+POST /api/v1/training-plan/realign {"action": "dismiss", "extra": 1}
+GET /api/v1/training-plan/realignment-status
+POST /api/v1/training-plan/realign {"action": "regenerate"}
+GET /api/v1/training-plan/realignment-status
+POST /api/v1/training-plan/realign {"action": "regenerate"}
+POST /api/v1/training-plan/realign {"action": "dismiss"}
+POST /api/v1/training-plan/realign {"action": "regenerate"}
+GET /api/v1/jobs/9
+GET /api/v1/jobs/10
+GET /api/v1/jobs/11
+GET /api/v1/jobs/12
+GET /api/v1/jobs/13
+GET /api/v1/training-plan
+
+# --- adapt-day: validation, 404, dismissals (the happy "accept" path needs wellness data: plans-adapt.txt)
+POST /api/v1/training-plan/adapt-day
+POST /api/v1/training-plan/adapt-day {}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 1}
+POST /api/v1/training-plan/adapt-day {"action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": "x", "action": "no"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 1.5, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 2.0, "action": "bogus"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": null, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": [1], "action": ["accept"]}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": {"a": 1}, "action": {"b": 2}}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": "1_0", "action": "Accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 1e400, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 1e30, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": NaN, "action": "accept"}
+POST /api/v1/training-plan/adapt-day [1, 2]
+POST /api/v1/training-plan/adapt-day "plan"
+POST /api/v1/training-plan/adapt-day null
+POST /api/v1/training-plan/adapt-day {not json
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 99999999999999999999, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 99999999999999999999, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 9999, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 9999, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 0, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": -3, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 3, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": "4", "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 4.0, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": true, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 5, "action": "dismiss", "more": "ignored"}
+GET /api/v1/today
+GET /api/v1/today?date=2026-06-24
+GET /api/v1/training-plan/adapt-day

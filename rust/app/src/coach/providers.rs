@@ -948,6 +948,11 @@ pub async fn gemini_generate(
 ) -> Result<Value, AiError> {
     let response = gemini_send(settings, model, "generateContent", body, timeouts).await?;
     let bytes = response.bytes().await.map_err(|e| gemini_transport_error(&e))?;
+    // genai reads an EMPTY 200 body as an empty response (`{}`: no candidates, `.text` is None), not as bad JSON
+    // (found by rust/tools/plans_proof.py, scenario `shape-empty-body`).
+    if bytes.is_empty() {
+        return Ok(json!({}));
+    }
     parse_json_body(&bytes)
 }
 

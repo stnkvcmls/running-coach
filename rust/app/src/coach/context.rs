@@ -59,7 +59,8 @@ pub use prompt::SYSTEM_PROMPT;
 pub use threshold::ThresholdEstimate;
 
 use model::{date, f, i, s, truthy_f};
-use pyfmt::{Fail, R, divmod, fixed, int_of, py_err, rstrip, shift_date, strip, swallow};
+pub use pyfmt::fixed;
+use pyfmt::{Fail, R, divmod, int_of, py_err, rstrip, shift_date, strip, swallow};
 use pyval::{date_iso, dt_param};
 
 type Sql = sqlx::Error;
@@ -92,6 +93,18 @@ pub fn format_threshold_estimate_context(
     profile: Option<&Profile>,
 ) -> Result<String, Sql> {
     threshold::format_threshold_estimate_context(estimate, profile).map_err(Fail::into_sqlx)
+}
+
+/// The threshold block of `_build_plan_context` (plans.py:486): `estimate_thresholds(db, user_id=...)` and its
+/// formatted context inside `try ... except Exception: pass`, so an exception of the estimate itself gives `""`
+/// (database errors still propagate, as in `build`).
+pub async fn threshold_context(db: &SqlitePool, profile: Option<&Profile>, user_id: i64) -> Result<String, Sql> {
+    let text = async {
+        let estimate = threshold::estimate_thresholds(db, threshold::DEFAULT_LOOKBACK_DAYS, user_id).await?;
+        threshold::format_threshold_estimate_context(&estimate, profile)
+    }
+    .await;
+    Ok(swallow(text)?.unwrap_or_default())
 }
 
 /// `COACH_MEMORY_CONTEXT_LIMIT`-capped coach memory block (context.py:422).

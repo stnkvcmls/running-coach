@@ -18,6 +18,8 @@ const MATCH_MIN_DISTANCE_RATIO: f64 = 0.5;
 
 /// (id, activity_type, started_at, distance_m, avg_pace_min_km, splits_json).
 type ActivityRow = (i64, Option<String>, Option<String>, Option<f64>, Option<f64>, Option<String>);
+/// (id, plan_id, day_date, day_of_week, week_number, workout_type, distance, pace, pace text, description, notes, theme, routine).
+type FullDayRow = (i64, i64, String, String, i64, String, Option<f64>, Option<f64>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
 /// (id, generated_at, week_start, plan_weeks, phase, overview).
 type PlanRow = (i64, Option<String>, String, Option<i64>, Option<String>, Option<String>);
 /// A `training_plan_days` row in the order of the select below.
@@ -116,7 +118,7 @@ fn select_activity<'a>(day: &Day, candidates: &'a [DayActivity]) -> Option<&'a D
 }
 
 /// `compute_fuelling_guidance` for a long run (`app/nutrition.py:193`), as a response body.
-fn fuelling_guidance(duration_sec: f64, weight_kg: Option<f64>, heat_stress: bool) -> Option<Value> {
+pub fn fuelling_guidance(duration_sec: f64, weight_kg: Option<f64>, heat_stress: bool) -> Option<Value> {
     if duration_sec < 3600.0 {
         return None;
     }
@@ -290,6 +292,47 @@ async fn day_json(
         "matched_distance_m": activity_distance,
         "adherence_score": score,
     }))
+}
+
+/// `_day_to_response(plan_day, db, profile, recent_heat_stress(db, local_today(), uid))` for one plan day, as the
+/// answer of `POST /training-plan/adapt-day` builds it after the update (plan.py:338).
+pub async fn day_response(state: &AppState, user_id: i64, day_id: i64, today: NaiveDate) -> Result<Value, ApiError> {
+    let row: Option<FullDayRow> =
+        sqlx::query_as(
+            "SELECT id, plan_id, CAST(day_date AS TEXT), day_of_week, week_number, workout_type, target_distance_m, \
+             target_pace_min_km, target_pace_display, description, notes, week_theme, routine_id \
+             FROM training_plan_days WHERE id = ?",
+        )
+        .bind(day_id)
+        .fetch_optional(&state.db)
+        .await?;
+    let Some((id, plan_id, day_date, day_of_week, week_number, workout_type, dist, pace, pace_display, description, notes, week_theme, routine_id)) = row
+    else {
+        return Err(ApiError::Internal("plan day vanished".into()));
+    };
+    let day = Day {
+        id,
+        plan_id,
+        day_date: stored_date(&day_date)?,
+        day_of_week,
+        week_number,
+        workout_type,
+        target_distance_m: dist,
+        target_pace_min_km: pace,
+        target_pace_display: pace_display,
+        description,
+        notes,
+        week_theme,
+        routine_id,
+    };
+    let profile: Option<(Option<f64>, Option<f64>)> =
+        sqlx::query_as("SELECT weight_kg, threshold_pace_min_km FROM athlete_profiles WHERE user_id = ? LIMIT 1")
+            .bind(user_id)
+            .fetch_optional(&state.db)
+            .await?;
+    let profile = profile.map(|(weight_kg, threshold_pace_min_km)| Profile { weight_kg, threshold_pace_min_km });
+    let heat_stress = weather::recent_heat_stress(state, today, user_id).await?;
+    day_json(state, user_id, &day, today, profile.as_ref(), heat_stress).await
 }
 
 /// The `TrainingPlanResponse` for the user's most recent plan, or JSON `null`.
