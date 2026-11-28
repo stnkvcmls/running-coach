@@ -478,7 +478,7 @@ auth header) between Python and Rust. Same prompt bytes + same answers = same be
 - [ ] C. `coach/context.py` prompt building in Rust (shared by chat, analyze, plans, briefings).
 - [ ] D. Chat POST (SSE + tools), analyze (job queue), jobs worker/enqueue/reap, briefings.
 - [ ] E. Plan generate / adapt-day / realign.
-- [ ] F. Auth (Cloudflare Access JWT) + Fernet.
+- [x] F. Auth (Cloudflare Access JWT) + Fernet.
 - [ ] G. Garmin sidecar interface + sync/credentials/push; health-detail; threshold-estimate.
 - [ ] H. Scheduler (7 jobs) + web-push sending.
 - [ ] I. Shared validation module refactor, HEAD parity, `app lift`, Docker, CI, cutover.sh.
