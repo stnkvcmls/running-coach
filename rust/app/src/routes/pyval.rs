@@ -330,7 +330,24 @@ pub fn parse(text: &str) -> Result<(PyVal, bool), ParseFail> {
 }
 
 /// `json.loads(text)` with the nesting limit the caller wants (CPython fails near its recursion limit).
+///
+/// The scanner recurses once per nesting level (a couple of KB of stack each), so a thread's own stack only takes
+/// `MAX_DEPTH` levels. A document nested deeper than that (and no deeper than `max_depth`) is scanned again on a
+/// thread with a stack of its own; the common case never pays for it.
 pub fn parse_with_depth(text: &str, max_depth: usize) -> Result<(PyVal, bool), ParseFail> {
+    let first = scan(text, max_depth.min(MAX_DEPTH));
+    if max_depth <= MAX_DEPTH || !matches!(first, Err(ParseFail::TooDeep)) {
+        return first;
+    }
+    std::thread::scope(|s| {
+        std::thread::Builder::new()
+            .stack_size(256 << 20)
+            .spawn_scoped(s, || scan(text, max_depth))
+            .map_or(Err(ParseFail::TooDeep), |h| h.join().unwrap_or(Err(ParseFail::TooDeep)))
+    })
+}
+
+fn scan(text: &str, max_depth: usize) -> Result<(PyVal, bool), ParseFail> {
     let chars: Vec<char> = text.chars().collect();
     let mut scanner = Scanner { s: &chars, max_depth, surrogate: false };
     let start = scanner.skip_ws(0);

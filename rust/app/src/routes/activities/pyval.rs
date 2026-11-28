@@ -321,7 +321,7 @@ pub enum LoadsError {
 
 /// `json.loads(text)` (the shared decoder, nesting capped where CPython's recursion limit is).
 pub fn loads(text: &str) -> Result<Decoded, LoadsError> {
-    match shared::parse_with_depth(text, 950) {
+    match shared::parse_with_depth(text, 400) {
         Ok((value, lone_surrogate)) => Ok(Decoded { value, lone_surrogate }),
         Err(shared::ParseFail::Json(e)) => Err(LoadsError::Json(e)),
         Err(shared::ParseFail::IntTooLong | shared::ParseFail::TooDeep) => Err(LoadsError::BadBody),
