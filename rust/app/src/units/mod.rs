@@ -10,8 +10,10 @@ use crate::routes;
 use crate::state::AppState;
 
 pub fn router(state: &AppState) -> Router<AppState> {
-    // Until the Cloudflare Access JWT check is ported, a deployment with auth enabled is
-    // answered entirely by the original.
-    let ported = if state.settings.auth_enabled { Router::new() } else { routes::router() };
-    ported.fallback(original::proxy)
+    // Ported routes answer with `AUTH_ENABLED=true` too: `CurrentUser` verifies the Cloudflare Access JWT
+    // itself (`auth.rs`, proven by `rust/tools/compare_auth.py`). The layer wraps the ported routes only (the
+    // fallback is added after it).
+    routes::router()
+        .layer(axum::middleware::from_fn_with_state(state.clone(), crate::auth::json_body_before_auth))
+        .fallback(original::proxy)
 }

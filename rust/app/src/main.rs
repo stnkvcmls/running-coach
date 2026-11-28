@@ -1,9 +1,12 @@
+mod auth;
 mod clock;
 mod coach;
 mod config;
+mod crypto;
 mod error;
 mod fmt;
 mod original;
+mod pyb64;
 mod routes;
 mod state;
 mod units;

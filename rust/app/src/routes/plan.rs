@@ -68,7 +68,9 @@ pub fn local_today(settings: &Settings) -> NaiveDate {
     }
 }
 
-async fn strength_routines(State(_state): State<AppState>) -> Response {
+// Python's endpoint depends on `get_current_user` too: with auth on it answers 401 without a verified token (and
+// upserts the user), so the extractor must run even though the answer is a static catalogue.
+async fn strength_routines(State(_state): State<AppState>, _user: CurrentUser) -> Response {
     pyparse::json_response(&Value::Array(strength::catalogue()))
 }
 

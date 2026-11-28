@@ -15,7 +15,9 @@ _db = Path(os.environ.get("RC_DB_OVERRIDE") or REC / "running_coach.db")
 os.environ.update({
     "DB_PATH": str(_db),
     "GARMIN_TOKEN_DIR": str(_db.parent / "tokens"),
-    "AUTH_ENABLED": "false",
+    # RC_AUTH_ENABLED=true turns on the Cloudflare Access JWT check (rust/tools/compare_auth.py); CF_ACCESS_* come
+    # from the caller's environment.
+    "AUTH_ENABLED": os.environ.get("RC_AUTH_ENABLED", "false"),
     "BIND_HOST": "127.0.0.1",
     "GARMIN_EMAIL": "", "GARMIN_PASSWORD": "",
     "TIMEZONE": "UTC",
@@ -26,6 +28,25 @@ if os.environ.get("RC_AI_STUB") != "1":
     os.environ.update({"ANTHROPIC_API_KEY": "", "GEMINI_API_KEY": ""})
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
+
+# TEST HOOK: RC_CF_JWKS_URL makes app.auth fetch its JWKS from a local stub instead of
+# https://{cf_access_team_domain}/cdn-cgi/access/certs. app/auth.py is not edited: `httpx.get` is wrapped so that
+# only that one URL is redirected (and proxy environment variables are ignored for it, so a corporate proxy cannot
+# intercept 127.0.0.1). Done on the httpx module, not on app.auth: importing the app before freezegun starts makes
+# pydantic see the real `datetime` instead of the frozen one (PydanticSchemaGenerationError). The Rust build reads
+# the same variable (config.rs `cf_jwks_url_override`).
+_jwks_override = os.environ.get("RC_CF_JWKS_URL")
+if _jwks_override:
+    import httpx as _httpx
+
+    _real_get = _httpx.get
+
+    def _get(url, **kwargs):
+        if str(url).endswith("/cdn-cgi/access/certs"):
+            return _real_get(_jwks_override, trust_env=False, **kwargs)
+        return _real_get(url, **kwargs)
+
+    _httpx.get = _get
 import uvicorn  # noqa: E402
 from freezegun import freeze_time  # noqa: E402  (dev-only; lives in .venv2, not in requirements)
 

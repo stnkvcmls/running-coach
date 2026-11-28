@@ -21,6 +21,17 @@ pub struct Settings {
     pub anthropic_base_url: String,
     /// `GOOGLE_GEMINI_BASE_URL` (the google-genai SDK reads the same variable).
     pub gemini_base_url: String,
+    /// `CF_ACCESS_TEAM_DOMAIN`, a bare host such as `myteam.cloudflareaccess.com` (the JWKS lives at
+    /// `https://{domain}/cdn-cgi/access/certs`).
+    pub cf_access_team_domain: String,
+    /// `CF_ACCESS_AUD`: the AUD tag of the Cloudflare Access application every JWT must carry.
+    pub cf_access_aud: String,
+    /// `ENCRYPTION_KEY`: the Fernet key protecting the Garmin passwords (`crypto.rs`).
+    #[allow(dead_code)] // read by the Garmin credential routes (`crypto.rs` takes it as a parameter)
+    pub encryption_key: String,
+    /// TEST ONLY, `RC_CF_JWKS_URL`: fetch the JWKS from this URL instead of Cloudflare. The Python side of the
+    /// harness honours the same variable (`rust/tools/run_original.py`). Empty in every real deployment.
+    pub cf_jwks_url_override: String,
 }
 
 fn env(name: &str) -> Option<String> {
@@ -78,6 +89,10 @@ impl Settings {
             gemini_base_url: env("GOOGLE_GEMINI_BASE_URL")
                 .filter(|v| !v.is_empty())
                 .unwrap_or_else(|| "https://generativelanguage.googleapis.com".to_string()),
+            cf_access_team_domain: env("CF_ACCESS_TEAM_DOMAIN").unwrap_or_default(),
+            cf_access_aud: env("CF_ACCESS_AUD").unwrap_or_default(),
+            encryption_key: env("ENCRYPTION_KEY").unwrap_or_default(),
+            cf_jwks_url_override: env("RC_CF_JWKS_URL").unwrap_or_default(),
         }
     }
 }

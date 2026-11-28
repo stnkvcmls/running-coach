@@ -8,7 +8,7 @@ for the pattern: `rust/app/src/routes/account.rs`.
   `group(router, "<group>", <group>::routes())` line). Wrap every route in `or_original(...)` so methods
   you have not ported keep going to the Python original instead of answering 405.
 - Shared: `AppState` (`db`: sqlx SQLite pool, `settings`), `CurrentUser` extractor (resolves the dev
-  user; routes are only mounted when auth is off), `ApiError` (FastAPI-shaped `{"detail": ...}`),
+  user, or with `AUTH_ENABLED=true` the user of the verified Cloudflare Access JWT, see `auth.rs`), `ApiError` (FastAPI-shaped `{"detail": ...}`),
   `fmt::iso_datetime`, `clock::utc_now()` / `clock::db_timestamp`, `config::Settings`.
 - Kill switch: `RC_ORIGINAL_<GROUP>=1` sends the group back to Python. Never remove it.
 - Add dependencies to `rust/app/Cargo.toml` only when needed; no ORM; plain `sqlx::query*` with bound
@@ -48,7 +48,7 @@ for the pattern: `rust/app/src/routes/account.rs`.
 
 ## Out of scope for the first pass (stay proxied to Python)
 Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/realign, briefings), Garmin
-(sync, push-to-garmin, credentials), web push sending, the JWT auth path, and the scheduler.
+(sync, push-to-garmin, credentials), web push sending, and the scheduler. (The JWT auth path is ported: `auth.rs`, proven by `rust/tools/compare_auth.py`.)
 
 ## Traps found by the first route groups (2026-11-27)
 1. **GET handlers can write.** `/today` and the trends routes extend `daily_load_series`, the
@@ -88,3 +88,4 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
 16. **sqlx needs `CAST(col AS TEXT)` for DATE/DATETIME columns** when decoding to `String`, and every query must keep SQLAlchemy's bind formats (`YYYY-MM-DD 00:00:00.000000` for day starts).
 17. **Run `compare_routes` at several `RC_FAKE_NOW` pins** (plan start, mid-plan, after the plan, a later month): one pin exercises one branch of every date comparison. `rust/tools/compare_plan.py` adds `--setup-sql FILE` (applies SQL to both DB copies) and masks `/season-plan`'s `generated_at`.
 18. **Do not use `json!` for floats that might be non-finite** (it silently makes `null`) and do not use axum's `Json` where a float can print with an exponent (see 12).
+19. **Auth on: every ported route must take `CurrentUser` (Python has `get_current_user` on every /api route, even static ones such as /strength-routines), and a route with a body parameter must be listed in `auth::takes_json_body`**: FastAPI parses the JSON body BEFORE it resolves dependencies, so an unparsable body answers 422/400 even without a valid token. `rust/tools/compare_auth.py` diffs both servers with `AUTH_ENABLED=true`; add your routes to its READS/WRITES lists.
