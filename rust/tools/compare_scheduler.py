@@ -50,14 +50,16 @@ ALL_SUBS = ["ok", "gone", "notfound", "rate", "err", "accepted", "ok.2"]
 
 SCENARIOS = {
     # Interval job: the first run is one period after start. Five new activities -> auto-analysis jobs -> "insight" pushes.
-    "activity": dict(pin="2026-06-23 18:30:00", env={**QUIET, "ACTIVITY_POLL_MINUTES": "1"}, jobs=[("Activity Sync", 1)], ai=True,
+    "activity": dict(pin="2026-06-23 18:30:00", env={**QUIET, "ACTIVITY_POLL_MINUTES": "1"}, jobs=[("Activity Sync", 1)], ai=True, racy_jobs=True,
                      subs=["ok", "gone", "rate"], max_wait=200),
     # Cron at DAILY_SYNC_HOUR in TIMEZONE: profile + calendar + 3 summaries + the morning tail (plan adaptation, race-week
     # reminder (Park Half 2026-06-30), briefing job, canary alarm).
     "daily": dict(pin="2026-06-23 18:58:20", env={**QUIET, "DAILY_SYNC_HOUR": "19"}, jobs=[("Daily Summary Sync", 1)], ai=True,
                   subs=["ok", "notfound", "err", "accepted"], sql=[NICHE_SQL], max_wait=260),
-    # Spring-forward gap in Belgrade: 02:00 on 2026-03-29 does not exist; the cron hour 2 fires at 01:00 UTC (pytz is_dst=False).
-    "daily-dst": dict(pin="2026-03-29 00:57:30", tz="Europe/Belgrade", env={**QUIET, "DAILY_SYNC_HOUR": "2"},
+    # Spring-forward gap in New York: 02:00 on 2026-03-08 does not exist; the cron hour 2 fires at 07:00 UTC = 02:00 EST (pytz is_dst=False).
+    # (Not Belgrade: the Python scheduler thread of a machine whose LOCAL zone has DST sleeps by wall-clock differences and stalls for an hour
+    # across the machine zone's own transition, see ADR-013; this machine's zone is Budapest, whose transition is the Belgrade one.)
+    "daily-dst": dict(pin="2026-03-08 06:57:30", tz="America/New_York", env={**QUIET, "DAILY_SYNC_HOUR": "2"},
                       jobs=[("Daily Summary Sync", 1)], ai=True, subs=["ok"], max_wait=300),
     "daily-drift": dict(pin="2026-06-23 18:58:20", env={**QUIET, "DAILY_SYNC_HOUR": "19"}, jobs=[("Daily Summary Sync", 1)], ai=True,
                         garmin="drift", subs=["ok", "err"], max_wait=260),
@@ -70,7 +72,7 @@ SCENARIOS = {
     "calendar": dict(pin="2026-06-23 18:30:00", env={**QUIET, "CALENDAR_SYNC_HOURS": "0"}, jobs=[("Calendar Sync", 2)], ai=False,
                      subs=[], max_wait=120, runs=True),
     # GARMIN_EMAIL/PASSWORD in the environment: seed_bootstrap_user + the startup backfill thread + the inline weekly review.
-    "backfill": dict(pin="2026-06-23 18:30:00", env=QUIET, jobs=[], ai=True, subs=["ok"], bootstrap=True, connect=False,
+    "backfill": dict(pin="2026-06-23 18:30:00", env=QUIET, jobs=[], ai=True, warm=False, subs=["ok"], bootstrap=True, connect=False,
                      sql=["INSERT INTO sync_status (user_id, key, value, updated_at) VALUES (1, 'backfill_daily', '362', '2026-06-23 18:00:00.000000');"],
                      wait_log=r"Initial weekly review|Backfill complete", wait_insight="weekly_review", max_wait=240),
     # The activity sync's authentication fails: the user is flagged and a "reauth" push goes out.
@@ -170,7 +172,7 @@ def ports_masked(text: str, *ports) -> str:
     return text
 
 
-def db_state(db: Path, fernet, ports) -> dict:
+def db_state(db: Path, fernet, ports, racy_jobs=False) -> dict:
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     out = {}
@@ -194,8 +196,13 @@ def db_state(db: Path, fernet, ports) -> dict:
                         if name == "sync_status" and r["key"] == "threshold_estimate":
                             v = re.sub(r'"weight": [0-9.e-]+', '"weight": [t]', v)
                 d[c] = v
+            if racy_jobs and name == "ai_jobs":
+                # Concurrent first analyses on a cold database collide on UNIQUE(daily_load_series) in the ORIGINAL too, and which job
+                # fails is a race (ROUTES.md trap 21b): compare the outcome, not the attempts.
+                for k in ("attempts", "error_message", "started_at", "completed_at", "updated_at"):
+                    d.pop(k, None)
             rows.append(d)
-        if name == "insights":  # concurrent jobs write in no fixed order
+        if name in ("insights", "sync_status", "daily_load_series", "personal_records"):  # concurrent writers: insertion order is not behaviour
             rows = sorted(({k: v for k, v in d.items() if k != "id"} for d in rows), key=lambda d: json.dumps(d, sort_keys=True))
         out[name] = rows
     con.close()
@@ -211,7 +218,10 @@ def push_entries(path: Path, ports):
         v = e.get("vapid")
         if v:
             rel = (v.get("exp") or 0) - PIN_EPOCH - 12 * 3600
-            v["exp"] = "ok" if 0 <= rel <= 4 * 3600 else f"BAD({rel})"  # now + 12 h on the pinned, ticking clock
+            # now + 12 h on the pinned, ticking clock. HARNESS ARTIFACT: freezegun hands `time.time()` the REAL time when `threading`
+            # is within 5 frames (the original's inline weekly review of the startup backfill thread), so that exp is real-now + 12 h.
+            real = int(time.time()) - PIN_EPOCH
+            v["exp"] = "ok" if 0 <= rel <= 4 * 3600 or abs(rel - real) <= 4 * 3600 else f"BAD({rel})"
             if v.get("aud"):
                 v["aud"] = ports_masked(v["aud"], *ports)
         h = e["headers"]
@@ -299,7 +309,7 @@ def main():
                            % json.dumps(scn["prefs"]))
             if scn.get("user2"):
                 stm.append("INSERT INTO users (id, email, created_at, garmin_needs_reauth) VALUES (2, 'second@example.test', '2026-06-01 00:00:00.000000', 0);")
-                stm += push_rows([endpoint(push_port, "ok"), endpoint(push_port, "gone.2")], user_id=2)
+                stm += push_rows([endpoint(push_port, "ok.u2"), endpoint(push_port, "gone.u2")], user_id=2)
                 stm.append("INSERT INTO sync_status (user_id, key, value, updated_at) VALUES (2, 'notification_preferences', '{\"system_health\": false}', '2026-06-20 08:00:00.000000');")
             if scn.get("reap"):
                 for uid in (1, 2) if scn.get("user2") else (1,):
@@ -319,11 +329,11 @@ def main():
         time.sleep(1.5)
 
         common = {"ENCRYPTION_KEY": fkey, "RC_FAKE_GARMIN": str(garmin_json), "DAILY_SYNC_WINDOW_DAYS": "3", "TIMEZONE": scn.get("tz", "UTC"),
-                  "PYTHONUNBUFFERED": "1", "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", **scn["env"]}
+                  "RC_TIMEZONE": scn.get("tz", "UTC"), "PYTHONUNBUFFERED": "1", "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", **scn["env"]}
         if not args.no_vapid:
             common.update(VAPID_PUBLIC_KEY=pub, VAPID_PRIVATE_KEY=priv, VAPID_SUBJECT="mailto:coach@example.com")
         if scn.get("bootstrap"):
-            common.update(GARMIN_EMAIL=email, GARMIN_PASSWORD=password)
+            common.update(GARMIN_EMAIL=email, GARMIN_PASSWORD=password, RC_GARMIN_EMAIL=email, RC_GARMIN_PASSWORD=password)
         fb_log = tmp / "fallbacks.log"
         py_out, rs_out = tmp / "py.out", tmp / "rs.out"
         py_env = {**cr.base_env(py_db, py_port, py_ai), **common, "RC_DB_OVERRIDE": str(py_db), "RC_FAKE_GARMIN_LOG": str(py_glog), **envs(args.python_env)}
@@ -331,13 +341,20 @@ def main():
                   "RUST_ANYTHING_FALLBACK_LOG": str(fb_log), **envs(args.rust_env)}
         if scn.get("bootstrap"):
             for e in (py_env, rs_env):
-                e.update(GARMIN_EMAIL=email, GARMIN_PASSWORD=password)
+                e.update(GARMIN_EMAIL=email, GARMIN_PASSWORD=password, RC_GARMIN_EMAIL=email, RC_GARMIN_PASSWORD=password)
         py = subprocess.Popen([sys.executable, str(HERE / "run_original.py")], env=py_env, cwd=ROOT, stdout=open(py_out, "wb"), stderr=subprocess.STDOUT)
         procs.append(py)
         rs = subprocess.Popen([args.rust_bin], env=rs_env, cwd=ROOT, stdout=open(rs_out, "wb"), stderr=subprocess.STDOUT)
         procs.append(rs)
         cr.wait_ready(py_port, py)
         cr.wait_ready(rs_port, rs)
+        if scn.get("ai") and scn.get("warm", True):
+            # Warm the caches the GET routes fill (daily load series, threshold estimate): jobs that run CONCURRENTLY on a cold
+            # database collide on a UNIQUE constraint in the original AND the port, and which job fails is a race (ROUTES.md trap 21).
+            for path in ("/api/v1/today", "/api/v1/training-load",
+                         "/api/v1/athlete-profile"):
+                for port_ in (py_port, rs_port):
+                    cr.send(port_, "GET", path, None)
         t0 = time.time()
         print(f"scenario {args.scenario}: both builds are up; waiting for {scn.get('jobs') or 'startup work'} ...")
 
@@ -390,7 +407,8 @@ def main():
 
         # 2. database
         time.sleep(1)
-        a, b = db_state(py_db, fernet, ports), db_state(rs_db, fernet, ports)
+        racy = bool(scn.get("racy_jobs"))
+        a, b = db_state(py_db, fernet, ports, racy), db_state(rs_db, fernet, ports, racy)
         bad_db = cg.diff_db(a, b, args.show)
         print(f"database: {'identical' if not bad_db else f'{bad_db} table(s) differ'}  "
               f"(ai_jobs {len(a['ai_jobs'])}, insights {len(a['insights'])}, push_subscriptions {len(a['push_subscriptions'])}, "
@@ -400,7 +418,8 @@ def main():
         # 3. Garmin
         la, lb = cg.read_log(py_glog), cg.read_log(rs_glog)
         if scn.get("runs"):
-            ra, rb = runs_of(la, r"/calendar-service/year/\d+/month/"), runs_of(lb, r"/calendar-service/year/\d+/month/")
+            first = r"/calendar-service/year/2026/month/5$"  # the pin is in June 2026: a run starts with the current month
+            ra, rb = runs_of(la, first), runs_of(lb, first)
             # complete runs only (the last one may be cut by the end of the test) and the first month of a run is the current one
             ra, rb = ra[:-1], rb[:-1]
             n = min(len(ra), len(rb))

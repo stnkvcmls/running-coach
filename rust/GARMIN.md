@@ -142,8 +142,8 @@ Behaviour that must be reproduced, not "improved": the swallow/raise structure o
 (0.3 s per new activity and per calendar month/detail, 0.5 s in backfills); `get_stats` + `get_user_summary` both
 called; `sync_activities` swallows non-429 failures and still returns the activities stored so far (and does NOT
 set `last_activity_sync` when the list call itself failed); calendar sync's partial-month semantics and
-"a None never replaces a stored value"; notifications are a no-op without VAPID keys (Rust has no push yet: the
-sync routes delegate to the original when `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` are configured, see section 8).
+"a None never replaces a stored value"; notifications are Web Push (ADR-013: `push.rs`, a no-op without VAPID keys; the
+sync routes no longer delegate to the original when `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` are configured).
 
 ## 5. The fake Garmin (`rust/tools/garmin_fake/`)
 
@@ -206,12 +206,9 @@ Scenarios x clock pins (`RC_FAKE_NOW`).
 
 ## 8. Known approximations / transition rules
 
-* Canary state and cooldown state are per process. While the Python scheduler still runs in the original child,
-  syncs it runs are invisible to the Rust `health-detail`; once the jobs port moves the scheduler to Rust there is one
-  process. Until then `health-detail` shows what Rust-run syncs saw (route-triggered syncs and the exposed functions).
-* `notifications.notify` needs Web Push (separate port). Rust's `notify` seam returns 0 when VAPID is unset (exactly
-  Python's behaviour); when VAPID keys are configured the sync routes hand the request to the original
-  (`Fail::Delegate`-style) instead of silently dropping pushes.
+* Canary state and cooldown state are per process. Since ADR-013 the Rust scheduler runs the syncs, so one process holds them; with `RC_ORIGINAL_SCHEDULER=1` the Python scheduler runs in the original child and
+  its syncs are invisible to the Rust `health-detail`.
+* `notifications.notify` is `push.rs` (ADR-013); the scheduler is `scheduler.rs` / `scheduler/jobs.rs`.
 * `POST /sync/{type}` replies `{"status":"accepted"}` immediately and runs the sync on a spawned task, like Python's
   daemon thread. The route proof therefore uses `SLEEP` before the state checks.
 
@@ -236,8 +233,8 @@ runs queued jobs, Rust only enqueues them), and clock-derived timestamps (`--mas
 Remains / not covered:
 * `GET /activities/{id}` on-demand GPS re-fetch (`routers/activities.py:98`, bootstrap client) still delegates to the
   original; the building blocks (`get_garmin_client(None)`, `get_activity_details`) exist.
-* Scheduler/startup wiring (calling `seed_bootstrap_user`, scheduled loops, `_run_backfill`) belongs to the jobs port.
-* Web Push: Rust `notify` is a logged no-op; with VAPID keys set the sync routes delegate to the original.
+* Scheduler/startup wiring (`seed_bootstrap_user`, scheduled loops, `_run_backfill`) is `scheduler/jobs.rs` (ADR-013, proof `compare_scheduler.py`).
+* Web Push: ported (ADR-013); `account::notify` carries title, body and url, and an exception from it propagates like the original.
 * Request bodies that are not plainly valid (and non-integer path ids) are delegated to the original (its 422 text).
 * Python's `time.sleep` pacing is reproduced with real sleeps, so `/sync/*` takes as long as the original.
 * No real Garmin account was contacted; a real-login smoke test of the sidecar needs the owner's account.
