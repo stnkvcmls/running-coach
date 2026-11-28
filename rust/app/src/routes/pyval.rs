@@ -75,6 +75,7 @@ const MAX_INT_DIGITS: usize = 4300;
 
 struct Scanner<'a> {
     s: &'a [char],
+    max_depth: usize,
     /// A `\uD800`-style lone surrogate was seen (a Python str holds it; a Rust String cannot).
     surrogate: bool,
 }
@@ -263,7 +264,7 @@ impl Scanner<'_> {
 
     /// `_parse_object_unicode`, `idx` just after the `{`.
     fn object(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
-        if depth > MAX_DEPTH {
+        if depth > self.max_depth {
             return Err(ParseFail::TooDeep);
         }
         let mut idx = self.skip_ws(idx);
@@ -299,7 +300,7 @@ impl Scanner<'_> {
 
     /// `_parse_array_unicode`, `idx` just after the `[`.
     fn array(&mut self, idx: usize, depth: usize) -> Result<(PyVal, usize), ParseFail> {
-        if depth > MAX_DEPTH {
+        if depth > self.max_depth {
             return Err(ParseFail::TooDeep);
         }
         let mut idx = self.skip_ws(idx);
@@ -324,8 +325,13 @@ impl Scanner<'_> {
 
 /// `json.loads(text)`; the flag says a lone surrogate was decoded (see `Scanner::surrogate`).
 pub fn parse(text: &str) -> Result<(PyVal, bool), ParseFail> {
+    parse_with_depth(text, MAX_DEPTH)
+}
+
+/// `json.loads(text)` with the nesting limit the caller wants (CPython fails near its recursion limit).
+pub fn parse_with_depth(text: &str, max_depth: usize) -> Result<(PyVal, bool), ParseFail> {
     let chars: Vec<char> = text.chars().collect();
-    let mut scanner = Scanner { s: &chars, surrogate: false };
+    let mut scanner = Scanner { s: &chars, max_depth, surrogate: false };
     let start = scanner.skip_ws(0);
     let (val, end) = scanner.value(start, 0)?;
     let end = scanner.skip_ws(end);
