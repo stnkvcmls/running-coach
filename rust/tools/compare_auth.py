@@ -290,6 +290,15 @@ WRITES = [
     ("PATCH", "/api/v1/activities/1/rpe", b'{"rpe": 7}\xff'),
     ("POST", "/api/v1/ai-config", '{"provider": 5}'),                # valid JSON, invalid fields: 401 first, then 422
     ("PATCH", "/api/v1/activities/abc/rpe", '{"rpe": 7}'),
+    # plan routes that enqueue / write (rust/app/src/routes/plan/actions.rs)
+    ("POST", "/api/v1/training-plan/generate", None),
+    ("POST", "/api/v1/training-plan/days/2/briefing", None),
+    ("POST", "/api/v1/training-plan/days/abc/briefing", None),
+    ("POST", "/api/v1/training-plan/adapt-day", '{"plan_day_id": 3, "action": "dismiss"}'),
+    ("POST", "/api/v1/training-plan/adapt-day", '{"plan_day_id": "x"'),  # invalid JSON: 422 before the token is looked at
+    ("POST", "/api/v1/training-plan/realign", '{"action": "dismiss"}'),
+    ("POST", "/api/v1/training-plan/realign", '{"action": "nope"}'),
+    ("POST", "/api/v1/training-plan/realign", "not json"),
 ]
 
 

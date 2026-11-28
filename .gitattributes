@@ -7,3 +7,6 @@ rust/*-rs/test-inputs.jsonl -text
 rust/*-rs/fixtures/** -text
 # Context-port fixtures hold exact prompt text and SQL string literals; never convert line endings.
 rust/app/tests/fixtures/** -text
+# Prompt text embedded with include_str!: the proof diffs these bytes against the original.
+rust/app/src/coach/plans/*.txt -text
+rust/app/src/coach/plans/*.json -text

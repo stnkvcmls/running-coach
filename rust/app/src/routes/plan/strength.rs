@@ -69,6 +69,21 @@ fn hydrate(raw: &Value, added: i64) -> Value {
     })
 }
 
+/// `get_routine(id) is not None`.
+pub fn has_routine(routine_id: &str) -> bool {
+    library().contains_key(routine_id)
+}
+
+/// `catalog_summary()` (strength_routines.py:174): one `  - id: name — focus` line per routine, for the plan prompt.
+pub fn catalog_summary() -> String {
+    let text = |raw: &Value, key: &str| raw[key].as_str().unwrap_or_default().to_string();
+    library()
+        .values()
+        .map(|raw| format!("  - {}: {} \u{2014} {}", text(raw, "id"), text(raw, "name"), text(raw, "focus")))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// Every routine, in library order (`GET /strength-routines`).
 pub fn catalogue() -> Vec<Value> {
     library().values().map(|raw| hydrate(raw, 0)).collect()

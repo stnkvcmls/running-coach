@@ -5,7 +5,7 @@ use chrono::{Duration, NaiveDate};
 use serde_json::{Value, json};
 
 use crate::error::ApiError;
-use crate::state::AppState;
+use sqlx::SqlitePool;
 
 /// `_RECOVERY_WEEKS_BY_CATEGORY[_race_distance_category(distance_m)]` (plans.py:333, 366).
 pub fn recovery_weeks(distance_m: Option<f64>) -> i64 {
@@ -51,12 +51,12 @@ pub struct Realignment {
     pub race_note: Option<String>,
 }
 
-pub async fn detect(state: &AppState, reference_date: NaiveDate, user_id: i64) -> Result<Realignment, ApiError> {
+pub async fn detect(db: &SqlitePool, reference_date: NaiveDate, user_id: i64) -> Result<Realignment, ApiError> {
     let plan: Option<(i64, Option<String>)> = sqlx::query_as(
         "SELECT id, CAST(generated_at AS TEXT) FROM training_plans WHERE user_id = ? ORDER BY generated_at DESC LIMIT 1",
     )
     .bind(user_id)
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     let Some((plan_id, generated_at)) = plan else {
         return Ok(Realignment { should_prompt: false, missed_count: 0, total_scheduled: 0, missed_sessions: vec![], race_note: None });
@@ -66,7 +66,7 @@ pub async fn detect(state: &AppState, reference_date: NaiveDate, user_id: i64) -
         "SELECT value FROM sync_status WHERE user_id = ? AND key = 'plan_realignment_dismissed_until' LIMIT 1",
     )
     .bind(user_id)
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     let dismissed = dismissed_until.flatten().is_some_and(|v| !v.is_empty() && snoozed_past(&v, reference_date));
 
@@ -76,7 +76,7 @@ pub async fn detect(state: &AppState, reference_date: NaiveDate, user_id: i64) -
     )
     .bind(plan_id)
     .bind(bind_date(reference_date))
-    .fetch_all(&state.db)
+    .fetch_all(db)
     .await?;
 
     let mut missed_sessions = Vec::new();
@@ -88,7 +88,7 @@ pub async fn detect(state: &AppState, reference_date: NaiveDate, user_id: i64) -
         .bind(user_id)
         .bind(bind_day_start(day))
         .bind(bind_day_start(day + Duration::days(1)))
-        .fetch_optional(&state.db)
+        .fetch_optional(db)
         .await?;
         if found.is_none() {
             let km = target_m.filter(|m| *m != 0.0).map_or(Value::Null, |m| json!(m / 1000.0));
@@ -109,7 +109,7 @@ pub async fn detect(state: &AppState, reference_date: NaiveDate, user_id: i64) -
     .bind(user_id)
     .bind(bind_date(generated))
     .bind(bind_date(reference_date))
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     let mut race_note = None;
     if let Some((race_date, title, distance_m)) = race {

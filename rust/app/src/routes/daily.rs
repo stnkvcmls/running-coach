@@ -19,8 +19,8 @@ use crate::state::AppState;
 use crate::user::CurrentUser;
 
 pub(super) mod data;
-mod load;
-mod plan;
+pub(crate) mod load;
+pub(crate) mod plan;
 pub(super) mod pyval;
 pub(crate) mod validate;
 
@@ -692,6 +692,64 @@ async fn trigger_sync(State(state): State<AppState>, _user: CurrentUser, req: Re
         }
         _ => proxy(&state, req).await,
     }
+}
+
+/// The suggestion `POST /training-plan/adapt-day` re-derives for an `accept` (`app/routers/plan.py:291`): the readiness
+/// of the plan day's own date (its summary, load, resting-HR trend and check-in), the active niggle, then
+/// `suggest_adaptation`. The same steps `GET /today` takes for the selected date.
+pub(crate) async fn adaptation_for_day(
+    db: &sqlx::SqlitePool,
+    tz: &str,
+    uid: i64,
+    day: &plan::PlanDay,
+) -> Result<Option<Value>, Reject> {
+    let date = day.day_date;
+    let summary_row = sqlx::query("SELECT * FROM daily_summaries WHERE user_id = ? AND date = ? LIMIT 1")
+        .bind(uid)
+        .bind(date_str(date))
+        .fetch_optional(db)
+        .await?;
+    let current_load = load::current_load(db, tz, date, uid).await?;
+    let rhr_rows = sqlx::query(
+        "SELECT resting_hr FROM daily_summaries WHERE user_id = ? AND date >= ? AND date < ? \
+         AND resting_hr IS NOT NULL",
+    )
+    .bind(uid)
+    .bind(date_str(add_days(date, -7)?))
+    .bind(date_str(date))
+    .fetch_all(db)
+    .await?;
+    let recent_rhr: Vec<i64> = rhr_rows.iter().filter_map(|r| i(r, "resting_hr")).collect();
+    let checkin_row = sqlx::query("SELECT * FROM daily_checkins WHERE user_id = ? AND date = ? LIMIT 1")
+        .bind(uid)
+        .bind(date_str(date))
+        .fetch_optional(db)
+        .await?;
+    let wellness = summary_row.as_ref().map(Wellness::from_row);
+    let taps = checkin_row.as_ref().map(Taps::from_row);
+    let readiness = load::compute_readiness(wellness.as_ref(), current_load.as_ref(), &recent_rhr, taps.as_ref());
+    let niggle = plan::active_niggle_tag(db, uid).await?;
+    Ok(plan::suggest_adaptation(
+        Some(day),
+        readiness.as_ref(),
+        taps.as_ref(),
+        current_load.as_ref().map(|p| p.injury_risk.as_str()),
+        niggle.as_deref(),
+    ))
+}
+
+/// Read a plan day the way `today` does, for `adapt-day`.
+pub(crate) fn plan_day_of(row: &sqlx::sqlite::SqliteRow) -> Result<plan::PlanDay, Reject> {
+
+    Ok(plan::PlanDay {
+        id: i(row, "id").unwrap_or(0),
+        day_date: s(row, "day_date")
+            .as_deref()
+            .and_then(parse_date_col)
+            .ok_or_else(|| validate::internal("bad day_date"))?,
+        workout_type: s(row, "workout_type").unwrap_or_default(),
+        target_distance_m: f(row, "target_distance_m"),
+    })
 }
 
 #[cfg(test)]

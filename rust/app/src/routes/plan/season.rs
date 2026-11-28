@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use super::realign::{bind_date, bind_day_start, stored_date};
 use crate::clock;
 use crate::error::ApiError;
-use crate::state::AppState;
+use sqlx::SqlitePool;
 use crate::fmt::iso_datetime;
 
 /// (date, title, distance_m, priority) of a calendar race.
@@ -135,14 +135,14 @@ fn build_weeks(goal: &GoalRace, start: NaiveDate, baseline_km: Option<f64>, peak
     weeks
 }
 
-async fn select_goal_race(state: &AppState, user_id: i64, reference: NaiveDate) -> Result<Option<GoalRace>, ApiError> {
+async fn select_goal_race(db: &SqlitePool, user_id: i64, reference: NaiveDate) -> Result<Option<GoalRace>, ApiError> {
     let races: Vec<RaceRow> = sqlx::query_as(
         "SELECT CAST(date AS TEXT), title, distance_m, priority FROM garmin_calendar_events \
          WHERE user_id = ? AND event_type = 'race' AND date >= ? ORDER BY date ASC",
     )
     .bind(user_id)
     .bind(bind_date(reference))
-    .fetch_all(&state.db)
+    .fetch_all(db)
     .await?;
     let chosen = races.iter().find(|r| r.3.as_deref() == Some("A")).or(races.first());
     if let Some((date, title, distance_m, _)) = chosen {
@@ -152,7 +152,7 @@ async fn select_goal_race(state: &AppState, user_id: i64, reference: NaiveDate) 
         "SELECT CAST(goal_race_date AS TEXT), goal_race FROM athlete_profiles WHERE user_id = ? LIMIT 1",
     )
     .bind(user_id)
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     if let Some((Some(date), title)) = profile {
         let date = stored_date(&date)?;
@@ -164,12 +164,12 @@ async fn select_goal_race(state: &AppState, user_id: i64, reference: NaiveDate) 
 }
 
 /// `_weekly_baseline_and_peak` (season_plan.py:137).
-async fn baseline_and_peak(state: &AppState, user_id: i64, reference: NaiveDate) -> Result<(Option<f64>, Option<f64>), ApiError> {
+async fn baseline_and_peak(db: &SqlitePool, user_id: i64, reference: NaiveDate) -> Result<(Option<f64>, Option<f64>), ApiError> {
     let profile: Option<(Option<f64>, Option<f64>, Option<String>)> = sqlx::query_as(
         "SELECT weekly_mileage_km, target_weekly_km, training_volume FROM athlete_profiles WHERE user_id = ? LIMIT 1",
     )
     .bind(user_id)
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     let (stated, target, volume) = profile.clone().unwrap_or((None, None, None));
     let mut baseline = stated.filter(|v| *v != 0.0);
@@ -180,7 +180,7 @@ async fn baseline_and_peak(state: &AppState, user_id: i64, reference: NaiveDate)
         .bind(user_id)
         .bind(bind_day_start(reference - Duration::days(28)))
         .bind(bind_day_start(reference))
-        .fetch_one(&state.db)
+        .fetch_one(db)
         .await?;
         if let Some(total_m) = total.filter(|t| *t != 0.0) {
             baseline = Some((total_m / 1000.0) / 4.0);
@@ -211,13 +211,13 @@ struct StoredPlan {
     peak_weekly_km: Option<f64>,
 }
 
-async fn latest_plan(state: &AppState, user_id: i64) -> Result<Option<StoredPlan>, ApiError> {
+async fn latest_plan(db: &SqlitePool, user_id: i64) -> Result<Option<StoredPlan>, ApiError> {
     let row: Option<PlanRow> = sqlx::query_as(
         "SELECT id, CAST(generated_at AS TEXT), CAST(start_date AS TEXT), goal_race_title, CAST(goal_race_date AS TEXT), \
          goal_race_distance_m, peak_weekly_km FROM season_plans WHERE user_id = ? ORDER BY generated_at DESC LIMIT 1",
     )
     .bind(user_id)
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     Ok(row.map(|(id, generated_at, start_date, goal_race_title, goal_race_date, goal_race_distance_m, peak_weekly_km)| StoredPlan {
         id,
@@ -231,16 +231,16 @@ async fn latest_plan(state: &AppState, user_id: i64) -> Result<Option<StoredPlan
 }
 
 /// `generate_season_plan` + `_store_season_plan`: `None` when the goal race is not after the start.
-async fn generate(state: &AppState, user_id: i64, reference: NaiveDate) -> Result<Option<StoredPlan>, ApiError> {
-    let Some(goal) = select_goal_race(state, user_id, reference).await? else { return Ok(None) };
+async fn generate(db: &SqlitePool, user_id: i64, reference: NaiveDate) -> Result<Option<StoredPlan>, ApiError> {
+    let Some(goal) = select_goal_race(db, user_id, reference).await? else { return Ok(None) };
     let start = next_monday(reference);
     if goal.date < start {
         return Ok(None);
     }
-    let (baseline, peak) = baseline_and_peak(state, user_id, reference).await?;
+    let (baseline, peak) = baseline_and_peak(db, user_id, reference).await?;
     let weeks = build_weeks(&goal, start, baseline, peak);
 
-    let mut tx = state.db.begin().await?;
+    let mut tx = db.begin().await?;
     let plan_id = sqlx::query(
         "INSERT INTO season_plans (user_id, generated_at, start_date, goal_race_title, goal_race_date, \
          goal_race_distance_m, goal_race_source, peak_weekly_km) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -272,16 +272,16 @@ async fn generate(state: &AppState, user_id: i64, reference: NaiveDate) -> Resul
         .await?;
     }
     tx.commit().await?;
-    latest_by_id(state, plan_id).await
+    latest_by_id(db, plan_id).await
 }
 
-async fn latest_by_id(state: &AppState, id: i64) -> Result<Option<StoredPlan>, ApiError> {
+async fn latest_by_id(db: &SqlitePool, id: i64) -> Result<Option<StoredPlan>, ApiError> {
     let row: Option<PlanByIdRow> = sqlx::query_as(
         "SELECT CAST(generated_at AS TEXT), CAST(start_date AS TEXT), goal_race_title, CAST(goal_race_date AS TEXT), \
          goal_race_distance_m, peak_weekly_km FROM season_plans WHERE id = ?",
     )
     .bind(id)
-    .fetch_optional(&state.db)
+    .fetch_optional(db)
     .await?;
     Ok(row.map(|(generated_at, start_date, goal_race_title, goal_race_date, goal_race_distance_m, peak_weekly_km)| StoredPlan {
         id,
@@ -295,16 +295,16 @@ async fn latest_by_id(state: &AppState, id: i64) -> Result<Option<StoredPlan>, A
 }
 
 /// `ensure_season_plan` (season_plan.py:287): the stored plan, regenerated when the goal changed.
-async fn ensure(state: &AppState, user_id: i64, reference: NaiveDate) -> Result<Option<StoredPlan>, ApiError> {
-    let goal = select_goal_race(state, user_id, reference).await?;
-    let existing = latest_plan(state, user_id).await?;
+async fn ensure(db: &SqlitePool, user_id: i64, reference: NaiveDate) -> Result<Option<StoredPlan>, ApiError> {
+    let goal = select_goal_race(db, user_id, reference).await?;
+    let existing = latest_plan(db, user_id).await?;
     let Some(goal) = goal else { return Ok(existing) };
     if let Some(plan) = existing
         && stored_date(&plan.goal_race_date)? == goal.date
     {
         return Ok(Some(plan));
     }
-    generate(state, user_id, reference).await
+    generate(db, user_id, reference).await
 }
 
 fn date_json(text: &str) -> Result<Value, ApiError> {
@@ -312,15 +312,15 @@ fn date_json(text: &str) -> Result<Value, ApiError> {
 }
 
 /// The `SeasonPlanResponse` body, or JSON `null` when there is no goal race.
-pub async fn season_plan(state: &AppState, user_id: i64, today: NaiveDate) -> Result<Value, ApiError> {
-    let Some(plan) = ensure(state, user_id, today).await? else { return Ok(Value::Null) };
+pub async fn season_plan(db: &SqlitePool, user_id: i64, today: NaiveDate) -> Result<Value, ApiError> {
+    let Some(plan) = ensure(db, user_id, today).await? else { return Ok(Value::Null) };
     let weeks: Vec<WeekDbRow> = sqlx::query_as(
         "SELECT week_number, CAST(week_start AS TEXT), phase, target_weekly_km, notes FROM season_plan_weeks \
          WHERE season_plan_id = ? AND user_id = ? ORDER BY week_start ASC",
     )
     .bind(plan.id)
     .bind(user_id)
-    .fetch_all(&state.db)
+    .fetch_all(db)
     .await?;
     let mut rows = Vec::new();
     for (week_number, week_start, phase, target, notes) in weeks {
@@ -344,6 +344,50 @@ pub async fn season_plan(state: &AppState, user_id: i64, today: NaiveDate) -> Re
         "peak_weekly_km": plan.peak_weekly_km,
         "weeks": rows,
     }))
+}
+
+/// `build_season_plan_context` (`season_plan.py:312`): the skeleton weeks inside the 4-week plan window as prompt
+/// text, `None` when there is no season plan or no week falls inside the window. Persists the plan like
+/// `ensure_season_plan` does.
+pub async fn season_plan_context(
+    db: &SqlitePool,
+    user_id: i64,
+    window_start: NaiveDate,
+    window_weeks: i64,
+    reference: NaiveDate,
+) -> Result<Option<String>, ApiError> {
+    let Some(plan) = ensure(db, user_id, reference).await? else { return Ok(None) };
+    let window_end = window_start + Duration::days(7 * window_weeks);
+    let weeks: Vec<(String, String, Option<f64>, Option<String>)> = sqlx::query_as(
+        "SELECT CAST(week_start AS TEXT), phase, target_weekly_km, notes FROM season_plan_weeks \
+         WHERE season_plan_id = ? AND user_id = ? AND week_start >= ? AND week_start < ? ORDER BY week_start ASC",
+    )
+    .bind(plan.id)
+    .bind(user_id)
+    .bind(bind_date(window_start))
+    .bind(bind_date(window_end))
+    .fetch_all(db)
+    .await?;
+    if weeks.is_empty() {
+        return Ok(None);
+    }
+    let mut lines = Vec::new();
+    for (week_start, phase, target, notes) in &weeks {
+        let mut line = format!("- Week of {}: {}", bind_date(stored_date(week_start)?), phase.to_uppercase());
+        if let Some(km) = target.filter(|t| *t != 0.0) {
+            line.push_str(&format!(", target ~{} km", crate::coach::context::fixed(km, 0)));
+        }
+        if let Some(n) = notes.as_deref().filter(|n| !n.is_empty()) {
+            line.push_str(&format!(" \u{2014} {n}"));
+        }
+        lines.push(line);
+    }
+    let title = plan.goal_race_title.as_deref().filter(|t| !t.is_empty()).unwrap_or("race");
+    Ok(Some(format!(
+        "## Season Plan Skeleton (guides phase & target weekly volume for these weeks; detailed workouts still follow the rules above)\n{}\n\nGoal race: {title} on {}.",
+        lines.join("\n"),
+        bind_date(stored_date(&plan.goal_race_date)?)
+    )))
 }
 
 #[cfg(test)]

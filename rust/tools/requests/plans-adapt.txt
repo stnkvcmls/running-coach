@@ -1,0 +1,50 @@
+# POST /training-plan/adapt-day with action accept/dismiss against wellness data that hits every readiness band
+# (plans-adapt-a.sql), and with an active niggle (plans-adapt-b.sql). Each run:
+#   .venv2/Scripts/python.exe rust/tools/compare_plan.py rust/tools/requests/plans-adapt.txt --setup-sql rust/tools/requests/plans-adapt-a.sql --mask-now
+#   (and the same with -b.sql), at RC_FAKE_NOW 2026-06-23 18:30:00 and 2026-07-06 09:00:00
+# The first accept of a day applies the suggestion; the second finds the day already changed.
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 1, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 2, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 3, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 4, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 5, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 6, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 7, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 8, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 9, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 10, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 11, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 12, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 13, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 14, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 15, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 16, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 17, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 18, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 19, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 20, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 21, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 22, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 23, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 24, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 25, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 26, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 27, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 28, "action": "accept"}
+# the same days again: the first accept already changed them
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 3, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 4, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 7, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 9, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 11, "action": "accept"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 13, "action": "accept"}
+GET /api/v1/training-plan
+GET /api/v1/today
+GET /api/v1/today?date=2026-06-24
+GET /api/v1/today?date=2026-06-25
+GET /api/v1/today?date=2026-06-30
+# dismissals: a second one for the same day (and the pre-seeded one for day 6 in -a) violates the unique key
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 6, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 8, "action": "dismiss"}
+POST /api/v1/training-plan/adapt-day {"plan_day_id": 8, "action": "dismiss"}
+GET /api/v1/today?date=2026-06-30

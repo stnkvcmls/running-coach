@@ -1,0 +1,96 @@
+{
+  "properties": {
+    "phase": {
+      "type": "STRING"
+    },
+    "overview": {
+      "type": "STRING"
+    },
+    "weeks": {
+      "items": {
+        "properties": {
+          "week_number": {
+            "type": "INTEGER"
+          },
+          "theme": {
+            "type": "STRING"
+          },
+          "notes": {
+            "type": "STRING"
+          },
+          "days": {
+            "items": {
+              "properties": {
+                "date": {
+                  "type": "STRING"
+                },
+                "day_of_week": {
+                  "type": "STRING"
+                },
+                "workout_type": {
+                  "type": "STRING"
+                },
+                "target_distance_km": {
+                  "type": "NUMBER"
+                },
+                "target_pace_display": {
+                  "type": "STRING"
+                },
+                "description": {
+                  "type": "STRING"
+                },
+                "notes": {
+                  "type": "STRING"
+                },
+                "routine_id": {
+                  "type": "STRING"
+                }
+              },
+              "property_ordering": [
+                "date",
+                "day_of_week",
+                "workout_type",
+                "target_distance_km",
+                "target_pace_display",
+                "description",
+                "notes",
+                "routine_id"
+              ],
+              "required": [
+                "date",
+                "day_of_week",
+                "workout_type",
+                "description"
+              ],
+              "type": "OBJECT"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "property_ordering": [
+          "week_number",
+          "theme",
+          "notes",
+          "days"
+        ],
+        "required": [
+          "week_number",
+          "days"
+        ],
+        "type": "OBJECT"
+      },
+      "type": "ARRAY"
+    }
+  },
+  "property_ordering": [
+    "phase",
+    "overview",
+    "weeks"
+  ],
+  "required": [
+    "phase",
+    "overview",
+    "weeks"
+  ],
+  "type": "OBJECT"
+}

@@ -535,6 +535,7 @@ fn takes_json_body(method: &axum::http::Method, path: &str) -> bool {
     matches!(
         (method, segments.as_slice()),
         (&Method::POST, ["api", "v1", "daily-checkin" | "ai-config" | "athlete-profile" | "coach-memory" | "push-subscriptions"])
+            | (&Method::POST, ["api", "v1", "training-plan", "adapt-day" | "realign"])
             | (&Method::PUT, ["api", "v1", "zones" | "notification-preferences"])
             | (&Method::DELETE, ["api", "v1", "push-subscriptions"])
             | (&Method::PUT, ["api", "v1", "coach-memory", _])
@@ -575,6 +576,10 @@ mod tests {
     fn body_routes_are_the_ported_ones_with_a_body_parameter() {
         use axum::http::Method;
         assert!(takes_json_body(&Method::POST, "/api/v1/coach-memory"));
+        assert!(takes_json_body(&Method::POST, "/api/v1/training-plan/adapt-day"));
+        assert!(takes_json_body(&Method::POST, "/api/v1/training-plan/realign"));
+        assert!(!takes_json_body(&Method::POST, "/api/v1/training-plan/generate"));
+        assert!(!takes_json_body(&Method::POST, "/api/v1/training-plan/days/1/briefing"));
         assert!(takes_json_body(&Method::PUT, "/api/v1/coach-memory/7"));
         assert!(takes_json_body(&Method::PATCH, "/api/v1/activities/1/rpe"));
         assert!(takes_json_body(&Method::DELETE, "/api/v1/push-subscriptions"));

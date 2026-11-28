@@ -568,6 +568,37 @@ pub fn v_str(v: &PyVal, loc: &[Loc], name: &str) -> Result<String, VErr> {
     }
 }
 
+/// pydantic lax `int` (required) for one JSON value: `Ok(None)` is a valid Python int beyond `i64`, which raises
+/// `OverflowError` where it reaches SQLite (a bare 500). Same rules as `coach.rs::v_activity_id`, minus `None`.
+pub fn v_int(v: &PyVal, at: &[Loc]) -> Result<Option<i64>, VErr> {
+    let err = |typ: &'static str, msg: &'static str| VErr::new(typ, at, msg, v.clone());
+    match v {
+        PyVal::Bool(b) => Ok(Some(i64::from(*b))),
+        PyVal::Int(digits) => Ok(digits.parse::<i64>().ok()),
+        PyVal::Float(f) if !f.is_finite() => Err(err("finite_number", "Input should be a finite number")),
+        PyVal::Float(f) if f.fract() != 0.0 => {
+            Err(err("int_from_float", "Input should be a valid integer, got a number with a fractional part"))
+        }
+        PyVal::Float(f) if (i64::MIN as f64..-(i64::MIN as f64)).contains(f) => Ok(Some(*f as i64)),
+        PyVal::Float(_) => Err(err("int_parsing_size", "Unable to parse input string as an integer, exceeded maximum size")),
+        PyVal::Str(raw) => parse_int_str(raw).map(|b| b.to_i64()).map_err(|f| int_error(&f, at, raw)),
+        PyVal::Null | PyVal::List(_) | PyVal::Dict(_) => Err(err("int_type", "Input should be a valid integer")),
+    }
+}
+
+/// pydantic `Literal[...]` of strings: the matching text, or the `literal_error` listing what was expected
+/// (`expected` is that listing as pydantic prints it, e.g. `'accept' or 'dismiss'`).
+pub fn v_literal(v: &PyVal, at: &[Loc], allowed: &[&str], msg: &'static str, expected: &str) -> Result<String, VErr> {
+    if let PyVal::Str(s) = v
+        && allowed.contains(&s.as_str())
+    {
+        return Ok(s.clone());
+    }
+    let mut e = VErr::new("literal_error", at, msg, v.clone());
+    e.ctx = Some(format!("{{\"expected\":{}}}", serde_json::to_string(expected).unwrap_or_default()));
+    Err(e)
+}
+
 /// pydantic lax `bool`.
 pub fn v_bool(v: &PyVal, at: &[Loc]) -> Result<bool, VErr> {
     const PARSING: &str = "Input should be a valid boolean, unable to interpret input";
