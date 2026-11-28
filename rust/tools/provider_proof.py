@@ -85,7 +85,9 @@ def build_test_exe(extra_args):
             m = json.loads(line)
         except ValueError:
             continue
-        if m.get("reason") == "compiler-artifact" and m.get("profile", {}).get("test") and m.get("executable"):
+        # the unit-test binary of the bin target (integration tests under tests/ are other executables)
+        if (m.get("reason") == "compiler-artifact" and m.get("profile", {}).get("test") and m.get("executable")
+                and "bin" in m.get("target", {}).get("kind", [])):
             exe = m["executable"]
     if not exe:
         raise SystemExit("could not build the Rust test binary:\n" + r.stderr[-3000:])
