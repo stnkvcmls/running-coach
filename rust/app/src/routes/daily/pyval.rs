@@ -143,50 +143,8 @@ pub(super) fn repr_str(s: &str) -> String {
     out
 }
 
-/// `repr(float)`: shortest round-trip digits, exponent form outside 1e-4 <= |x| < 1e16.
-pub(super) fn repr_float(x: f64) -> String {
-    if x.is_nan() {
-        return "nan".to_string();
-    }
-    if x.is_infinite() {
-        return String::from(if x > 0.0 { "inf" } else { "-inf" });
-    }
-    let sign = if x.is_sign_negative() { "-" } else { "" };
-    if x == 0.0 {
-        return format!("{sign}0.0");
-    }
-    let e = format!("{:e}", x.abs());
-    let (mant, exp) = e.split_once('e').unwrap_or((e.as_str(), "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mant.chars().filter(|c| *c != '.').collect();
-    let decpt = exp + 1;
-    let body = if (-4..16).contains(&exp) {
-        if decpt > 0 {
-            let d = decpt as usize;
-            if digits.len() <= d {
-                format!("{digits}{}.0", "0".repeat(d - digits.len()))
-            } else {
-                format!("{}.{}", &digits[..d], &digits[d..])
-            }
-        } else {
-            format!("0.{}{digits}", "0".repeat((-decpt) as usize))
-        }
-    } else {
-        let rest = &digits[1..];
-        let frac = if rest.is_empty() {
-            String::new()
-        } else {
-            format!(".{rest}")
-        };
-        format!(
-            "{}{frac}e{}{:02}",
-            &digits[..1],
-            if exp < 0 { '-' } else { '+' },
-            exp.abs()
-        )
-    };
-    format!("{sign}{body}")
-}
+/// `repr(float)` (the shared copy: `crate::pyfloat`).
+pub(super) use crate::pyfloat::repr as repr_float;
 
 pub(super) fn py_repr(v: &Py) -> String {
     match v {

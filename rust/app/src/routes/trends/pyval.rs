@@ -40,43 +40,8 @@ pub fn py_sum(items: &[f64]) -> Option<f64> {
     Some(sum)
 }
 
-/// `repr(float)`: the shortest round-trip digits, fixed notation for 1e-4 <= |x| < 1e16 and
-/// exponent notation (`1e-05`, `1.5e+16`) outside it.
-pub fn float_repr(x: f64) -> String {
-    if x.is_nan() {
-        return "nan".to_string();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "inf" } else { "-inf" }.to_string();
-    }
-    if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0" } else { "0.0" }.to_string();
-    }
-    let sci = format!("{:e}", x.abs());
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
-    let decpt = exp + 1; // value = 0.DIGITS * 10^decpt
-    let sign = if x < 0.0 { "-" } else { "" };
-    if decpt <= -4 || decpt > 16 {
-        let mut m = digits[..1].to_string();
-        if digits.len() > 1 {
-            m.push('.');
-            m.push_str(&digits[1..]);
-        }
-        let e = decpt - 1;
-        return format!("{sign}{m}e{}{:02}", if e < 0 { '-' } else { '+' }, e.abs());
-    }
-    let n = digits.len() as i32;
-    let body = if decpt <= 0 {
-        format!("0.{}{}", "0".repeat((-decpt) as usize), digits)
-    } else if decpt >= n {
-        format!("{}{}.0", digits, "0".repeat((decpt - n) as usize))
-    } else {
-        format!("{}.{}", &digits[..decpt as usize], &digits[decpt as usize..])
-    };
-    format!("{sign}{body}")
-}
+/// `repr(float)` (the shared copy: `crate::pyfloat`).
+pub use crate::pyfloat::repr as float_repr;
 
 /// `json.dumps(value)` with Python's defaults (`", "` / `": "` separators, ASCII-only output,
 /// float `repr`). Integers and floats are told apart by serde_json's number kind.

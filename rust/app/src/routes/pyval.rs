@@ -338,32 +338,8 @@ pub fn parse(text: &str) -> Result<(PyVal, bool), ParseFail> {
 // ---------------------------------------------------------------------------------------------
 // Output: Python's `json.dumps(..., ensure_ascii=False, separators=(",", ":"), allow_nan=False)`.
 
-/// `repr(float)`.
-pub fn float_repr(x: f64) -> String {
-    if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
-    }
-    let sci = format!("{:e}", x.abs());
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let decpt = exp + 1;
-    let sign = if x < 0.0 { "-" } else { "" };
-    let n = digits.len() as i32;
-    let body = if decpt <= -4 || decpt > 16 {
-        let (first, rest) = digits.split_at(1);
-        let point = if rest.is_empty() { String::new() } else { format!(".{rest}") };
-        format!("{first}{point}e{}{:02}", if exp < 0 { '-' } else { '+' }, exp.abs())
-    } else if decpt <= 0 {
-        format!("0.{}{digits}", "0".repeat((-decpt) as usize))
-    } else if decpt >= n {
-        format!("{digits}{}.0", "0".repeat((decpt - n) as usize))
-    } else {
-        let (int, frac) = digits.split_at(decpt as usize);
-        format!("{int}.{frac}")
-    };
-    format!("{sign}{body}")
-}
+/// `repr(float)` (the shared copy: `crate::pyfloat`).
+pub use crate::pyfloat::repr as float_repr;
 
 /// A response value as JSON text; `Err` for NaN/Infinity (`allow_nan=False` -> a 500).
 pub fn dumps(v: &PyVal, out: &mut String) -> Result<(), ()> {

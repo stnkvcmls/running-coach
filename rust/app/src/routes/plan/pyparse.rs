@@ -222,30 +222,8 @@ pub fn pattern_error(loc: [&str; 2], pattern: &str, input: &str) -> Value {
            "ctx": {"pattern": pattern}})
 }
 
-/// `repr(float)` as Python's `json.dumps` prints it.
-pub fn float_repr(x: f64) -> String {
-    let sci = format!("{x:e}");
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let (sign, mantissa) = mantissa.strip_prefix('-').map_or(("", mantissa), |m| ("-", m));
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    if (-4..16).contains(&exp) {
-        let body = if exp >= 0 {
-            let int_len = exp as usize + 1;
-            if digits.len() <= int_len {
-                format!("{digits}{}.0", "0".repeat(int_len - digits.len()))
-            } else {
-                format!("{}.{}", &digits[..int_len], &digits[int_len..])
-            }
-        } else {
-            format!("0.{}{digits}", "0".repeat((-exp - 1) as usize))
-        };
-        format!("{sign}{body}")
-    } else {
-        let frac = if digits.len() > 1 { format!(".{}", &digits[1..]) } else { String::new() };
-        format!("{sign}{}{frac}e{}{:02}", &digits[..1], if exp < 0 { '-' } else { '+' }, exp.abs())
-    }
-}
+/// `repr(float)` as Python's `json.dumps` prints it (the shared copy: `crate::pyfloat`).
+pub use crate::pyfloat::repr as float_repr;
 
 /// Compact JSON text of `value` with floats printed like Python; `None` when a float is not
 /// finite (Starlette's `allow_nan=False` makes that a 500).

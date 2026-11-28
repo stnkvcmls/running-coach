@@ -315,33 +315,8 @@ pub fn is_json_content_type(header: Option<&str>) -> bool {
 
 // ---------------------------------------------------------------- output
 
-/// Python's `repr(float)` for a finite float (what `json.dumps` writes).
-pub fn py_float(x: f64) -> String {
-    if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0" } else { "0.0" }.to_string();
-    }
-    let sci = format!("{:e}", x.abs());
-    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let sign = if x < 0.0 { "-" } else { "" };
-    if !(-4..16).contains(&exp) {
-        let (first, rest) = digits.split_at(1);
-        let frac = if rest.is_empty() { String::new() } else { format!(".{rest}") };
-        let esign = if exp < 0 { '-' } else { '+' };
-        return format!("{sign}{first}{frac}e{esign}{:02}", exp.abs());
-    }
-    let point = exp + 1; // digits before the decimal point
-    let body = if point <= 0 {
-        format!("0.{}{digits}", "0".repeat(point.unsigned_abs() as usize))
-    } else if digits.len() as i32 <= point {
-        format!("{digits}{}.0", "0".repeat((point - digits.len() as i32) as usize))
-    } else {
-        let (int, frac) = digits.split_at(point as usize);
-        format!("{int}.{frac}")
-    };
-    format!("{sign}{body}")
-}
+/// Python's `repr(float)` for a finite float (what `json.dumps` writes): the shared copy, `crate::pyfloat`.
+pub use crate::pyfloat::repr as py_float;
 
 /// A JSON string literal as Python's `json.dumps(ensure_ascii=False)` writes it.
 pub fn json_str(s: &str) -> String {
@@ -611,6 +586,33 @@ pub fn list_field<'a>(input: &'a J, loc: &[Loc], name: &str, errors: &mut Vec<Py
         Some((_, other)) => errors.push(PyError::new("list_type", &field_loc, MSG_LIST, other.clone())),
     }
     None
+}
+
+/// An optional `list[str] | None = None` field of a body model: `None` when the key is missing or null,
+/// otherwise the strings (an item that is not a string is an error at `[.., name, index]`).
+pub fn optional_str_list(input: &J, loc: &[Loc], name: &str, errors: &mut Vec<PyError>) -> Option<Vec<String>> {
+    let J::Obj(pairs) = input else {
+        errors.push(PyError::new("model_attributes_type", loc, MSG_MODEL, input.clone()));
+        return None;
+    };
+    let field_loc = [loc, &[Loc::Key(name.to_string())]].concat();
+    match pairs.iter().find(|(key, _)| key == name) {
+        None | Some((_, J::Null)) => None,
+        Some((_, J::Arr(items))) => {
+            let mut out = Vec::with_capacity(items.len());
+            for (i, item) in items.iter().enumerate() {
+                match item {
+                    J::Str(s) => out.push(s.clone()),
+                    other => errors.push(PyError::new("string_type", &[field_loc.clone(), vec![Loc::Idx(i)]].concat(), MSG_STR, other.clone())),
+                }
+            }
+            Some(out)
+        }
+        Some((_, other)) => {
+            errors.push(PyError::new("list_type", &field_loc, MSG_LIST, other.clone()));
+            None
+        }
+    }
 }
 
 #[cfg(test)]
