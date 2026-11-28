@@ -40,7 +40,7 @@ const GRADE_WINDOW_M: f64 = 20.0;
 /// Column order of the parsed stream dict.
 const COLUMNS: [&str; 6] = ["time", "power", "speed", "hr", "elevation", "distance"];
 
-type Col = Vec<Option<f64>>;
+pub type Col = Vec<Option<f64>>;
 
 // ---- Python value helpers ------------------------------------------------------------------
 
@@ -179,7 +179,7 @@ pub struct Streams {
 }
 
 impl Streams {
-    fn col(&self, name: &str) -> Col {
+    pub fn col(&self, name: &str) -> Col {
         let i = COLUMNS.iter().position(|c| *c == name).unwrap_or(0);
         self.raw[i].iter().map(num).collect()
     }
