@@ -1,4 +1,5 @@
 mod clock;
+mod coach;
 mod config;
 mod error;
 mod fmt;

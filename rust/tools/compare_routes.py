@@ -53,13 +53,16 @@ def make_db(dest: Path):
     command.upgrade(cfg, "head")
 
 
-def base_env(db: Path, port: int):
+def base_env(db: Path, port: int, stub_port: int | None = None):
     env = dict(os.environ)
     env.update(
         DB_PATH=str(db), GARMIN_TOKEN_DIR=str(db.parent / "tokens"), AUTH_ENABLED="false", BIND_HOST="127.0.0.1",
         GARMIN_EMAIL="", GARMIN_PASSWORD="", ANTHROPIC_API_KEY="", GEMINI_API_KEY="", TIMEZONE="UTC",
         PORT=str(port), RC_FAKE_NOW=PIN,
     )
+    if stub_port:  # point both AI providers at this server's own stub (rust/tools/ai_stub.py)
+        env.update(RC_AI_STUB="1", ANTHROPIC_API_KEY="test-key", GEMINI_API_KEY="test-key",
+                   ANTHROPIC_BASE_URL=f"http://127.0.0.1:{stub_port}", GOOGLE_GEMINI_BASE_URL=f"http://127.0.0.1:{stub_port}")
     return env
 
 
@@ -97,6 +100,9 @@ def parse_requests(path: Path):
         if not line or line.startswith("#"):
             continue
         parts = line.split(None, 2)
+        if parts[0].upper() == "SLEEP":  # `SLEEP 2`: let background jobs finish before the next request
+            out.append(("SLEEP", parts[1], None))
+            continue
         out.append((parts[0].upper(), parts[1], parts[2] if len(parts) > 2 else None))
     return out
 
@@ -119,6 +125,31 @@ def mask_now(answer):
     return status, ctype, _TS.sub(swap, body)
 
 
+def _ai_entries(path: Path):
+    """The upstream requests one server made, minus the stub's own counter."""
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        e = json.loads(line)
+        e.pop("n", None)
+        out.append(e)
+    return out
+
+
+def compare_ai_logs(py_log: Path, rs_log: Path, show: int) -> int:
+    """Diff what each server sent to its AI stub, in order. Returns the number of differing requests."""
+    a, b = _ai_entries(py_log), _ai_entries(rs_log)
+    bad = [i for i in range(max(len(a), len(b))) if (a[i] if i < len(a) else None) != (b[i] if i < len(b) else None)]
+    print(f"AI upstream: python sent {len(a)} request(s), rust sent {len(b)}; {len(bad)} different")
+    for i in bad[:show]:
+        pa, pb = (a[i] if i < len(a) else None), (b[i] if i < len(b) else None)
+        print(f"\n--- upstream request #{i + 1}")
+        for key in sorted(set(pa or {}) | set(pb or {})):
+            va, vb = (pa or {}).get(key), (pb or {}).get(key)
+            if va != vb:
+                print(f"  {key}:\n    python: {json.dumps(va, ensure_ascii=False)[:1500]}\n    rust:   {json.dumps(vb, ensure_ascii=False)[:1500]}")
+    return len(bad)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("requests")
@@ -126,6 +157,10 @@ def main():
     ap.add_argument("--mask-now", action="store_true",
                     help="treat timestamps within an hour after the pinned clock as equal: both servers tick "
                          "from the pin but started at different moments, so 'now' differs by seconds")
+    ap.add_argument("--stubs", action="store_true",
+                    help="start an AI stub (rust/tools/ai_stub.py) per server and diff what each sent upstream")
+    ap.add_argument("--stub-rules", default="", help="rules file for the AI stubs (see ai_stub.py)")
+    ap.add_argument("--settle", type=float, default=2.0, help="seconds to wait before reading the stub logs")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     args = ap.parse_args()
     reqs = parse_requests(Path(args.requests))
@@ -136,12 +171,21 @@ def main():
         make_db(py_db)
         make_db(rs_db)
         py_port, rs_port = free_port(), free_port()
+        py_stub = rs_stub = None
+        py_log, rs_log = tmp / "py-ai.jsonl", tmp / "rs-ai.jsonl"
+        if args.stubs:
+            py_stub, rs_stub = free_port(), free_port()
+            for port_, log_ in ((py_stub, py_log), (rs_stub, rs_log)):
+                procs.append(subprocess.Popen([sys.executable, str(ROOT / "rust" / "tools" / "ai_stub.py"), str(port_), str(log_)]
+                                              + ([args.stub_rules] if args.stub_rules else []),
+                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            time.sleep(1)
         fb_log = tmp / "fallbacks.log"
         py = subprocess.Popen([sys.executable, str(ROOT / "rust" / "tools" / "run_original.py")],
-                              env={**base_env(py_db, py_port), "RC_DB_OVERRIDE": str(py_db)}, cwd=ROOT,
+                              env={**base_env(py_db, py_port, py_stub), "RC_DB_OVERRIDE": str(py_db)}, cwd=ROOT,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         procs.append(py)
-        rs = subprocess.Popen([args.rust_bin], env={**base_env(rs_db, rs_port), "RUST_ANYTHING_FALLBACK_LOG": str(fb_log),
+        rs = subprocess.Popen([args.rust_bin], env={**base_env(rs_db, rs_port, rs_stub), "RUST_ANYTHING_FALLBACK_LOG": str(fb_log),
                                                     "RC_DB_OVERRIDE": str(rs_db)}, cwd=ROOT,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         procs.append(rs)
@@ -150,6 +194,9 @@ def main():
         fb_before = fb_log.read_text(encoding="utf-8") if fb_log.exists() else ""
         diffs, rust_served = [], 0
         for method, path, body in reqs:
+            if method == "SLEEP":
+                time.sleep(float(path))
+                continue
             a = send(py_port, method, path, body)
             before = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             b = send(rs_port, method, path, body)
@@ -160,18 +207,28 @@ def main():
                 a, b = mask_now(a), mask_now(b)
             if a != b:
                 diffs.append((method, path, body, a, b, served_by_rust))
-        print(f"{len(reqs)} requests: {len(reqs) - len(diffs)} identical, {len(diffs)} different; "
-              f"{rust_served} answered by Rust itself, {len(reqs) - rust_served} proxied to the original")
+        total = sum(1 for r in reqs if r[0] != "SLEEP")
+        print(f"{total} requests: {total - len(diffs)} identical, {len(diffs)} different; "
+              f"{rust_served} answered by Rust itself, {total - rust_served} proxied to the original")
+        ai_diffs = 0
+        if args.stubs:
+            time.sleep(args.settle)
+            ai_diffs = compare_ai_logs(py_log, rs_log, args.show)
         for method, path, body, a, b, by_rust in diffs[: args.show]:
             print(f"\n--- {method} {path} {body or ''} (rust answered itself: {by_rust})")
             print(f"python: {a[0]} {a[1]} {a[2][:600]!r}")
             print(f"rust:   {b[0]} {b[1]} {b[2][:600]!r}")
         for method, path, *_ in diffs[args.show:]:
             print(f"also different: {method} {path}")
-        sys.exit(1 if diffs else 0)
+        sys.exit(1 if diffs or ai_diffs else 0)
     finally:
         for p in procs:
-            p.terminate()
+            # The Rust front door starts the Python original as a child; terminating only the parent leaks it
+            # (hundreds piled up over a session), so end the whole tree.
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+            else:
+                p.terminate()
         for p in procs:
             try:
                 p.wait(timeout=10)

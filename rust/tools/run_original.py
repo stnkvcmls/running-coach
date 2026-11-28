@@ -18,9 +18,12 @@ os.environ.update({
     "AUTH_ENABLED": "false",
     "BIND_HOST": "127.0.0.1",
     "GARMIN_EMAIL": "", "GARMIN_PASSWORD": "",
-    "ANTHROPIC_API_KEY": "", "GEMINI_API_KEY": "",
     "TIMEZONE": "UTC",
 })
+# Provider keys stay empty so nothing can reach a real account (ADR-007), unless the caller points the
+# SDKs at a local stub (rust/tools/ai_stub.py) and says so with RC_AI_STUB=1 (compare_routes --stubs).
+if os.environ.get("RC_AI_STUB") != "1":
+    os.environ.update({"ANTHROPIC_API_KEY": "", "GEMINI_API_KEY": ""})
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 import uvicorn  # noqa: E402

@@ -15,6 +15,12 @@ pub struct Settings {
     pub dev_user_email: String,
     pub garmin_email: String,
     pub timezone: String,
+    pub anthropic_api_key: String,
+    pub gemini_api_key: String,
+    /// `ANTHROPIC_BASE_URL` (the Anthropic SDK reads the same variable); tests point it at `rust/tools/ai_stub.py`.
+    pub anthropic_base_url: String,
+    /// `GOOGLE_GEMINI_BASE_URL` (the google-genai SDK reads the same variable).
+    pub gemini_base_url: String,
 }
 
 fn env(name: &str) -> Option<String> {
@@ -64,6 +70,14 @@ impl Settings {
             dev_user_email: env("DEV_USER_EMAIL").unwrap_or_default(),
             garmin_email: env("GARMIN_EMAIL").unwrap_or_default(),
             timezone: env("TIMEZONE").unwrap_or_else(|| "UTC".to_string()),
+            anthropic_api_key: env("ANTHROPIC_API_KEY").unwrap_or_default(),
+            gemini_api_key: env("GEMINI_API_KEY").unwrap_or_default(),
+            anthropic_base_url: env("ANTHROPIC_BASE_URL")
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| "https://api.anthropic.com".to_string()),
+            gemini_base_url: env("GOOGLE_GEMINI_BASE_URL")
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| "https://generativelanguage.googleapis.com".to_string()),
         }
     }
 }

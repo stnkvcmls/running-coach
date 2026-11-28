@@ -465,3 +465,20 @@ in place as reference + fallback until the lift. Everything new lives in `rust/`
 - Fernet/JWT/web-push/crypto semantics must match exactly (existing encrypted rows, VAPID keys).
 - Recording needs an isolated DB + stubbed external calls so Garmin/Anthropic are never hit.
 - `AUTH_ENABLED=false` refuses to start unless `ALLOW_INSECURE_BIND=true`/loopback — set for recording only.
+
+## Phase 2 plan (AI / jobs / Garmin / auth / scheduler) — started 2026-11-28
+Proof for anything that calls a model: both servers talk to their OWN instance of `rust/tools/ai_stub.py`
+(Anthropic via `ANTHROPIC_BASE_URL`, Gemini via `GOOGLE_GEMINI_BASE_URL`); the stub logs every upstream request.
+`compare_routes.py --stubs` then diffs (a) the HTTP answers and (b) the logged upstream requests (path, body,
+auth header) between Python and Rust. Same prompt bytes + same answers = same behaviour.
+- [ ] A. Tooling: ai_stub.py (non-stream, SSE stream, tool_use / function_call by magic phrase, 429/500 modes),
+      compare_routes `--stubs`, run_original base URLs.
+- [ ] B. Rust `ai` core: provider/model config (`_get_ai_config`), Anthropic + Gemini REST clients, retry/backoff,
+      SSE, errors (AITransientError / AIFatalError).
+- [ ] C. `coach/context.py` prompt building in Rust (shared by chat, analyze, plans, briefings).
+- [ ] D. Chat POST (SSE + tools), analyze (job queue), jobs worker/enqueue/reap, briefings.
+- [ ] E. Plan generate / adapt-day / realign.
+- [ ] F. Auth (Cloudflare Access JWT) + Fernet.
+- [ ] G. Garmin sidecar interface + sync/credentials/push; health-detail; threshold-estimate.
+- [ ] H. Scheduler (7 jobs) + web-push sending.
+- [ ] I. Shared validation module refactor, HEAD parity, `app lift`, Docker, CI, cutover.sh.
