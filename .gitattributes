@@ -5,3 +5,5 @@ rust/*-rs/cases.jsonl -text
 rust/*-rs/recorded-from.json -text
 rust/*-rs/test-inputs.jsonl -text
 rust/*-rs/fixtures/** -text
+# Context-port fixtures hold exact prompt text and SQL string literals; never convert line endings.
+rust/app/tests/fixtures/** -text
