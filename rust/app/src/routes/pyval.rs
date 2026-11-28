@@ -450,7 +450,7 @@ pub enum ReqBody {
 
 
 /// `email.message` view of a content type: is it `application/json` or `application/*+json`?
-fn is_json_type(value: &str) -> bool {
+pub fn is_json_type(value: &str) -> bool {
     let essence = value.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     match essence.split_once('/') {
         Some(("application", sub)) => sub == "json" || sub.ends_with("+json"),
@@ -462,22 +462,59 @@ fn bad_body() -> Fail {
     Fail::Reply(Box::new(ApiError::bad_request("There was an error parsing the body").into_response()))
 }
 
-/// The bytes `json.loads` would decode as UTF-8, or why not. UTF-16/32 (BOM or NUL pattern) and
-/// surrogate-bearing UTF-8 (`surrogatepass`) are left to the original.
-fn decode_json_bytes(bytes: &[u8]) -> Result<&str, Fail> {
+/// A request body's bytes read the way `json.loads` reads them; each caller decides what an outcome becomes.
+#[derive(Debug, PartialEq)]
+pub enum Decoded {
+    /// The value (a JSON `null` included).
+    Json(PyVal),
+    /// `json.JSONDecodeError`.
+    Invalid(JsonError),
+    /// Not decodable at all (invalid UTF-8, an int over 4300 digits): FastAPI's 400 "There was an error parsing the body".
+    BadBody,
+    /// Only the original can judge it: UTF-16/32, lone surrogates, nesting deeper than this port follows.
+    Delegate,
+}
+
+/// `json.loads(bytes)` as Starlette's `request.json()` runs it. UTF-16/32 (BOM or NUL pattern) and surrogate-bearing
+/// UTF-8 (`surrogatepass`) are left to the original; a UTF-8 BOM is skipped like Python's `utf-8-sig` detection.
+pub fn decode_json(bytes: &[u8]) -> Decoded {
     let utf16_32_bom = bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) || bytes.starts_with(&[0, 0, 0xFE, 0xFF]);
     let nul_pattern = match bytes {
         [a, b, _, _, ..] | [a, b] => *a == 0 || *b == 0,
         _ => false,
     };
     if utf16_32_bom || nul_pattern {
-        return Err(Fail::Delegate);
+        return Decoded::Delegate;
     }
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
-    match std::str::from_utf8(bytes) {
-        Ok(text) => Ok(text),
-        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => Err(Fail::Delegate),
-        Err(_) => Err(bad_body()),
+    let text = match std::str::from_utf8(bytes) {
+        Ok(text) => text,
+        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => return Decoded::Delegate,
+        Err(_) => return Decoded::BadBody,
+    };
+    match parse(text) {
+        Ok((_, true)) | Err(ParseFail::TooDeep) => Decoded::Delegate,
+        Ok((val, false)) => Decoded::Json(val),
+        Err(ParseFail::IntTooLong) => Decoded::BadBody,
+        Err(ParseFail::Json(e)) => Decoded::Invalid(e),
+    }
+}
+
+/// The 422 body FastAPI answers for a body that is not JSON (`json.JSONDecodeError` at character `pos`).
+pub fn json_invalid_detail(pos: usize, msg: &str) -> String {
+    format!(
+        r#"{{"detail":[{{"type":"json_invalid","loc":["body",{pos}],"msg":"JSON decode error","input":{{}},"ctx":{{"error":{}}}}}]}}"#,
+        serde_json::to_string(msg).unwrap_or_default()
+    )
+}
+
+/// Does the value hold a NaN or an infinity (which Python keeps and a response cannot print)?
+pub fn has_non_finite(v: &PyVal) -> bool {
+    match v {
+        PyVal::Float(f) => !f.is_finite(),
+        PyVal::List(items) => items.iter().any(has_non_finite),
+        PyVal::Dict(items) => items.iter().any(|(_, v)| has_non_finite(v)),
+        _ => false,
     }
 }
 
@@ -492,14 +529,13 @@ pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, Fail> {
             Fail::Api(ApiError::Internal("non-UTF-8 body echoed in a validation error".into()))
         })?));
     }
-    let text = decode_json_bytes(bytes)?;
-    match parse(text) {
-        Ok((_, true)) | Err(ParseFail::TooDeep) => Err(Fail::Delegate),
+    match decode_json(bytes) {
+        Decoded::Delegate => Err(Fail::Delegate),
+        Decoded::BadBody => Err(bad_body()),
         // `null` is not Undefined to FastAPI, but a None body counts as absent for a required parameter.
-        Ok((PyVal::Null, false)) => Ok(ReqBody::Missing),
-        Ok((val, false)) => Ok(ReqBody::Json(val)),
-        Err(ParseFail::IntTooLong) => Err(bad_body()),
-        Err(ParseFail::Json(JsonError { msg, pos })) => {
+        Decoded::Json(PyVal::Null) => Ok(ReqBody::Missing),
+        Decoded::Json(val) => Ok(ReqBody::Json(val)),
+        Decoded::Invalid(JsonError { msg, pos }) => {
             let mut e = VErr::new("json_invalid", &[key("body"), Loc::Pos(pos)], "JSON decode error", PyVal::Dict(vec![]));
             e.ctx = Some(format!("{{\"error\":{}}}", serde_json::to_string(msg).unwrap_or_default()));
             Err(invalid(&[e]))
