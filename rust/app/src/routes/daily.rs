@@ -684,14 +684,79 @@ async fn retry_job(State(state): State<AppState>, user: CurrentUser, req: Reques
     result.map_or_else(IntoResponse::into_response, |v| Json(v).into_response())
 }
 
-/// Only the 400 for an unknown type is ported; the three real syncs talk to Garmin.
-async fn trigger_sync(State(state): State<AppState>, _user: CurrentUser, req: Request) -> Response {
+/// `POST /sync/{type}`: the 400 for an unknown type here, the three real syncs in `routes/garmin.rs`.
+async fn trigger_sync(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     match path_segment(req.uri()) {
         Some(t) if !matches!(t.as_str(), "activities" | "daily" | "calendar") => {
             ApiError::bad_request(format!("Unknown sync type: {t}")).into_response()
         }
+        Some(t) if !super::garmin::sync_delegated(&state) => super::garmin::trigger_sync(&state, user, &t),
         _ => proxy(&state, req).await,
     }
+}
+
+/// The id of the plan day covering `day` (`get_active_plan_day`), for the Garmin sync tail.
+pub(crate) async fn active_plan_day_id(state: &AppState, uid: i64, day: NaiveDate) -> Result<Option<i64>, String> {
+    plan::active_plan_day(&state.db, uid, day).await.map(|p| p.map(|d| d.id)).map_err(|_| "plan day lookup failed".to_string())
+}
+
+/// `_push_plan_adaptation_if_needed` (app/main.py:349), called after the morning Garmin sync: once per plan day a
+/// readiness-driven suggestion is pushed (a no-op without Web Push) and remembered in `sync_status`.
+pub(crate) async fn push_plan_adaptation_if_needed(state: &AppState, uid: i64, have_today_summary: bool) -> Result<(), String> {
+    let (db, tz) = (&state.db, state.settings.timezone.as_str());
+    fn fail(what: &'static str) -> impl FnOnce(Reject) -> String {
+        move |_| what.to_string()
+    }
+    if !have_today_summary {
+        return Ok(());
+    }
+    let today = local_today(tz);
+    let Some(pd) = plan::active_plan_day(db, uid, today).await.map_err(fail("plan day lookup"))? else { return Ok(()) };
+    let key = format!("push_sent:plan_adaptation:{}", pd.id);
+    let sent: Option<i64> =
+        sqlx::query_scalar("SELECT id FROM sync_status WHERE user_id = ? AND key = ? LIMIT 1").bind(uid).bind(&key).fetch_optional(db).await.map_err(|e| e.to_string())?;
+    if sent.is_some() {
+        return Ok(());
+    }
+    let current_load = load::current_load(db, tz, today, uid).await.map_err(fail("current load"))?;
+    let rhr_cutoff = add_days(today, -7).map_err(fail("date"))?;
+    let rhr_rows = sqlx::query("SELECT resting_hr FROM daily_summaries WHERE user_id = ? AND date >= ? AND date < ? AND resting_hr IS NOT NULL")
+        .bind(uid)
+        .bind(date_str(rhr_cutoff))
+        .bind(date_str(today))
+        .fetch_all(db)
+        .await
+        .map_err(|e| e.to_string())?;
+    let recent_rhr: Vec<i64> = rhr_rows.iter().filter_map(|r| i(r, "resting_hr")).collect();
+    let summary_row = sqlx::query("SELECT * FROM daily_summaries WHERE user_id = ? AND date = ? LIMIT 1")
+        .bind(uid)
+        .bind(date_str(today))
+        .fetch_optional(db)
+        .await
+        .map_err(|e| e.to_string())?;
+    let wellness = summary_row.as_ref().map(Wellness::from_row);
+    let readiness = load::compute_readiness(wellness.as_ref(), current_load.as_ref(), &recent_rhr, None);
+    let niggle = plan::active_niggle_tag(db, uid).await.map_err(fail("niggle"))?;
+    let suggestion =
+        plan::suggest_adaptation(Some(&pd), readiness.as_ref(), None, current_load.as_ref().map(|p| p.injury_risk.as_str()), niggle.as_deref());
+    let Some(suggestion) = suggestion else { return Ok(()) };
+    let title = if suggestion["trigger"] == "risk" {
+        "Load caution: consider easing off"
+    } else if suggestion["direction"] == "downgrade" {
+        "Consider easing off today"
+    } else {
+        "You're primed for more today"
+    };
+    crate::garmin::account::notify(state, uid, "plan_adaptation", title);
+    sqlx::query("INSERT INTO sync_status (user_id, key, value, updated_at) VALUES (?, ?, ?, ?)")
+        .bind(uid)
+        .bind(&key)
+        .bind(date_str(today))
+        .bind(clock::db_timestamp(clock::utc_now()))
+        .execute(db)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[cfg(test)]

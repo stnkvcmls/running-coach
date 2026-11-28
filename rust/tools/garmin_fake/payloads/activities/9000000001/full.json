@@ -1,0 +1,68 @@
+{
+ "activityId": 9000000001,
+ "activityName": "Morning Run",
+ "startTimeLocal": "2026-06-23 07:10:00",
+ "activityType": {
+  "typeId": 1,
+  "typeKey": "running",
+  "parentTypeId": 17
+ },
+ "duration": 2656.5,
+ "distance": 9219.0,
+ "averageHR": 161,
+ "maxHR": 169,
+ "calories": 599.0,
+ "elevationGain": 174.0,
+ "elevationLoss": 172.0,
+ "averageRunningCadenceInStepsPerMinute": 174.0,
+ "avgStrideLength": 118.0,
+ "aerobicTrainingEffect": 2.0,
+ "anaerobicTrainingEffect": 0.7,
+ "vO2MaxValue": 52.8,
+ "avgPower": 284.0,
+ "hasPolyline": true,
+ "beginTimestamp": 1782000000000,
+ "ownerId": 4242,
+ "manufacturer": "GARMIN",
+ "avgGroundContactTime": 233.0,
+ "avgVerticalOscillation": 7.5,
+ "avgVerticalRatio": 7.6,
+ "normPower": 291.0,
+ "trainingStressScore": 84.0,
+ "intensityFactor": 0.8,
+ "avgRespirationRate": 39.5,
+ "maxRespirationRate": 46.2,
+ "averageSpeed": 3.47,
+ "maxSpeed": 4.338,
+ "minHR": 136,
+ "maxElevation": 98.0,
+ "minElevation": 31.0,
+ "maxRunningCadenceInStepsPerMinute": 186.0,
+ "powerZoneSummaries": [
+  {
+   "zoneNumber": 1,
+   "secsInZone": 560,
+   "zoneLowBoundary": 115
+  },
+  {
+   "zoneNumber": 2,
+   "secsInZone": 973,
+   "zoneLowBoundary": 130
+  },
+  {
+   "zoneNumber": 3,
+   "secsInZone": 476,
+   "zoneLowBoundary": 145
+  },
+  {
+   "zoneNumber": 4,
+   "secsInZone": 564,
+   "zoneLowBoundary": 160
+  },
+  {
+   "zoneNumber": 5,
+   "secsInZone": 804,
+   "zoneLowBoundary": 175
+  }
+ ]
+}

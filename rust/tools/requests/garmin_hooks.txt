@@ -1,0 +1,17 @@
+# Function-level calls of the Garmin sync (both sides through /__rc/garmin/call), base scenario.
+# The seed user (id 1) is connected to the scenario's account; the password is stored Fernet-encrypted.
+GET /api/v1/garmin-credentials/status
+GET /api/v1/health-detail
+HOOK authenticate_or_flag {"kwargs": {"user_id": 1}}
+HOOK sync_activities {"kwargs": {"user_id": 1}}
+HOOK sync_activities {"kwargs": {"user_id": 1}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-22"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1, "date": "2026-06-22"}}
+HOOK sync_daily_summary {"kwargs": {"user_id": 1}}
+HOOK sync_athlete_profile {"kwargs": {"user_id": 1}}
+HOOK sync_athlete_profile {"kwargs": {"user_id": 1}}
+HOOK sync_calendar {"kwargs": {"user_id": 1}}
+HOOK sync_calendar {"kwargs": {"user_id": 1}}
+HOOK canary {"kwargs": {}}
+GET /api/v1/health-detail
+GET /api/v1/garmin-credentials/status

@@ -1,0 +1,62 @@
+# HTTP routes of the Garmin port against the fake Garmin. Run with --scenario base (the seed user 1 is connected).
+# Seed ids: plan days 1-28 (1 easy, 2 interval, 4 tempo, 5 rest, 7 long), races 74/75/76.
+GET /api/v1/garmin-credentials/status
+GET /api/v1/health-detail
+
+# --- structured-workout pushes
+POST /api/v1/training-plan/days/1/push-to-garmin
+POST /api/v1/training-plan/days/2/push-to-garmin
+POST /api/v1/training-plan/days/4/push-to-garmin
+POST /api/v1/training-plan/days/7/push-to-garmin
+POST /api/v1/training-plan/days/5/push-to-garmin
+POST /api/v1/training-plan/days/999/push-to-garmin
+POST /api/v1/training-plan/days/abc/push-to-garmin
+POST /api/v1/training-plan/days/%201/push-to-garmin
+POST /api/v1/races/75/pacing/push {}
+POST /api/v1/races/75/pacing/push {"strategy": "negative_split", "split_unit": "mile", "target_time_sec": 5300, "expected_temp_c": 18.5, "expected_dew_point_c": 12}
+POST /api/v1/races/76/pacing/push {"target_time_sec": 12000, "expected_temp_c": null}
+POST /api/v1/races/74/pacing/push {"split_unit": "km", "extra": 1}
+POST /api/v1/races/9/pacing/push {}
+POST /api/v1/races/75/pacing/push {"strategy": "sideways"}
+POST /api/v1/races/75/pacing/push {"target_time_sec": "fast"}
+POST /api/v1/races/75/pacing/push
+POST /api/v1/races/x/pacing/push {}
+POST /api/v1/races/75/pacing/push {"target_time_sec": 0}
+
+# --- syncs (background tasks: wait for them)
+POST /api/v1/sync/nonsense
+POST /api/v1/sync/activities
+SLEEP 12
+GET /api/v1/health-detail
+POST /api/v1/sync/daily
+SLEEP 9
+GET /api/v1/health-detail
+POST /api/v1/sync/calendar
+SLEEP 9
+POST /api/v1/sync/activities
+SLEEP 10
+GET /api/v1/health-detail
+
+# --- connect / MFA / disconnect
+DELETE /api/v1/garmin-credentials
+GET /api/v1/garmin-credentials/status
+POST /api/v1/training-plan/days/1/push-to-garmin
+POST /api/v1/garmin-credentials/mfa {"code": "123456"}
+POST /api/v1/garmin-credentials {"email": "{EMAIL}", "password": "wrong-password"}
+POST /api/v1/garmin-credentials {"email": "{EMAIL}", "password": "fake-pass-1"}
+GET /api/v1/garmin-credentials/status
+POST /api/v1/garmin-credentials {"email": "mfa.runner@example.test", "password": "fake-pass-1"}
+GET /api/v1/garmin-credentials/status
+POST /api/v1/garmin-credentials/mfa {"code": "000000"}
+POST /api/v1/garmin-credentials/mfa {"code": "123456"}
+POST /api/v1/garmin-credentials {"email": "mfa.runner@example.test", "password": "fake-pass-1"}
+POST /api/v1/garmin-credentials/mfa {"code": "123456"}
+GET /api/v1/garmin-credentials/status
+GET /api/v1/health-detail
+POST /api/v1/garmin-credentials {}
+POST /api/v1/garmin-credentials {"email": 1, "password": ["x"]}
+POST /api/v1/garmin-credentials/mfa {"code": 12}
+POST /api/v1/garmin-credentials/mfa {}
+POST /api/v1/garmin-credentials
+DELETE /api/v1/garmin-credentials
+GET /api/v1/garmin-credentials/status

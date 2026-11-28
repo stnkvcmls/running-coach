@@ -1,0 +1,58 @@
+{
+ "lapDTOs": [
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 142
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 136
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 139
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 137
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 136
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 144
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 144
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 137
+  },
+  {
+   "distance": 1085.6,
+   "duration": 378.6301715833691,
+   "intensityType": "ACTIVE",
+   "averageHR": 136
+  }
+ ]
+}

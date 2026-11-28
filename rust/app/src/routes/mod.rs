@@ -14,6 +14,7 @@ pub mod calendar;
 pub mod coach;
 pub mod daily;
 pub mod export;
+pub mod garmin;
 pub mod notifications;
 pub mod plan;
 pub mod profile;
@@ -46,6 +47,7 @@ pub fn router() -> Router<AppState> {
     let router = group(router, "profile", profile::routes());
     let router = group(router, "activities", activities::routes());
     let router = group(router, "export", export::routes());
+    let router = group(router, "garmin", garmin::routes());
     let router = group(router, "plan", plan::routes());
     group(router, "races", races::routes())
 }

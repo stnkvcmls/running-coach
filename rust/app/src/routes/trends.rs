@@ -9,7 +9,8 @@ mod curve;
 mod intensity;
 mod load;
 mod pyval;
-mod records;
+pub(crate) mod records;
+pub(crate) use records as records_api;
 mod streams;
 
 use axum::extract::{RawQuery, State};

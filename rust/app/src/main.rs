@@ -5,6 +5,7 @@ mod config;
 mod crypto;
 mod error;
 mod fmt;
+mod garmin;
 mod original;
 mod pyb64;
 mod routes;
@@ -26,7 +27,7 @@ async fn main() {
     let state = state::AppState::new(original.clone(), config::Settings::from_env());
     // After the original is up: it creates and migrates the database before it listens.
     scheduler::start(&state.db, &state.settings).await;
-    let app = units::router(&state).with_state(state);
+    let app = units::router(&state).with_state(state.clone());
     let port = std::env::var("PORT")
         .ok()
         .and_then(|p| p.parse().ok())
@@ -42,4 +43,5 @@ async fn main() {
         .await
         .expect("serving");
     original.stop();
+    state.garmin.stop();
 }

@@ -47,6 +47,14 @@ if _jwks_override:
         return _real_get(url, **kwargs)
 
     _httpx.get = _get
+# TEST HOOK: RC_FAKE_GARMIN=<scenario.json> puts the recorded-fixture fake Garmin (rust/tools/garmin_fake) under the
+# real `garminconnect` library, before `app.garmin_sync` imports `Garmin`; the same fake serves the Rust build's sidecar.
+_fake_garmin = bool(os.environ.get("RC_FAKE_GARMIN"))
+if _fake_garmin:
+    sys.path.insert(0, str(ROOT / "rust" / "tools" / "garmin_fake"))
+    import fake_garmin  # noqa: E402
+
+    fake_garmin.install()
 import uvicorn  # noqa: E402
 from freezegun import freeze_time  # noqa: E402  (dev-only; lives in .venv2, not in requirements)
 
@@ -54,4 +62,11 @@ from freezegun import freeze_time  # noqa: E402  (dev-only; lives in .venv2, not
 # tick=True keeps time moving from the pinned instant so timeouts/schedulers still work.
 PINNED_NOW = os.environ.get("RC_FAKE_NOW", "2026-06-23 18:30:00")
 with freeze_time(PINNED_NOW, tick=True, ignore=["uvicorn", "asyncio", "anyio", "watchfiles"]):
-    uvicorn.run("app.main:app", host="127.0.0.1", port=int(os.environ.get("PORT", "8000")), log_level="warning")
+    _target = "app.main:app"
+    if _fake_garmin:  # import under the frozen clock (see above), then add the test-only /__rc/garmin/call route
+        import original_hooks  # noqa: E402
+        from app.main import app as _app  # noqa: E402
+
+        original_hooks.install_routes(_app)
+        _target = _app
+    uvicorn.run(_target, host="127.0.0.1", port=int(os.environ.get("PORT", "8000")), log_level="warning")

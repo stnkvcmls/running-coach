@@ -1,0 +1,68 @@
+{
+ "activityId": 9000000002,
+ "activityName": "Tempo Intervals",
+ "startTimeLocal": "2026-06-22 18:05:00",
+ "activityType": {
+  "typeId": 1,
+  "typeKey": "running",
+  "parentTypeId": 17
+ },
+ "duration": 2823.4,
+ "distance": 8221.0,
+ "averageHR": 143,
+ "maxHR": 159,
+ "calories": 534.0,
+ "elevationGain": 61.4,
+ "elevationLoss": 68.6,
+ "averageRunningCadenceInStepsPerMinute": 180.0,
+ "avgStrideLength": 113.0,
+ "aerobicTrainingEffect": 2.7,
+ "anaerobicTrainingEffect": 1.5,
+ "vO2MaxValue": 50.3,
+ "avgPower": 255.0,
+ "hasPolyline": true,
+ "beginTimestamp": 1782000000000,
+ "ownerId": 4242,
+ "manufacturer": "GARMIN",
+ "avgGroundContactTime": 248.0,
+ "avgVerticalOscillation": 8.6,
+ "avgVerticalRatio": 7.8,
+ "normPower": 263.0,
+ "trainingStressScore": 49.0,
+ "intensityFactor": 0.73,
+ "avgRespirationRate": 41.1,
+ "maxRespirationRate": 51.8,
+ "averageSpeed": 2.912,
+ "maxSpeed": 3.64,
+ "minHR": 118,
+ "maxElevation": 314.0,
+ "minElevation": 13.0,
+ "maxRunningCadenceInStepsPerMinute": 185.0,
+ "powerZoneSummaries": [
+  {
+   "zoneNumber": 1,
+   "secsInZone": 967,
+   "zoneLowBoundary": 115
+  },
+  {
+   "zoneNumber": 2,
+   "secsInZone": 1016,
+   "zoneLowBoundary": 130
+  },
+  {
+   "zoneNumber": 3,
+   "secsInZone": 197,
+   "zoneLowBoundary": 145
+  },
+  {
+   "zoneNumber": 4,
+   "secsInZone": 1154,
+   "zoneLowBoundary": 160
+  },
+  {
+   "zoneNumber": 5,
+   "secsInZone": 240,
+   "zoneLowBoundary": 175
+  }
+ ]
+}

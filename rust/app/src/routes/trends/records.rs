@@ -48,19 +48,19 @@ pub async fn aerobic_backfill_updates(
 
 // ---- record detection ---------------------------------------------------------------------------
 
-struct Rec {
-    record_type: &'static str,
-    metric: Option<&'static str>,
-    duration_sec: Option<i64>,
-    distance_label: Option<String>,
-    value: f64,
-    previous_value: Option<f64>,
-    activity_id: i64,
-    achieved_at: NaiveDateTime,
+pub(crate) struct Rec {
+    pub(crate) record_type: &'static str,
+    pub(crate) metric: Option<&'static str>,
+    pub(crate) duration_sec: Option<i64>,
+    pub(crate) distance_label: Option<String>,
+    pub(crate) value: f64,
+    pub(crate) previous_value: Option<f64>,
+    pub(crate) activity_id: i64,
+    pub(crate) achieved_at: NaiveDateTime,
 }
 
 #[derive(Default)]
-struct BestState {
+pub(crate) struct BestState {
     duration_best: Vec<((&'static str, i64), f64)>,
     distance_best: Vec<(String, f64)>,
 }
@@ -345,11 +345,11 @@ struct Pr {
     id: i64,
     record_type: String,
     metric: Option<String>,
-    duration_sec: Option<i64>,
-    distance_label: Option<String>,
-    value: f64,
-    previous_value: Option<f64>,
-    activity_id: i64,
+    pub(crate) duration_sec: Option<i64>,
+    pub(crate) distance_label: Option<String>,
+    pub(crate) value: f64,
+    pub(crate) previous_value: Option<f64>,
+    pub(crate) activity_id: i64,
     achieved_at: String,
 }
 
@@ -517,6 +517,46 @@ pub async fn personal_records_body(state: &AppState, user_id: i64, days: i64) ->
         "distance_bests": distance_bests,
         "distance_labels": labels,
     }))
+}
+
+// ---- the Garmin sync's view (`crate::garmin::sync`) ---------------------------------------------------------------
+
+/// `records._accumulate`: fold a stored activity into the running bests without generating records.
+pub(crate) fn accumulate(state: &mut BestState, activity_type: Option<&str>, mean_max_json: Option<&str>) -> Result<(), String> {
+    if !is_run(activity_type) {
+        return Ok(());
+    }
+    let Some(curve) = parse_curve(mean_max_json).map_err(|e| format!("{e:?}"))? else { return Ok(()) };
+    for metric in DURATION_METRICS {
+        for (duration, value) in duration_curve(&curve, metric).map_err(|e| format!("{e:?}"))? {
+            let key = (metric, duration);
+            if get_best(&state.duration_best, key).is_none_or(|p| value > p) {
+                set_best(&mut state.duration_best, &key, value);
+            }
+        }
+    }
+    for (label, seconds) in distance_efforts(&curve) {
+        if state.distance_best.iter().find(|(l, _)| *l == label).is_none_or(|(_, p)| seconds < *p) {
+            set_best(&mut state.distance_best, &label, seconds);
+        }
+    }
+    Ok(())
+}
+
+/// `records._check_and_record` for one activity.
+pub(crate) fn check(
+    id: i64,
+    activity_type: Option<&str>,
+    started_at: NaiveDateTime,
+    mean_max_json: Option<&str>,
+    state: &mut BestState,
+) -> Result<Vec<Rec>, String> {
+    check_and_record(id, activity_type, started_at, mean_max_json, state).map_err(|e| format!("{e:?}"))
+}
+
+/// `records.rebuild_personal_records`.
+pub(crate) async fn rebuild(state: &AppState, user_id: i64) -> Result<(), String> {
+    rebuild_personal_records(state, user_id).await.map_err(|e| format!("{e:?}"))
 }
 
 #[cfg(test)]

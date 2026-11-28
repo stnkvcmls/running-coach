@@ -1,0 +1,68 @@
+{
+ "activityId": 9000000004,
+ "activityName": "Evening Ride",
+ "startTimeLocal": "2026-06-20 17:00:00",
+ "activityType": {
+  "typeId": 1,
+  "typeKey": "cycling",
+  "parentTypeId": 17
+ },
+ "duration": 2515.3,
+ "distance": 8805.0,
+ "averageHR": 165,
+ "maxHR": 181,
+ "calories": 572.0,
+ "elevationGain": 171.3,
+ "elevationLoss": 62.9,
+ "averageRunningCadenceInStepsPerMinute": 173.0,
+ "avgStrideLength": 128.0,
+ "aerobicTrainingEffect": 2.6,
+ "anaerobicTrainingEffect": 2.3,
+ "vO2MaxValue": 50.7,
+ "avgPower": 297.0,
+ "hasPolyline": false,
+ "beginTimestamp": 1782000000000,
+ "ownerId": 4242,
+ "manufacturer": "GARMIN",
+ "avgGroundContactTime": 242.0,
+ "avgVerticalOscillation": 7.5,
+ "avgVerticalRatio": 7.4,
+ "normPower": 301.0,
+ "trainingStressScore": 82.0,
+ "intensityFactor": 0.87,
+ "avgRespirationRate": 40.6,
+ "maxRespirationRate": 46.4,
+ "averageSpeed": 3.501,
+ "maxSpeed": 4.376,
+ "minHR": 136,
+ "maxElevation": 234.0,
+ "minElevation": 7.0,
+ "maxRunningCadenceInStepsPerMinute": 192.0,
+ "powerZoneSummaries": [
+  {
+   "zoneNumber": 1,
+   "secsInZone": 534,
+   "zoneLowBoundary": 115
+  },
+  {
+   "zoneNumber": 2,
+   "secsInZone": 564,
+   "zoneLowBoundary": 130
+  },
+  {
+   "zoneNumber": 3,
+   "secsInZone": 728,
+   "zoneLowBoundary": 145
+  },
+  {
+   "zoneNumber": 4,
+   "secsInZone": 615,
+   "zoneLowBoundary": 160
+  },
+  {
+   "zoneNumber": 5,
+   "secsInZone": 300,
+   "zoneLowBoundary": 175
+  }
+ ]
+}
