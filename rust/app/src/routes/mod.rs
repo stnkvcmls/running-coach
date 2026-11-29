@@ -1,11 +1,9 @@
-//! Ported routes, grouped. Every group can be sent back to the Python original at run time with
-//! `RC_ORIGINAL_<GROUP>=1` (the kill switch). A route that is ported for one method keeps
-//! proxying its other methods to the original, so a group can move one method at a time.
+//! The API routes, grouped. Nothing here falls back to the Python app any more (ADR-016): a method a route does not
+//! handle is answered 405 like FastAPI does (`units::router` sends it through `statics::fallback`, which walks
+//! Starlette's route table).
 
 use axum::Router;
-use axum::routing::MethodRouter;
 
-use crate::original;
 use crate::state::AppState;
 
 pub mod account;
@@ -48,32 +46,18 @@ pub(crate) fn run_project_python(script: &str, args: &[&str]) -> std::process::O
         .unwrap_or_else(|e| panic!("set RC_PYTHON to the project Python: cannot run {}: {e}", python.display()))
 }
 
-/// Methods this route does not handle yet go to the original instead of answering 405.
-pub fn or_original(route: MethodRouter<AppState>) -> MethodRouter<AppState> {
-    route.fallback(original::proxy)
-}
-
-pub(crate) fn killed(group: &str) -> bool {
-    std::env::var(format!("RC_ORIGINAL_{}", group.to_uppercase()))
-        .is_ok_and(|v| matches!(v.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"))
-}
-
-fn group(router: Router<AppState>, name: &str, routes: Router<AppState>) -> Router<AppState> {
-    if killed(name) { router } else { router.merge(routes) }
-}
-
 pub fn router() -> Router<AppState> {
-    let router = Router::new();
-    let router = group(router, "account", account::routes());
-    let router = group(router, "daily", daily::routes());
-    let router = group(router, "calendar", calendar::routes());
-    let router = group(router, "coach", coach::routes());
-    let router = group(router, "notifications", notifications::routes());
-    let router = group(router, "trends", trends::routes());
-    let router = group(router, "profile", profile::routes());
-    let router = group(router, "activities", activities::routes());
-    let router = group(router, "export", export::routes());
-    let router = group(router, "garmin", garmin::routes());
-    let router = group(router, "plan", plan::routes());
-    group(router, "races", races::routes())
+    Router::new()
+        .merge(account::routes())
+        .merge(daily::routes())
+        .merge(calendar::routes())
+        .merge(coach::routes())
+        .merge(notifications::routes())
+        .merge(trends::routes())
+        .merge(profile::routes())
+        .merge(activities::routes())
+        .merge(export::routes())
+        .merge(garmin::routes())
+        .merge(plan::routes())
+        .merge(races::routes())
 }

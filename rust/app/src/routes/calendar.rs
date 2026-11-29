@@ -14,16 +14,15 @@ use super::daily::validate::{
     Reject, add_days, check_range, int_param, internal, local_today, parse_query, percent_decode, query_last,
     strptime_ym, strptime_ymd, unprocessable,
 };
-use super::or_original;
 use crate::error::ApiError;
 use crate::state::AppState;
 use crate::user::CurrentUser;
 
 pub fn routes() -> axum::Router<AppState> {
     axum::Router::new()
-        .route("/api/v1/calendar", or_original(get(calendar_month)))
-        .route("/api/v1/calendar/week", or_original(get(calendar_week)))
-        .route("/api/v1/calendar-events/{event_id}", or_original(get(calendar_event)))
+        .route("/api/v1/calendar", get(calendar_month))
+        .route("/api/v1/calendar/week", get(calendar_week))
+        .route("/api/v1/calendar-events/{event_id}", get(calendar_event))
 }
 
 /// Group rows by the calendar day of a datetime/date column, keeping the query order.

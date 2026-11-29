@@ -15,13 +15,10 @@
 //!
 //! Time is `clock::utc_now()` (so `RC_FAKE_NOW` pins it like freezegun pins the original).
 //!
-//! WHO RUNS WHAT (ADR-012 for the AI job worker, ADR-013 for the rest). Two independent switches, each decided once here
-//! and passed to the Python child by `original.rs` (`RC_PYTHON_JOBS`, `RC_PYTHON_SCHEDULER`: `0` = Rust runs it):
-//! * the AI job worker (30 s poll, 10 min reaper, startup reap): Rust unless `RC_ORIGINAL_JOBS=1`;
+//! WHO RUNS WHAT (ADR-012, ADR-013, ADR-016): this process runs all of it, there is no other process and no switch:
+//! * the AI job worker (30 s poll, 10 min reaper, startup reap);
 //! * everything else (activity / calendar / daily sync, weekly review, plan generation, `seed_bootstrap_user`, the startup
-//!   backfill): Rust unless `RC_ORIGINAL_SCHEDULER=1`.
-//!
-//! Exactly one process runs each group, never both, never neither.
+//!   backfill).
 //!
 //! Not ported on purpose: `_trim_after_job` (`malloc_trim` after each job: glibc arenas keep freed memory in Python's
 //! allocator pattern; Rust frees to the system allocator and has no such high-water-mark problem).
@@ -40,21 +37,6 @@ use tokio::task::JoinHandle;
 use crate::clock;
 use crate::state::AppState;
 use trigger::{IntervalTrigger, Trigger, local_tz};
-
-fn truthy(name: &str) -> bool {
-    std::env::var(name).is_ok_and(|v| matches!(v.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"))
-}
-
-/// Does THIS process run the AI job worker? See the module doc: the answer decides the child's `RC_PYTHON_JOBS` too.
-/// (Web push is ported since ADR-013, so VAPID keys no longer keep the worker with Python.)
-pub fn rust_worker_enabled() -> bool {
-    !truthy("RC_ORIGINAL_JOBS")
-}
-
-/// Does THIS process run the sync / review / plan jobs and the startup work? The child's `RC_PYTHON_SCHEDULER` is the inverse.
-pub fn rust_scheduler_enabled() -> bool {
-    !truthy("RC_ORIGINAL_SCHEDULER")
-}
 
 /// The clock the scheduler reads.
 type Now = fn() -> NaiveDateTime;
@@ -145,16 +127,12 @@ impl Scheduler {
     }
 }
 
-/// Start what this process owns. Call once, after the Python original is up (it creates and migrates the database
-/// before it listens).
+/// Start the AI job worker and the scheduled jobs. Call once, after the startup work (`startup::run`) has created and
+/// migrated the database.
 pub async fn start(state: &AppState) -> Scheduler {
     let mut scheduler = Scheduler::default();
     jobs::start_job_worker(state, &mut scheduler.handles).await;
-    if rust_scheduler_enabled() {
-        jobs::start_scheduler(state, &mut scheduler.handles).await;
-    } else {
-        eprintln!("Scheduler: Python (RC_ORIGINAL_SCHEDULER)");
-    }
+    jobs::start_scheduler(state, &mut scheduler.handles).await;
     scheduler
 }
 

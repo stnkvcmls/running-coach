@@ -1,9 +1,7 @@
 //! Port of `app/coach/jobs.py` (the durable AI job queue and the activity-insight jobs) plus the worker
 //! side of `app/main.py` (`_worker_run_pending_jobs`, `_reap_stuck_jobs`, the startup reap).
 //!
-//! The worker runs inside this process as tokio tasks (`scheduler.rs`), so the Python child behind the
-//! front door must NOT run its own (ADR-012: `RC_PYTHON_JOBS=0` for the child, `RC_ORIGINAL_JOBS=1`
-//! to give the whole worker back to Python).
+//! The worker runs inside this process as tokio tasks (`scheduler.rs`); nothing else runs one (ADR-012, ADR-016).
 //!
 //! Where the Rust code deliberately differs from the Python (the observable result is the same):
 //! * `analyze_activity_force` / `analyze_activity_with_feedback` delete the old insight BEFORE the context is

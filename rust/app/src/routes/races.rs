@@ -1,6 +1,6 @@
 //! Race pacing (`app/routers/races.py`): `GET /races/{race_id}/pacing`.
 //!
-//! `POST /races/{race_id}/pacing/push` pushes to Garmin and stays proxied to the original.
+//! `POST /races/{race_id}/pacing/push` pushes to Garmin and lives in `routes/garmin.rs`.
 
 use axum::extract::{RawQuery, State};
 use axum::http::{StatusCode, Uri};
@@ -9,7 +9,6 @@ use axum::routing::get;
 use axum::Router;
 use serde_json::{Value, json};
 
-use super::or_original;
 use super::plan::pyparse::{self, IntParse};
 use super::plan::{local_today, realign, weather};
 use crate::error::ApiError;
@@ -25,7 +24,7 @@ const STRATEGY_PATTERN: &str = "^(even|negative_split)$";
 const SPLIT_UNIT_PATTERN: &str = "^(km|mile)$";
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/api/v1/races/{race_id}/pacing", or_original(get(race_pacing)))
+    Router::new().route("/api/v1/races/{race_id}/pacing", get(race_pacing))
 }
 
 /// A query value that is an optional pydantic `int`/`float`: absent is `None`.

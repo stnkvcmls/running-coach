@@ -192,7 +192,7 @@ def run(cmd, env, timeout=180, stdin_script=None):
 
 def base_env(db: Path, tokens: Path, **extra):
     env = dict(os.environ)
-    for k in ("RC_ORIGINAL_STARTUP", "RC_STARTUP_ONLY", "PYTHONIOENCODING", "BIND_HOST", "AUTH_ENABLED", "ALLOW_INSECURE_BIND"):
+    for k in ("RC_STARTUP_ONLY", "PYTHONIOENCODING", "BIND_HOST", "AUTH_ENABLED", "ALLOW_INSECURE_BIND"):
         env.pop(k, None)
     env.update(PYTHONHASHSEED="0", DB_PATH=str(db), GARMIN_TOKEN_DIR=str(tokens), BIND_HOST="127.0.0.1", AUTH_ENABLED="false",
                GARMIN_EMAIL="", GARMIN_PASSWORD="", ANTHROPIC_API_KEY="", GEMINI_API_KEY="", TIMEZONE="UTC")

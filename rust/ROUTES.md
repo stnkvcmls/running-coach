@@ -1,16 +1,16 @@
 # Porting a route group (conventions)
 
-Read first: `MAP.md`, `DECISIONS.md` (ADR-003, ADR-010, ADR-011), `RULES.md`, and one finished group
+Read first: `MAP.md`, `DECISIONS.md` (ADR-003, ADR-010, ADR-011, ADR-016), `RULES.md`, and one finished group
 for the pattern: `rust/app/src/routes/account.rs`.
 
 ## Where things live
-- Handlers: `rust/app/src/routes/<group>.rs`, registered in `routes/mod.rs` (`pub mod <group>;` plus one
-  `group(router, "<group>", <group>::routes())` line). Wrap every route in `or_original(...)` so methods
-  you have not ported keep going to the Python original instead of answering 405.
+- Handlers: `rust/app/src/routes/<group>.rs`, registered in `routes/mod.rs` (`pub mod <group>;` plus one `.merge(<group>::routes())`
+  line). Since the lift (ADR-016) nothing is wrapped for a fallback: a method a route does not handle answers 405 through
+  `Router::method_not_allowed_fallback(statics::fallback)`, which walks Starlette's route table (`routes/head.rs`).
 - Shared: `AppState` (`db`: sqlx SQLite pool, `settings`), `CurrentUser` extractor (resolves the dev
   user, or with `AUTH_ENABLED=true` the user of the verified Cloudflare Access JWT, see `auth.rs`), `ApiError` (FastAPI-shaped `{"detail": ...}`),
   `fmt::iso_datetime`, `clock::utc_now()` / `clock::db_timestamp`, `config::Settings`.
-- Kill switch: `RC_ORIGINAL_<GROUP>=1` sends the group back to Python. Never remove it.
+- ~~Kill switch `RC_ORIGINAL_<GROUP>=1`~~: obsolete after the lift (ADR-016); there is no Python original to send a group back to.
 - Add dependencies to `rust/app/Cargo.toml` only when needed; no ORM; plain `sqlx::query*` with bound
   parameters. The schema is whatever `alembic/` produces; since ADR-015 the Rust startup applies the migrations (`startup/migrations.sql`, GENERATED from `alembic/versions/` by `rust/tools/gen_migrations.py`: a new migration means regenerate it, `--check` tells if it is stale, and `rust/tools/compare_schema.py` proves Rust and Python leave the same database).
 - The eight `rust/*-rs` crates are PyO3 libraries for the old Python-callers path: do NOT depend on them
@@ -46,7 +46,7 @@ for the pattern: `rust/app/src/routes/account.rs`.
 4. Behaviour you could not reproduce or could not reach is written down in your report and in a comment
    next to the code. Never edit a case or request to make a difference go away.
 
-## Out of scope for the first pass (stay proxied to Python)
+## Out of scope for the first pass (stay proxied to Python) - OBSOLETE after the lift (ADR-016): all of it is ported, nothing is proxied
 Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/realign, briefings), Garmin
 (sync, push-to-garmin, credentials), web push sending, and the scheduler. (The JWT auth path is ported: `auth.rs`, proven by `rust/tools/compare_auth.py`.)
 
@@ -69,9 +69,9 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
 5. **CPython 3.12 `sum()` over floats is compensated (Neumaier)**: plain `+=` differs in the last bits. Use the shared
    `py_sum`.
 6. **SQLAlchemy only writes (and bumps `updated_at`) when a value actually changed**: a no-op PUT/POST must not touch it.
-7. **axum 0.8 panics at startup** if two groups register the same path and both wrap it in `or_original` (two fallbacks
+7. *(obsolete after the lift: no route carries a fallback any more)* **axum 0.8 panics at startup** if two groups register the same path and both wrap it in `or_original` (two fallbacks
    cannot merge). Only one group may wrap a shared path.
-8. **Inputs a port cannot reproduce** (lone surrogates, UTF-16/32 bodies, `%2F` in ids, NaN in bodies) are handed to the
+8. *(obsolete after the lift: nothing is handed to the original; see "Lift: inputs that no longer match the original" below for what each such input answers now)* **Inputs a port cannot reproduce** (lone surrogates, UTF-16/32 bodies, `%2F` in ids, NaN in bodies) are handed to the
    original from inside the handler (`pyval::serve` / `Fail::Delegate`) instead of answering wrongly. Do not follow a
    delegated write with an order-sensitive read: the original child uses its own clock.
 9. **HEAD on a GET route**: axum answers it, FastAPI answers 405 (`allow` = the route's method; on every unknown path
@@ -96,13 +96,13 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
 17. **Run `compare_routes` at several `RC_FAKE_NOW` pins** (plan start, mid-plan, after the plan, a later month): one pin exercises one branch of every date comparison. `rust/tools/compare_plan.py` adds `--setup-sql FILE` (applies SQL to both DB copies) and masks `/season-plan`'s `generated_at`.
 18. **Do not use `json!` for floats that might be non-finite** (it silently makes `null`) and do not use axum's `Json` where a float can print with an exponent (see 12).
 19. **Auth on: every ported route must take `CurrentUser` (Python has `get_current_user` on every /api route, even static ones such as /strength-routines), and a route with a body parameter must be listed in `auth::takes_json_body`**: FastAPI parses the JSON body BEFORE it resolves dependencies, so an unparsable body answers 422/400 even without a valid token. `rust/tools/compare_auth.py` diffs both servers with `AUTH_ENABLED=true`; add your routes to its READS/WRITES lists.
-20. **Background jobs (ADR-012, ADR-013)**: ADR-013 moved the sync / review / plan jobs, `seed_bootstrap_user`, the startup backfill and Web Push sending to Rust too (`RC_ORIGINAL_SCHEDULER=1` gives all of them back to Python; `rust/tools/compare_scheduler.py` is the proof). the AI job worker is a tokio task in the Rust process (`scheduler.rs`, `coach/jobs.rs`), the Python child is started with `RC_PYTHON_JOBS=0`. `RC_ORIGINAL_JOBS=1` gives the worker back to Python. A route that only enqueues (`POST /activities/{id}/analyze`) is ported like any other (`enqueue_job`); the job itself runs 30 s later at the earliest, in whichever process owns the worker. `rust/tools/compare_jobs.py` proves the worker side (ai_jobs / insights tables, state timeline, stub log; see its docstring and `rust/tools/requests/jobs-*.txt`).
+20. *(the `RC_ORIGINAL_*` / `RC_PYTHON_*` switches and the Python child of this trap are gone after the lift)* **Background jobs (ADR-012, ADR-013)**: ADR-013 moved the sync / review / plan jobs, `seed_bootstrap_user`, the startup backfill and Web Push sending to Rust too (`RC_ORIGINAL_SCHEDULER=1` gives all of them back to Python; `rust/tools/compare_scheduler.py` is the proof). the AI job worker is a tokio task in the Rust process (`scheduler.rs`, `coach/jobs.rs`), the Python child is started with `RC_PYTHON_JOBS=0`. `RC_ORIGINAL_JOBS=1` gives the worker back to Python. A route that only enqueues (`POST /activities/{id}/analyze`) is ported like any other (`enqueue_job`); the job itself runs 30 s later at the earliest, in whichever process owns the worker. `rust/tools/compare_jobs.py` proves the worker side (ai_jobs / insights tables, state timeline, stub log; see its docstring and `rust/tools/requests/jobs-*.txt`).
 21. **The original's job worker is nondeterministic under concurrency; compare accordingly.** (a) A prompt lists the last three insights ("Recent Insights"), so two jobs running at once see different lists depending on which finished first (also between two runs of Python alone), and insight ids follow the same race: compare serial jobs byte for byte, concurrent batches with `compare_jobs.py --mask-recent-insights` and without ids. (b) Several jobs on a cold database extend `daily_load_series` / the threshold cache at once and collide on a UNIQUE constraint in the ORIGINAL (the job fails and is retried): warm the caches first (`GET /api/v1/today` plus one analysis). (c) A job of the original holds an open write transaction (its uncommitted insight DELETE) across the whole model call unless the context build committed meanwhile (cold caches do, warm ones do not): every other writer, jobs AND API requests such as `POST /analyze`, then fails after 5 s with "database is locked" (HTTP 500), and a job whose outcome cannot be written stays `running` until the reaper. The Rust worker never holds a lock across a call, so those failures do not happen there; scenarios must not depend on them (`jobs-slowfail.txt` runs ONE slow failing job per server, `jobs-slow.txt` starts cold).
 22. **sqlx and SQLite write locks**: a transaction that READS first and then writes fails at once with SQLITE_BUSY_SNAPSHOT when another writer committed in between (the busy timeout does not apply). Open such transactions with `pool.begin_with("BEGIN IMMEDIATE")` (see `finish_claimed_job`, `reap_stuck_jobs`).
 23. **Static files, the SPA, `/sw.js` and the docs are Rust now** (`routes/statics.rs`, the router's FALLBACK; ADR-014). The
     fallback replays Starlette's router over the route table (`head::walk`, decoded path, regexes with their newline
     quirks): docs routes, `/static` and `/assets` mounts, `/sw.js`, the catch-all; a path the table gives to an API route
-    that Rust has not ported still goes to the original. Things the original does that a new reader would not guess:
+    that Rust has no handler for is a bug (a bare 500 logged as `has no handler`, found by `audit_routes.py`; it used to go to the original). Things the original does that a new reader would not guess:
     `/static` (no slash), `/docs/`, `/docs/x`, `/api` are SPA routes (only `api/`, `static/`, `assets/` PREFIXES 404, with
     `{"detail":"Not found"}`; the mounts answer `{"detail":"Not Found"}`, capital F, JSON, not plain text); the 304
     handling exists for the MOUNTS only (`sw.js` and `index.html` are plain `FileResponse`s: validators are ignored,
@@ -121,4 +121,46 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
     `text/plain`. The OpenAPI document and the docs HTML are SNAPSHOTS (`routes/docs/`, `rust/tools/gen_openapi.py`):
     regenerate after any endpoint or model change; `cargo test` and `tests/test_rust_docs_snapshot.py` fail when stale.
     Settings `STATIC_DIR` / `FRONTEND_DIST` (default `<cwd>/static`, `<cwd>/frontend/dist`); `/assets` is mounted only
-    when `<FRONTEND_DIST>/assets` exists at startup. Kill switch `RC_ORIGINAL_STATICS=1`.
+    when `<FRONTEND_DIST>/assets` exists at startup. (The kill switch `RC_ORIGINAL_STATICS=1` is gone, ADR-016.)
+
+## Lift: inputs that no longer match the original (ADR-016, 2026-11-29)
+
+Until the lift a handler handed an input it could not judge to the Python child (`pyval::serve` / `Fail::Delegate`, profile's
+`Delegate`, daily's `BodyOutcome::Proxy`, `original::proxy` in the fallback, the activity detail re-mine). There is no child
+any more. Every one of those inputs now has an answer in Rust: most of them EXACTLY the original's (proved by the harnesses
+listed), a few the closest correct error. The raw requests the line-oriented request files cannot express (bytes, content
+types, escapes) are `rust/tools/requests/lift-probes.json` (75 probes: 71 identical, the 4 below known) and
+`lift-probes-remine.json` with `lift-remine.sql` (8 probes, all identical), run through `rust/tools/compare_probes.py`
+against both servers on 2026-11-29; the request files themselves through `compare_routes.py`.
+
+### Delegations that became exact (nothing differs from Python)
+| Input | Python answers | Rust answers now |
+| --- | --- | --- |
+| a JSON body in UTF-16 / UTF-32 (BOM or the NUL pattern of `json.detect_encoding`), with a UTF-8 BOM, a double BOM | decoded with `json.loads(bytes)`: the same 200 / 422 as for UTF-8; a double BOM is "Expecting value" at 0; a truncated or odd-length UTF-16/32 body is `UnicodeDecodeError`: 400 "There was an error parsing the body" | the same (`pyval::decode_json_text`, differential unit tests from CPython 3.12) on every route that reads a body (`pyval::read_body`, daily check-in, profile, `PATCH rpe`) |
+| JSON nested deeper than 150 levels | parses up to 2997 levels (`RecursionError` beyond: 400) | the same limit (the scan runs on a big-stack thread); the old group-local caps of 400 are gone |
+| `%2F` (or any escape) in a path: `/activities/1%2F2`, `/activities%2F1`, `/activ%69ties/1`, `/jobs/1%2Fretry`, `/api/v1/me%0A`, `//` | Starlette routes on the DECODED path: another route, the catch-all 404 / 405 / SPA | the same: `head::route_like_starlette` asks the generated route table and rewrites or answers (`requests/static.txt`, `head.txt` and the probes) |
+| unknown path / method on a route that exists (`DELETE /me`, `OPTIONS`, `PUT /activities/1`) | 405 `{"detail":"Method Not Allowed"}` with `allow` of the first route matching the path | the same, from the route table (`method_not_allowed_fallback`; `requests/head.txt` 119/119) |
+| `POST /training-plan/days/{day_id}/push-to-garmin` with a non-integer id (`abc`, `1.5`, `%2F`, empty) | 422 `int_parsing` with `loc ["path","day_id"]` (the original resolves the user first); an int beyond i64 reaches SQLite only after the "not connected" check | the same 422; the huge int answers the "not connected" 422 first, then a bare 500 like Python's OverflowError |
+| `POST /races/{race_id}/pacing/push`: bad id, a body that is missing / not an object / invalid JSON, wrong `strategy` / `split_unit` / `target_time_sec` / `expected_*` types (strings coerced like pydantic: `"3600"`, `"20.5"`) | one 422 listing the path error first and the body errors in field order, or the JSON errors alone | the same (`routes/garmin.rs::pacing_body`, built on `v_int` / `v_float` / `v_literal` / `v_str`) |
+| the profile body (`POST /athlete-profile`, `PUT /zones`) with numbers as strings: `"5.0"`, `" 4_8 "`, `"1e3"`, `"1_000.5_5"`, `"5."`; ints beyond i64; a non-JSON `Content-Type` (`text/plain`, forms) | pydantic's lax coercion or its 422 (`int_parsing`, `float_parsing`, `int_parsing_size`, `float_type`, `model_attributes_type`); an int beyond i64 is a bare 500 at the SQLite bind; invalid UTF-8 echoed in a 422 is a bare 500 | the same (`profile/pybody.rs`, ints through the shared lax parser `pyquery::parse_int_str`, floats through `pyval::v_float`) |
+| `NaN` / `"nan"` in a float field of the profile or a zone | stored as NULL (SQLite binds NaN as NULL); a managed (Garmin) field is ignored; in an int or text field the 422 would echo the NaN: a bare 500 | the same |
+| dates in the profile body other than `YYYY-MM-DD`: `"1990-02-30"`, `"2026-1-1"`, `"2026/01/01"`, `"10000-01-01"`, `"0000-01-01"`, `" 2026-01-01 "`, zero-time datetimes (`"2026-01-01T00:00:00Z"`, `"... 00:00"`), exact unix timestamps (`86400`), inexact ones (`5`, `"20260101"`) | speedate's `date_from_datetime_parsing` with its reason in `ctx.error`, `date_parsing` (year 0), `date_from_datetime_inexact`, or the date | the same for the date part and the zero-time / timestamp rules (`profile/pybody.rs::date_from_str`, messages taken from pydantic 2.14); the TIME part: see the next table |
+| the activity detail when the lazy personal-record re-mine raises midway (a stored `mean_max_json` that is not an object) | the session holds the records built before the failure; the detail lists the ones of this activity from them, nothing is committed | the same: `records::rebuild` inserts what the replay had produced before it failed, reads the activity's records inside the transaction and rolls it back |
+| `GET /chat` with a stored `actions_json` that does not fit `ChatAction` (`job_id` as `"7"` / `7.0` / `true`, a missing `summary`, a lone surrogate) | the response model coerces `job_id`; anything else is a response validation error: a bare 500 | the same (`coach.rs::actions`) |
+
+### Delegations that now answer differently (the "known after lift" list: `python rust/tools/known_after_lift.py`)
+| Input | Python answers | Rust answers now | Requests of the proof files that differ |
+| --- | --- | --- | --- |
+| a lone surrogate in a request body (`"\ud800"`, raw `ED A0 80` in UTF-8, an unpaired UTF-16/32 unit) in ANY string of the body | `json.loads` keeps it (`surrogatepass`); the request fails with a bare 500 (`UnicodeEncodeError`) only where the string is STORED, ECHOED in a 422, or sent upstream; a key the model ignores, a Garmin-managed profile field, or a request that fails earlier for another reason answers its normal 200 / 4xx | a bare 500 for every body that holds one (a Rust `String` cannot hold it, and the value is not tracked to where it would be used) | `requests/coach.txt`: `POST /api/v1/coach-memory {"tag":"ok","note":"x","unused":"\ud800"}` (Python 200, Rust 500) and `{"tag":1,"note":"\ud800"}` (Python 422 `string_type`, Rust 500). Also in probes: `POST /daily-checkin {"zzz":"\ud800"}`, `POST /garmin-credentials {"email":"a\ud800",...}` (Python 400 "missing ENCRYPTION_KEY"), `POST /threshold-estimate/apply {"fields":["\ud800"]}` (Python 400 "No estimated thresholds") |
+| an infinity (`1e999`, `"inf"`, `-Infinity`) in a float field of the profile or a zone that Python stores | stores the infinity, then cannot print the response: a bare 500 NOW and for every later read of that row (the row stays poisoned) | the same bare 500 for the request, but it checks BEFORE writing: nothing is stored and later reads work | none in the request files (probe: `POST /athlete-profile {"weekly_mileage_km":1e999}`, then `GET`: Python 500, 500; Rust 500, 200) |
+| a datetime string for a profile date whose TIME part speedate rejects for a reason this port's reduced time parser does not name (anything beyond: too short, hour / minute / second characters and ranges, `:` separators, the fraction digits, the timezone sign and offset) | `date_from_datetime_parsing` with speedate's exact reason | the same type with the closest reason from that list, or "invalid character in year" when none fits | none (every reason of the list was checked against pydantic 2.14: `dates_follow_speedate`) |
+| a pacing push body whose number is valid in Python but unusable here: `expected_temp_c: NaN` / `"inf"`, `target_time_sec` beyond i64 (after the "not connected" check and a found race) | goes on and computes with it (UNVERIFIED: not run against a connected fake-Garmin account; Python floats and ints carry such values through the pace maths) | a bare 500 | none |
+
+Why a lone surrogate is not tracked: the exact rule needs a "tainted string" through every handler and every SQL bind; the
+inputs are not something a browser sends (the frontend serializes valid text). The harness keeps the two request-file
+lines in `known_after_lift.py` and prints them under "known after lift" instead of failing; every other difference fails.
+
+### Where the request files stop meaning what they said
+`requests/coach.txt` line 3 ("Seeding chat rows needs POST /chat (proxied ...)") and the `proxied` comments of
+`requests/profile.txt` (`GET /health-detail`), `requests/plan.txt` and `requests/garmin_*.txt` describe the pre-lift split;
+the requests themselves are unchanged and all pass.

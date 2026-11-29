@@ -55,9 +55,8 @@ py_db, rs_db = tmp / "py" / "running_coach.db", tmp / "rs" / "running_coach.db"
 cr.make_db(py_db)
 cr.make_db(rs_db)
 pp, rp = cr.free_port(), cr.free_port()
-fb = tmp / "fb.log"
 py = subprocess.Popen([sys.executable, "rust/tools/run_original.py"], env={**cr.base_env(py_db, pp), "RC_DB_OVERRIDE": str(py_db)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-rs = subprocess.Popen([str(cr.ROOT / "rust/app/target/debug/run_original.exe")], env={**cr.base_env(rs_db, rp), "RUST_ANYTHING_FALLBACK_LOG": str(fb), "RC_DB_OVERRIDE": str(rs_db)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+rs = subprocess.Popen([str(cr.ROOT / "rust/app/target/debug/run_original.exe")], env={**cr.base_env(rs_db, rp), "RC_DB_OVERRIDE": str(rs_db)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     cr.wait_ready(pp, py)
     cr.wait_ready(rp, rs)

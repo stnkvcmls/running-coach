@@ -3,7 +3,7 @@
 //! `POST /training-plan/days/{id}/briefing` (`plan/actions.rs`; generating a plan or a briefing only enqueues the job
 //! `coach::plans` runs).
 //!
-//! Stays proxied to the original (Garmin): `POST /training-plan/days/{id}/push-to-garmin`.
+//! `POST /training-plan/days/{id}/push-to-garmin` lives in `routes/garmin.rs`.
 
 //! Known approximations (none is reachable from the seed data or from anything the app writes):
 //! stored JSON text holding `NaN`/`Infinity` literals (Python's `json.loads` reads them, serde
@@ -18,7 +18,6 @@ use axum::Router;
 use chrono::NaiveDate;
 use serde_json::Value;
 
-use super::or_original;
 use super::pyval::serve;
 use crate::clock;
 use crate::config::Settings;
@@ -38,14 +37,14 @@ pub mod weather;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/strength-routines", or_original(get(strength_routines)))
-        .route("/api/v1/training-plan/realignment-status", or_original(get(realignment_status)))
-        .route("/api/v1/season-plan", or_original(get(season_plan)))
-        .route("/api/v1/training-plan", or_original(get(training_plan)))
-        .route("/api/v1/training-plan/generate", or_original(post(generate_plan)))
-        .route("/api/v1/training-plan/days/{day_id}/briefing", or_original(post(day_briefing)))
-        .route("/api/v1/training-plan/adapt-day", or_original(post(adapt_day)))
-        .route("/api/v1/training-plan/realign", or_original(post(realign)))
+        .route("/api/v1/strength-routines", get(strength_routines))
+        .route("/api/v1/training-plan/realignment-status", get(realignment_status))
+        .route("/api/v1/season-plan", get(season_plan))
+        .route("/api/v1/training-plan", get(training_plan))
+        .route("/api/v1/training-plan/generate", post(generate_plan))
+        .route("/api/v1/training-plan/days/{day_id}/briefing", post(day_briefing))
+        .route("/api/v1/training-plan/adapt-day", post(adapt_day))
+        .route("/api/v1/training-plan/realign", post(realign))
 }
 
 async fn generate_plan(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {

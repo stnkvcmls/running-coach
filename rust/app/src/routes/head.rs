@@ -13,7 +13,7 @@
 
 use axum::body::Body;
 use axum::extract::{Request, State};
-use axum::http::{Method, StatusCode, header};
+use axum::http::{Method, StatusCode, Uri, header};
 use axum::middleware::Next;
 use axum::response::Response;
 
@@ -148,9 +148,63 @@ pub async fn head_like_fastapi(State(state): State<AppState>, req: Request, next
     next.run(req).await
 }
 
+/// `decoded` re-encoded so that axum's matching and the handlers' own percent-decoding see exactly the segments
+/// Starlette routes on: everything but unreserved characters and `/` is `%XX` (so a decoded `%2F` is a real slash).
+fn canonical_path(decoded: &str) -> String {
+    let mut out = String::with_capacity(decoded.len());
+    for b in decoded.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~' | b'/') {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// Starlette routes on the percent-DECODED path (`scope["path"]`); axum matches the raw one. For a path with an escape in
+/// it, this layer asks the route table (`walk`, the original's own router) what the original would do:
+/// * an API route takes it (`/api/v1/%6Ce`, `/api/v1/jobs/1%2Fretry`, `/api/v1/me%0A`: the table says which): the request
+///   goes on with the canonical spelling of the decoded path (a literal last segment loses a trailing newline, which `$`
+///   lets the regex skip), so axum picks the same handler and the handler's own decoding gives the same value;
+/// * anything else (an encoded slash makes an axum `{id}` capture what Starlette splits in two, an empty segment is no
+///   `[^/]+`): the fallback answers it from the table (405, the catch-all's 404 / SPA page, a mount, the docs).
+///
+/// Every request whose path has neither an escape nor an empty segment is not touched.
+pub async fn route_like_starlette(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
+    let raw = req.uri().path();
+    if raw.contains('%') || raw.contains("//") {
+        let path = decode_path(raw);
+        match walk(TABLE, state.settings.assets_mounted, req.method(), &path) {
+            Some(Hit::Full(Entry::Api(_, template))) if !matches!(*template, "/sw.js" | "/{full_path:path}") => {
+                let literal_last = template.rsplit('/').next().is_some_and(|last| !last.starts_with('{'));
+                let path = path.strip_suffix('\n').filter(|_| literal_last).unwrap_or(&path);
+                let mut parts = req.uri().clone().into_parts();
+                let target = match req.uri().query() {
+                    Some(query) => format!("{}?{query}", canonical_path(path)),
+                    None => canonical_path(path),
+                };
+                parts.path_and_query = target.parse().ok();
+                if let Ok(uri) = Uri::from_parts(parts) {
+                    *req.uri_mut() = uri;
+                }
+            }
+            _ => return super::statics::fallback(State(state), req).await,
+        }
+    }
+    next.run(req).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn canonical_paths_keep_only_unreserved_characters_and_slashes() {
+        assert_eq!(canonical_path("/api/v1/me"), "/api/v1/me");
+        assert_eq!(canonical_path("/a b/%/é\n"), "/a%20b/%25/%C3%A9%0A");
+        assert_eq!(decode_path(&canonical_path("/x/\u{fffd}/1/2")), "/x/\u{fffd}/1/2");
+    }
 
     const T: &[Entry] = &[
         Entry::Open("/docs"),

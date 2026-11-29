@@ -3,10 +3,9 @@
 //! Besides reading, the original repairs data on the way: it back-fills the aerobic metrics of an
 //! activity that lacks them and runs the lazy personal-record re-mine (`records::ensure_backfilled`).
 //! Both writes are reproduced, and so is the on-demand GPS download from Garmin (`refetch_route`, through the
-//! Garmin sidecar; the request is no longer handed to the original for it). Only the personal-record re-mine
-//! can still hand the request to the original (see `records::ensure_backfilled`).
+//! Garmin sidecar).
 
-use axum::extract::{Path, Request, State};
+use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::Response;
 use chrono::{Duration, NaiveDate, NaiveDateTime};
@@ -21,7 +20,6 @@ use super::{dt_json, get_f, get_i, get_s, opt_f, opt_i, opt_s, records, streams}
 use crate::clock;
 use crate::error::ApiError;
 use crate::fmt;
-use crate::original;
 use crate::state::AppState;
 use crate::user::CurrentUser;
 
@@ -405,7 +403,6 @@ pub async fn detail(
     State(state): State<AppState>,
     user: CurrentUser,
     Path(raw_id): Path<String>,
-    req: Request,
 ) -> Result<Response, ApiError> {
     let id = match int_param("path", "activity_id", &raw_id, None, None) {
         Ok(id) => id,
@@ -513,10 +510,10 @@ pub async fn detail(
 
     let (wx_pace, wx_penalty, wx_description) = weather_pace_info(weather.as_ref(), get_f(&row, "avg_pace_min_km")?)?;
 
-    if !records::ensure_backfilled(&state, user.id).await? {
-        return Ok(original::proxy(State(state.original.clone()), req).await);
-    }
-    let personal_records = records::for_activity(&state, user.id, id).await?;
+    let personal_records = match records::ensure_backfilled(&state, user.id, id).await? {
+        Some(half_built) => half_built,
+        None => records::for_activity(&state, user.id, id).await?,
+    };
 
     let f = |c: &str| get_f(&row, c).map(opt_f);
     let tags = feedback_tags(get_s(&row, "feedback_tags")?.as_deref())?;

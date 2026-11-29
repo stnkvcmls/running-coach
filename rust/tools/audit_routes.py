@@ -1,8 +1,10 @@
-"""Route audit: which (method, path) of the Python app still fall through to the Python original?
+"""Route audit: does every (method, path) of the Python app have a handler in the Rust server?
 
 Lists every route of the original (FastAPI `app.routes`, plus the mounted static files and the SPA
-catch-all), sends each one a few probe requests to the Rust build with the fallback log on
-(`RUST_ANYTHING_FALLBACK_LOG`), and reports the requests that were proxied to the original.
+catch-all) and sends each one a few probe requests to the Rust build. The lifted binary has no proxy any more
+(ADR-016): a route of the original's table that no Rust handler serves answers a bare 500 and logs
+`<METHOD> <path> has no handler` on stderr (routes/statics.rs); this script reads that log, so "proxied" below
+means "has no handler". Expected result: every route RUST, none UNPORTED, none INPUT.
 
 Probes per route (a fresh throwaway database copy, clock pinned like compare_routes.py):
   typical : path parameters filled with plausible values (int 1, a date, a sync type...), and for a route with a
@@ -42,11 +44,8 @@ MUTATIONS = {
 # Values for path parameters. Keyed by parameter name, then by annotation.
 TYPICAL = {"type": "activities", "sync_type": "activities", "full_path": "some/page", "file": "sw.js"}
 # Why a (method, path) is still proxied, once it was looked at. Anything not listed prints without a reason.
-REASONS = {
-    ("POST", "/api/v1/races/{race_id}/pacing/push"): "a non-integer id: the original's 422 text is not reproduced, on purpose",
-    ("POST", "/api/v1/sync/{sync_type}"): "an unknown sync type / non-integer input: the original answers (405 / 422), on purpose",
-    ("POST", "/api/v1/training-plan/days/{day_id}/push-to-garmin"): "a non-integer id: the original's 422 text is not reproduced, on purpose",
-}
+REASONS: dict = {}  # empty since the lift: a route without a handler is a bug, not a decision
+NO_HANDLER = " has no handler"  # the stderr line of routes/statics.rs for a table route Rust does not serve
 ODD_BY_KIND = {"int": "abc", "date": "not-a-date", "str": "%2F"}
 
 
@@ -180,15 +179,15 @@ def main():
         db = tmp / "rs" / "running_coach.db"
         cr.make_db(db)
         port = cr.free_port()
-        fb_log = tmp / "fallbacks.log"
-        rs = subprocess.Popen([args.rust_bin], env={**cr.base_env(db, port), "RUST_ANYTHING_FALLBACK_LOG": str(fb_log),
+        rs_err = tmp / "rs.err"
+        rs = subprocess.Popen([args.rust_bin], env={**cr.base_env(db, port),
                                                     "RC_DB_OVERRIDE": str(db)}, cwd=ROOT,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                              stdout=subprocess.DEVNULL, stderr=open(rs_err, "wb"))
         procs.append(rs)
         cr.wait_ready(port, rs)
 
         def lines():
-            return len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
+            return rs_err.read_text(encoding="utf-8", errors="replace").count(NO_HANDLER) if rs_err.exists() else 0
 
         # Destructive and spawning routes last, so reads see the seed data.
         order = sorted(routes, key=lambda r: (r["method"] != "GET", r["method"] == "DELETE", r["path"]))

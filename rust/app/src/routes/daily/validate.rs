@@ -363,7 +363,6 @@ pub struct CheckinBody {
 pub enum BodyOutcome {
     Ok(CheckinBody),
     Reject(Reject),
-    Proxy,
 }
 
 fn body_json_invalid(msg: &str, pos: usize) -> BodyOutcome {
@@ -471,9 +470,9 @@ pub fn parse_checkin_body(body: &[u8], content_type: Option<&str>) -> BodyOutcom
     }
     let as_json = content_type.is_none_or(|c| c.is_empty() || pyval::is_json_type(c));
     let value = if as_json {
-        // The shared decoder: UTF-16/32, lone surrogates and very deep nesting go to the original.
+        // The shared decoder (UTF-8/16/32, surrogatepass, Python's recursion limit).
         match pyval::decode_json(body) {
-            pyval::Decoded::Delegate => return BodyOutcome::Proxy,
+            pyval::Decoded::LoneSurrogate => return BodyOutcome::Reject(internal("UnicodeEncodeError: lone surrogate in the body")),
             pyval::Decoded::BadBody => return bad_body(),
             pyval::Decoded::Json(PyVal::Null) => return missing_body(),
             pyval::Decoded::Json(v) => v,
@@ -482,7 +481,7 @@ pub fn parse_checkin_body(body: &[u8], content_type: Option<&str>) -> BodyOutcom
     } else {
         match std::str::from_utf8(body) {
             Ok(s) => PyVal::Str(s.to_string()),
-            Err(_) => return BodyOutcome::Proxy,
+            Err(_) => return BodyOutcome::Reject(internal("UnicodeDecodeError: non-UTF-8 body echoed in a validation error")),
         }
     };
     let PyVal::Dict(fields) = &value else {
@@ -615,7 +614,6 @@ mod tests {
             BodyOutcome::Ok(b) => format!("{b:?}"),
             BodyOutcome::Reject(Reject::Resp(r)) => format!("resp {}", r.status()),
             BodyOutcome::Reject(Reject::Api(e)) => format!("api {:?}", e),
-            BodyOutcome::Proxy => "proxy".into(),
         }
     }
 
@@ -625,13 +623,14 @@ mod tests {
         assert!(outcome("{\"soreness\": 3.5}").starts_with("resp 422"));
         assert!(outcome("{\"soreness\": 6}").starts_with("resp 422"));
         assert!(outcome("{\"soreness\": NaN}").starts_with("api Internal"));
-        assert_eq!(outcome("{\"soreness_note\": \"\\ud800\"}"), "proxy");
+        assert_eq!(outcome("{\"soreness_note\": \"\\ud800\"}"), "api Internal(\"UnicodeEncodeError: lone surrogate in the body\")");
         assert!(outcome("{\"soreness_note\": 5}").starts_with("resp 422"));
         assert!(outcome("null").starts_with("resp 422"));
         assert!(outcome("{\"a\": 1}").contains("soreness: None"));
         let bad = parse_checkin_body(b"{\"a\":\"\xff\"}", None);
         assert!(matches!(bad, BodyOutcome::Reject(Reject::Api(ApiError::Http(StatusCode::BAD_REQUEST, _)))));
-        assert!(matches!(parse_checkin_body(b"\xff\xfe{\x00}\x00", None), BodyOutcome::Proxy));
+        // UTF-16 with a BOM is decoded like Python does: `{}`
+        assert!(matches!(parse_checkin_body(b"\xff\xfe{\x00}\x00", None), BodyOutcome::Ok(_)));
     }
 
     #[test]

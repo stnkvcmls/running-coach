@@ -563,8 +563,8 @@ pub async fn json_body_before_auth(
     match pyval::read_body(&parts.headers, &bytes) {
         Err(pyval::Fail::Reply(response)) => return *response,
         Err(pyval::Fail::Api(e)) => return e.into_response(),
-        // Fine, or something only the original can judge (UTF-16 bodies, lone surrogates): the handler decides.
-        Ok(_) | Err(pyval::Fail::Delegate) => {}
+        // Fine, or a lone surrogate (parsed without complaint by Python: the failure comes later): the handler decides.
+        Ok(_) | Err(pyval::Fail::LoneSurrogate) => {}
     }
     next.run(axum::extract::Request::from_parts(parts, axum::body::Body::from(bytes))).await
 }

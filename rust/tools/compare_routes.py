@@ -60,6 +60,8 @@ def base_env(db: Path, port: int, stub_port: int | None = None):
         DB_PATH=str(db), GARMIN_TOKEN_DIR=str(db.parent / "tokens"), AUTH_ENABLED="false", BIND_HOST="127.0.0.1",
         GARMIN_EMAIL="", GARMIN_PASSWORD="", ANTHROPIC_API_KEY="", GEMINI_API_KEY="", TIMEZONE="UTC",
         PORT=str(port), RC_FAKE_NOW=PIN,
+        # the Rust binary starts the Garmin sidecar (its only Python) with this interpreter and the script under cwd=ROOT
+        RC_SIDECAR_PYTHON=sys.executable,
     )
     if stub_port:  # point both AI providers at this server's own stub (rust/tools/ai_stub.py)
         env.update(RC_AI_STUB="1", ANTHROPIC_API_KEY="test-key", GEMINI_API_KEY="test-key",
@@ -161,6 +163,16 @@ def mask_multipart(answer):
     return status, ctype, body
 
 
+_WINDOW = re.compile(rb'("(?:start|end)":"\d{4}-\d\d-\d\dT)[0-9:.]+"')
+
+
+def mask_window(answer):
+    """`/performance-curve`'s compare window ends at `utcnow()`: its `start` / `end` differ by the seconds between the two
+    servers' ticking clocks (the same mask as rust/tools/trends_inject_check.py). Only the time of day is blanked."""
+    status, ctype, body = answer
+    return status, ctype, _WINDOW.sub(rb'\1<time>"', body)
+
+
 def mask_now(answer):
     """Replace timestamps in [PIN, PIN + 1h) with [now]; seed-data timestamps stay literal."""
     status, ctype, body = answer
@@ -256,6 +268,10 @@ def main():
     ap.add_argument("--mask-now", action="store_true",
                     help="treat timestamps within an hour after the pinned clock as equal: both servers tick "
                          "from the pin but started at different moments, so 'now' differs by seconds")
+    ap.add_argument("--no-known-after-lift", action="store_true",
+                    help="count the differences listed in rust/tools/known_after_lift.py as failures too")
+    ap.add_argument("--mask-window", action="store_true",
+                    help="blank the time of day of the compare window start/end of /performance-curve (ticking clocks)")
     ap.add_argument("--mask-multipart", action="store_true",
                     help="treat the random boundary of multipart/byteranges answers as equal")
     ap.add_argument("--stubs", action="store_true",
@@ -295,18 +311,16 @@ def main():
                                               + ([args.stub_rules] if args.stub_rules else []),
                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
             time.sleep(1)
-        fb_log = tmp / "fallbacks.log"
         py = subprocess.Popen([sys.executable, str(ROOT / "rust" / "tools" / "run_original.py")],
                               env={**base_env(py_db, py_port, py_stub), "RC_DB_OVERRIDE": str(py_db)}, cwd=ROOT,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         procs.append(py)
-        rs = subprocess.Popen([args.rust_bin], env={**base_env(rs_db, rs_port, rs_stub), "RUST_ANYTHING_FALLBACK_LOG": str(fb_log),
+        rs = subprocess.Popen([args.rust_bin], env={**base_env(rs_db, rs_port, rs_stub),
                                                     "RC_DB_OVERRIDE": str(rs_db)}, cwd=ROOT,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         procs.append(rs)
         wait_ready(py_port, py)
         wait_ready(rs_port, rs)
-        fb_before = fb_log.read_text(encoding="utf-8") if fb_log.exists() else ""
         diffs, rust_served, unanswered = [], 0, []
         for method, path, body, *extra in reqs:
             if method == "SLEEP":
@@ -314,22 +328,32 @@ def main():
                 continue
             sent = resolve_placeholders(py_port, extra[0]) if extra else ()
             a = send(py_port, method, path, body, sent)
-            before = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             b = send(rs_port, method, path, body, sent)
-            after = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
-            served_by_rust = after == before
+            served_by_rust = True  # the binary has no proxy and starts no Python original (ADR-016)
             rust_served += served_by_rust
             if a[0] is None:  # the client failed (or the connection was cut): identical failures prove little
                 unanswered.append(f"{method} {path} -> {a[2][:70]!r}")
             if args.mask_now:
                 a, b = mask_now(a), mask_now(b)
+            if args.mask_window:
+                a, b = mask_window(a), mask_window(b)
             if args.mask_multipart:
                 a, b = mask_multipart(a), mask_multipart(b)
             if a != b:
                 diffs.append((method, path + "".join(f"  [{n}: {v}]" for n, v in sent), body, a, b, served_by_rust))
         total = sum(1 for r in reqs if r[0] != "SLEEP")
-        print(f"{total} requests: {total - len(diffs)} identical, {len(diffs)} different; "
-              f"{rust_served} answered by Rust itself, {total - rust_served} proxied to the original")
+        # Differences that are KNOWN after the lift (rust/tools/known_after_lift.py, rust/ROUTES.md) are listed, not counted.
+        import known_after_lift as KL
+
+        request_file = Path(args.requests).name
+        known = [d for d in diffs if KL.reason(request_file, d[0], d[1].split("  [")[0], d[2])]
+        if not args.no_known_after_lift:
+            diffs = [d for d in diffs if d not in known]
+        else:
+            known = []
+        print(f"{total} requests: {total - len(diffs) - len(known)} identical, {len(diffs)} different"
+              f"{f', {len(known)} known after the lift (not counted)' if known else ''}; "
+              f"{rust_served} answered by Rust itself, {total - rust_served} proxied to the original (none can be: the lifted binary has no proxy)")
         if unanswered:
             print(f"{len(unanswered)} request(s) got no HTTP answer from the original (client error or cut connection):")
             for line in unanswered[:5]:
@@ -352,6 +376,9 @@ def main():
             print(f"rust:   {b[0]} {b[1]} {b[2][:600]!r}")
         for method, path, *_ in diffs[args.show:]:
             print(f"also different: {method} {path}")
+        for method, path, body, a, b, _ in known:
+            print(f"known after lift [{KL.reason(request_file, method, path.split('  [')[0], body)}]: {method} {path} {body or ''}: "
+                  f"python {a[0]} / rust {b[0]}")
         sys.exit(1 if diffs or ai_diffs or db_diffs else 0)
     finally:
         for p in procs:

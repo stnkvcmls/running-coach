@@ -1,0 +1,10 @@
+[
+ {"m":"GET","p":"/api/v1/activities/3"},
+ {"m":"GET","p":"/api/v1/activities/4"},
+ {"m":"GET","p":"/api/v1/personal-records"},
+ {"m":"GET","p":"/api/v1/activities/1"},
+ {"m":"GET","p":"/api/v1/activities?limit=5"},
+ {"m":"PATCH","p":"/api/v1/activities/3/rpe","bytes_hex":"fffe7b00220072007000650022003a0033007d00"},
+ {"m":"PATCH","p":"/api/v1/activities/3/rpe","body":"{\"rpe\": 3}","ct":"application/json; charset=utf-16"},
+ {"m":"PATCH","p":"/api/v1/activities/3/rpe","body":"{\"rpe\": 3, \"x\": \"\\ud800\"}"}
+]

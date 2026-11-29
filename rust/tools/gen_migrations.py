@@ -16,8 +16,8 @@ statement and emitted as `-- @when` / `-- @require` lines that the runner evalua
   no-unique T c1,c2             T has no UNIQUE index or constraint on exactly these columns, in this order
   constraint-unique T c1,c2     (`@require`) T has a table-level UNIQUE constraint on exactly these columns; the
                                 recorded batch recreation is only valid for that topology (the one the alembic chain
-                                itself builds). Anything else stops the Rust startup with a message (use
-                                RC_ORIGINAL_STARTUP=1 for such a database).
+                                itself builds). Anything else stops the Rust startup with a message (migrate such a
+                                database with the Python app first).
 
 Usage (repo root, project Python; RC_VENV is not needed, the interpreter is the one you run):
   .venv2/Scripts/python.exe rust/tools/gen_migrations.py            # rewrite rust/app/src/startup/migrations.sql

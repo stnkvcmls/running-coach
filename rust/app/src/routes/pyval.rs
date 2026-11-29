@@ -10,7 +10,7 @@
 use std::fmt::Write as _;
 
 use axum::body::{Body, Bytes};
-use axum::extract::{Request, State};
+use axum::extract::Request;
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 
@@ -493,33 +493,130 @@ pub enum Decoded {
     Json(PyVal),
     /// `json.JSONDecodeError`.
     Invalid(JsonError),
-    /// Not decodable at all (invalid UTF-8, an int over 4300 digits): FastAPI's 400 "There was an error parsing the body".
+    /// Not decodable at all (invalid UTF-8/16/32, an int over 4300 digits, nesting beyond Python's recursion limit):
+    /// FastAPI's 400 "There was an error parsing the body".
     BadBody,
-    /// Only the original can judge it: UTF-16/32, lone surrogates, nesting deeper than this port follows.
-    Delegate,
+    /// A well-formed document that holds a lone surrogate (`"\ud800"`, or one in a UTF-8 / UTF-16 / UTF-32 body decoded
+    /// with `surrogatepass`). A Python `str` keeps it; a Rust `String` cannot, so the value is not representable here.
+    /// Python mostly answers a bare 500 for it (`UnicodeEncodeError` where it is stored or echoed): see ROUTES.md,
+    /// "Lift: inputs that no longer match the original". Callers answer that 500.
+    LoneSurrogate,
 }
 
-/// `json.loads(bytes)` as Starlette's `request.json()` runs it. UTF-16/32 (BOM or NUL pattern) and surrogate-bearing
-/// UTF-8 (`surrogatepass`) are left to the original; a UTF-8 BOM is skipped like Python's `utf-8-sig` detection.
-pub fn decode_json(bytes: &[u8]) -> Decoded {
-    let utf16_32_bom = bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) || bytes.starts_with(&[0, 0, 0xFE, 0xFF]);
-    let nul_pattern = match bytes {
-        [a, b, _, _, ..] | [a, b] => *a == 0 || *b == 0,
-        _ => false,
-    };
-    if utf16_32_bom || nul_pattern {
-        return Decoded::Delegate;
+/// How deep `json.loads` can nest before CPython raises `RecursionError` (3.12: `[`*2997 parses, 2998 does not).
+pub const PY_JSON_DEPTH: usize = 2997;
+
+/// One UTF-8 byte string as `bytes.decode("utf-8", "surrogatepass")`: `None` when it is not decodable. The flag says a lone
+/// surrogate (`ED A0..BF 80..BF`) was met; it comes out as U+FFFD, which keeps every JSON error position.
+fn decode_utf8_surrogatepass(mut bytes: &[u8]) -> Option<(String, bool)> {
+    let mut out = String::with_capacity(bytes.len());
+    let mut surrogate = false;
+    loop {
+        match std::str::from_utf8(bytes) {
+            Ok(text) => {
+                out.push_str(text);
+                return Some((out, surrogate));
+            }
+            Err(e) => {
+                let (good, rest) = bytes.split_at(e.valid_up_to());
+                out.push_str(std::str::from_utf8(good).ok()?);
+                match rest {
+                    [0xED, 0xA0..=0xBF, 0x80..=0xBF, tail @ ..] => {
+                        surrogate = true;
+                        out.push(char::REPLACEMENT_CHARACTER);
+                        bytes = tail;
+                    }
+                    _ => return None,
+                }
+            }
+        }
     }
-    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
-    let text = match std::str::from_utf8(bytes) {
-        Ok(text) => text,
-        Err(_) if bytes.windows(2).any(|w| w[0] == 0xED && (0xA0..=0xBF).contains(&w[1])) => return Decoded::Delegate,
-        Err(_) => return Decoded::BadBody,
-    };
-    match parse(text) {
-        Ok((_, true)) | Err(ParseFail::TooDeep) => Decoded::Delegate,
-        Ok((val, false)) => Decoded::Json(val),
-        Err(ParseFail::IntTooLong) => Decoded::BadBody,
+}
+
+/// UTF-16 code units to text (`surrogatepass`: a lone surrogate is kept, here as U+FFFD with the flag).
+fn decode_utf16_units(units: impl Iterator<Item = u16>) -> (String, bool) {
+    let mut out = String::new();
+    let mut surrogate = false;
+    for unit in char::decode_utf16(units) {
+        match unit {
+            Ok(c) => out.push(c),
+            Err(_) => {
+                surrogate = true;
+                out.push(char::REPLACEMENT_CHARACTER);
+            }
+        }
+    }
+    (out, surrogate)
+}
+
+fn decode_utf16(bytes: &[u8], big_endian: bool) -> Option<(String, bool)> {
+    if !bytes.len().is_multiple_of(2) {
+        return None;
+    }
+    let units = bytes.as_chunks::<2>().0.iter().map(|p| if big_endian { u16::from_be_bytes([p[0], p[1]]) } else { u16::from_le_bytes([p[0], p[1]]) });
+    Some(decode_utf16_units(units))
+}
+
+fn decode_utf32(bytes: &[u8], big_endian: bool) -> Option<(String, bool)> {
+    if !bytes.len().is_multiple_of(4) {
+        return None;
+    }
+    let mut out = String::new();
+    let mut surrogate = false;
+    for q in bytes.as_chunks::<4>().0 {
+        let n = if big_endian { u32::from_be_bytes([q[0], q[1], q[2], q[3]]) } else { u32::from_le_bytes([q[0], q[1], q[2], q[3]]) };
+        match char::from_u32(n) {
+            Some(c) => out.push(c),
+            None if (0xD800..0xE000).contains(&n) => {
+                surrogate = true;
+                out.push(char::REPLACEMENT_CHARACTER);
+            }
+            None => return None, // above U+10FFFF
+        }
+    }
+    Some((out, surrogate))
+}
+
+/// `s.decode(json.detect_encoding(s), "surrogatepass")` (CPython `json/__init__.py`, `loads`): the BOMs of UTF-32 / UTF-16 /
+/// UTF-8 (all stripped), else the NUL pattern of the first four bytes names UTF-16/32 of either byte order, else UTF-8.
+/// The flag says a lone surrogate was decoded.
+pub fn decode_json_text(b: &[u8]) -> Option<(String, bool)> {
+    if b.starts_with(&[0xFF, 0xFE, 0, 0]) {
+        return decode_utf32(&b[4..], false);
+    }
+    if b.starts_with(&[0, 0, 0xFE, 0xFF]) {
+        return decode_utf32(&b[4..], true);
+    }
+    if b.starts_with(&[0xFF, 0xFE]) {
+        return decode_utf16(&b[2..], false);
+    }
+    if b.starts_with(&[0xFE, 0xFF]) {
+        return decode_utf16(&b[2..], true);
+    }
+    if let Some(rest) = b.strip_prefix(&[0xEF, 0xBB, 0xBF]) {
+        return decode_utf8_surrogatepass(rest);
+    }
+    match b {
+        [0, x, _, _, ..] => decode_utf16_or_32(b, *x != 0, true),
+        [_, 0, y, z, ..] => decode_utf16_or_32(b, *y != 0 || *z != 0, false),
+        [0, _] => decode_utf16(b, true),
+        [_, 0] => decode_utf16(b, false),
+        _ => decode_utf8_surrogatepass(b),
+    }
+}
+
+fn decode_utf16_or_32(b: &[u8], is_16: bool, big_endian: bool) -> Option<(String, bool)> {
+    if is_16 { decode_utf16(b, big_endian) } else { decode_utf32(b, big_endian) }
+}
+
+/// `json.loads(bytes)` as Starlette's `request.json()` runs it, with `detect_encoding` (UTF-8 BOM, UTF-16/32).
+pub fn decode_json(bytes: &[u8]) -> Decoded {
+    let Some((text, surrogate)) = decode_json_text(bytes) else { return Decoded::BadBody };
+    // (No "Unexpected UTF-8 BOM" check: `json.loads` makes it for `str` input only; a second BOM is just "Expecting value".)
+    match parse_with_depth(&text, PY_JSON_DEPTH) {
+        Ok((_, flagged)) if flagged || surrogate => Decoded::LoneSurrogate,
+        Ok((val, _)) => Decoded::Json(val),
+        Err(ParseFail::IntTooLong | ParseFail::TooDeep) => Decoded::BadBody,
         Err(ParseFail::Json(e)) => Decoded::Invalid(e),
     }
 }
@@ -554,7 +651,7 @@ pub fn read_body(headers: &HeaderMap, bytes: &[u8]) -> Result<ReqBody, Fail> {
         })?));
     }
     match decode_json(bytes) {
-        Decoded::Delegate => Err(Fail::Delegate),
+        Decoded::LoneSurrogate => Err(Fail::LoneSurrogate),
         Decoded::BadBody => Err(bad_body()),
         // `null` is not Undefined to FastAPI, but a None body counts as absent for a required parameter.
         Decoded::Json(PyVal::Null) => Ok(ReqBody::Missing),
@@ -619,6 +716,50 @@ pub fn v_int(v: &PyVal, at: &[Loc]) -> Result<Option<i64>, VErr> {
         PyVal::Float(_) => Err(err("int_parsing_size", "Unable to parse input string as an integer, exceeded maximum size")),
         PyVal::Str(raw) => parse_int_str(raw).map(|b| b.to_i64()).map_err(|f| int_error(&f, at, raw)),
         PyVal::Null | PyVal::List(_) | PyVal::Dict(_) => Err(err("int_type", "Input should be a valid integer")),
+    }
+}
+
+/// A decimal float literal as pydantic reads it from a str: single underscores between digits, `.5`, `5.`, an exponent, a sign.
+fn float_literal(t: &str) -> Option<f64> {
+    let bytes = t.as_bytes();
+    let underscores_ok = bytes.iter().enumerate().all(|(i, &b)| {
+        b != b'_' || (i > 0 && i + 1 < bytes.len() && bytes[i - 1].is_ascii_digit() && bytes[i + 1].is_ascii_digit())
+    });
+    if !underscores_ok || !t.bytes().all(|b| b.is_ascii_digit() || b"+-._eE".contains(&b)) {
+        return None;
+    }
+    t.replace('_', "").parse::<f64>().ok()
+}
+
+
+/// pydantic lax `float` (required) for one JSON value. NaN and the infinities are valid floats to Python (`"nan"`, `1e999`,
+/// `NaN`): they come back as they are and the caller decides (a NaN binds to SQLite as NULL, an infinity cannot be
+/// printed in a response: a bare 500).
+pub fn v_float(v: &PyVal, at: &[Loc]) -> Result<f64, VErr> {
+    let err = |typ: &'static str, msg: &'static str| VErr::new(typ, at, msg, v.clone());
+    match v {
+        PyVal::Bool(b) => Ok(f64::from(u8::from(*b))),
+        PyVal::Float(f) => Ok(*f),
+        // a 400-digit int is no float to pydantic (`float_type`)
+        PyVal::Int(digits) => match digits.parse::<f64>() {
+            Ok(f) if f.is_finite() => Ok(f),
+            _ => Err(err("float_type", "Input should be a valid number")),
+        },
+        PyVal::Str(s) => {
+            let t = s.trim();
+            let (negative, body) = match t.strip_prefix('-') {
+                Some(rest) => (true, rest),
+                None => (false, t.strip_prefix('+').unwrap_or(t)),
+            };
+            match body.to_ascii_lowercase().as_str() {
+                "nan" => Ok(f64::NAN),
+                "inf" | "infinity" => Ok(if negative { f64::NEG_INFINITY } else { f64::INFINITY }),
+                _ => float_literal(t).ok_or_else(|| {
+                    err("float_parsing", "Input should be a valid number, unable to parse string as a number")
+                }),
+            }
+        }
+        PyVal::Null | PyVal::List(_) | PyVal::Dict(_) => Err(err("float_type", "Input should be a valid number")),
     }
 }
 
@@ -714,7 +855,7 @@ pub fn query_param(query: Option<&str>, name: &str) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Running a handler with the whole request in hand, so it can hand the request to the original.
+// Running a handler with the whole request in hand.
 
 /// Everything a handler reads from the request.
 pub struct Ctx {
@@ -745,8 +886,9 @@ pub enum Fail {
     Api(ApiError),
     /// A ready response (a 422, a 400).
     Reply(Box<Response>),
-    /// Let the Python original answer this request.
-    Delegate,
+    /// The body holds a lone surrogate (`Decoded::LoneSurrogate`): Python parses it without complaint (so nothing before the
+    /// dependencies fails) and later answers a bare 500 where it is stored or echoed; `serve` answers that 500.
+    LoneSurrogate,
 }
 
 impl From<ApiError> for Fail {
@@ -780,15 +922,12 @@ where
     let Ok(body) = axum::body::to_bytes(body, usize::MAX).await else {
         return (StatusCode::BAD_REQUEST, "unreadable request body").into_response();
     };
-    let ctx = Ctx { state: state.clone(), user, uri: parts.uri.clone(), headers: parts.headers.clone(), body: body.clone() };
+    let ctx = Ctx { state, user, uri: parts.uri, headers: parts.headers, body };
     match handler(ctx).await {
         Ok(response) => response,
         Err(Fail::Reply(response)) => *response,
         Err(Fail::Api(e)) => e.into_response(),
-        Err(Fail::Delegate) => {
-            let again = Request::from_parts(parts, Body::from(body));
-            crate::original::proxy(State(state.original.clone()), again).await
-        }
+        Err(Fail::LoneSurrogate) => ApiError::Internal("UnicodeEncodeError: lone surrogate in the body".into()).into_response(),
     }
 }
 
@@ -817,6 +956,69 @@ mod tests {
         assert_eq!(jerr("\"\\u12\""), ("Invalid \\uXXXX escape".into(), 2));
         assert_eq!(jerr("1 2"), ("Extra data".into(), 2));
         assert_eq!(jerr(""), ("Expecting value".into(), 0));
+    }
+
+    fn utf16(text: &str, bom: &[u8], big_endian: bool) -> Vec<u8> {
+        let mut out = bom.to_vec();
+        for unit in text.encode_utf16() {
+            out.extend(if big_endian { unit.to_be_bytes() } else { unit.to_le_bytes() });
+        }
+        out
+    }
+
+    fn utf32(text: &str, bom: &[u8], big_endian: bool) -> Vec<u8> {
+        let mut out = bom.to_vec();
+        for c in text.chars() {
+            out.extend(if big_endian { (c as u32).to_be_bytes() } else { (c as u32).to_le_bytes() });
+        }
+        out
+    }
+
+    fn decoded(bytes: &[u8]) -> String {
+        match decode_json(bytes) {
+            Decoded::Json(v) => {
+                let mut out = String::new();
+                dumps(&v, &mut out).expect("finite");
+                out
+            }
+            Decoded::Invalid(e) => format!("{} at {}", e.msg, e.pos),
+            Decoded::BadBody => "bad body".into(),
+            Decoded::LoneSurrogate => "lone surrogate".into(),
+        }
+    }
+
+    /// Every expectation below was produced by `json.loads(bytes)` of CPython 3.12 (`json.detect_encoding` + `surrogatepass`).
+    #[test]
+    fn bodies_are_decoded_like_json_loads() {
+        let doc = r#"{"a":1}"#;
+        assert_eq!(decoded(&utf16(doc, &[0xFF, 0xFE], false)), doc);
+        assert_eq!(decoded(&utf16(doc, &[0xFE, 0xFF], true)), doc);
+        assert_eq!(decoded(&utf16(doc, &[], false)), doc);
+        assert_eq!(decoded(&utf16(doc, &[], true)), doc);
+        assert_eq!(decoded(&utf32(doc, &[0xFF, 0xFE, 0, 0], false)), doc);
+        assert_eq!(decoded(&utf32(doc, &[], true)), doc);
+        assert_eq!(decoded(&utf32(doc, &[], false)), doc);
+        assert_eq!(decoded(&[&[0xEF, 0xBB, 0xBF][..], doc.as_bytes()].concat()), doc);
+        assert_eq!(decoded(&[0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF, b'1']), "Expecting value at 0");
+        assert_eq!(decoded(&utf16("{\"a\":\"\u{1F600}\"}", &[0xFF, 0xFE], false)), "{\"a\":\"\u{1F600}\"}");
+        assert_eq!(decoded(&[0xFF, 0xFE, b'{']), "bad body"); // truncated UTF-16
+        assert_eq!(decoded(b"{\"a\": \"\xff\"}"), "bad body");
+        assert_eq!(decoded(&[0, 0x7b]), "Expecting property name enclosed in double quotes at 1");
+        assert_eq!(decoded(&[0x7b, 0]), "Expecting property name enclosed in double quotes at 1");
+        assert_eq!(decoded(b"1"), "1");
+        // lone surrogates: `"\ud800"` escaped, as UTF-8 `ED A0 80`, and as a UTF-16 unit
+        assert_eq!(decoded(br#"{"a":"\ud800"}"#), "lone surrogate");
+        assert_eq!(decoded(b"{\"a\": \"\xed\xa0\x80\"}"), "lone surrogate");
+        assert_eq!(decoded(&[0xFF, 0xFE, b'"', 0, 0, 0xD8, b'"', 0]), "lone surrogate");
+        // a lone surrogate outside a string is still a syntax error at the right place
+        assert_eq!(decoded(&[0xFF, 0xFE, b'{', 0, b'"', 0, b'a', 0, b'"', 0, 0, 0xD8]), "Expecting ':' delimiter at 4");
+    }
+
+    #[test]
+    fn nesting_ends_where_cpython_ends() {
+        let nested = |n: usize| format!("{}{}", "[".repeat(n), "]".repeat(n));
+        assert!(matches!(decode_json(nested(2997).as_bytes()), Decoded::Json(_)));
+        assert_eq!(decoded(nested(2998).as_bytes()), "bad body");
     }
 
     #[test]

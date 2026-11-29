@@ -66,6 +66,51 @@ pub struct Settings {
     /// Is `/assets` mounted? The original mounts it only when `<frontend_dist>/assets` exists AT STARTUP; decided once
     /// here, like there.
     pub assets_mounted: bool,
+    /// `PORT` (default 8000, the port the Python image's uvicorn listens on).
+    pub port: u16,
+    /// `GARMIN_SIDECAR_URL`: an externally run Garmin sidecar; empty = this process starts and supervises its own.
+    pub sidecar_url: String,
+    /// `GARMIN_SIDECAR_SECRET`: the shared secret of the sidecar's HTTP interface (`X-Sidecar-Secret`).
+    pub sidecar_secret: String,
+    /// `RC_SIDECAR_PYTHON`: the Python executable that runs the sidecar (see [`sidecar_python`]).
+    pub sidecar_python: PathBuf,
+    /// `GARMIN_SIDECAR_SCRIPT`: the sidecar script (see [`sidecar_script`]).
+    pub sidecar_script: PathBuf,
+}
+
+/// The interpreter of the Garmin sidecar: `RC_SIDECAR_PYTHON`; else the virtualenv named by `RC_VENV` (a dev checkout:
+/// `Scripts/python.exe` or `bin/python`); else `python3` on the `PATH` (`python` on Windows, which has no `python3`).
+fn sidecar_python() -> PathBuf {
+    if let Some(python) = env("RC_SIDECAR_PYTHON").filter(|v| !v.is_empty()) {
+        return PathBuf::from(python);
+    }
+    if let Some(venv) = env("RC_VENV").filter(|v| !v.is_empty()).map(PathBuf::from) {
+        // a virtualenv keeps its interpreter in `Scripts` on Windows and in `bin` elsewhere
+        let python = if cfg!(windows) { venv.join("Scripts").join("python.exe") } else { venv.join("bin").join("python") };
+        if python.is_file() {
+            return python;
+        }
+    }
+    PathBuf::from(if cfg!(windows) { "python" } else { "python3" })
+}
+
+/// The sidecar script: `GARMIN_SIDECAR_SCRIPT`; else `<cwd>/rust/sidecar/garmin_sidecar.py` (a checkout) when it exists;
+/// else `/app/sidecar/garmin_sidecar.py` (the image) when it exists; else the checkout path (the error names it).
+fn sidecar_script() -> PathBuf {
+    if let Some(script) = env("GARMIN_SIDECAR_SCRIPT").filter(|v| !v.is_empty()) {
+        return std::path::absolute(&script).unwrap_or_else(|_| PathBuf::from(script));
+    }
+    let checkout = default_dir("", &["rust", "sidecar", "garmin_sidecar.py"]);
+    let image = PathBuf::from("/app/sidecar/garmin_sidecar.py");
+    if !checkout.is_file() && image.is_file() { image } else { checkout }
+}
+
+/// `PORT`: a decimal port; garbage is an error (the old front door silently used its own default).
+fn parse_port(raw: Option<String>) -> Result<u16, String> {
+    match raw.map(|v| v.trim().to_string()).filter(|v| !v.is_empty()) {
+        None => Ok(8000),
+        Some(v) => v.parse().map_err(|_| format!("PORT must be a number between 0 and 65535, got {v:?}")),
+    }
 }
 
 fn default_dir(env_name: &str, default_tail: &[&str]) -> PathBuf {
@@ -153,7 +198,18 @@ impl Settings {
             cf_access_aud: env("CF_ACCESS_AUD").unwrap_or_default(),
             encryption_key: env("ENCRYPTION_KEY").unwrap_or_default(),
             cf_jwks_url_override: env("RC_CF_JWKS_URL").unwrap_or_default(),
+            // An unusable PORT is reported by `main` (`port_error`); the field then holds the default.
+            port: parse_port(env("PORT")).unwrap_or(8000),
+            sidecar_url: env("GARMIN_SIDECAR_URL").unwrap_or_default().trim_end_matches('/').to_string(),
+            sidecar_secret: env("GARMIN_SIDECAR_SECRET").unwrap_or_default(),
+            sidecar_python: sidecar_python(),
+            sidecar_script: sidecar_script(),
         }
+    }
+
+    /// `Err(text)` when `PORT` is set to something that is not a port.
+    pub fn port_error() -> Result<(), String> {
+        parse_port(env("PORT")).map(|_| ())
     }
 }
 
@@ -166,6 +222,15 @@ mod tests {
         assert_eq!(parse_bool("True"), Some(true));
         assert_eq!(parse_bool(" off "), Some(false));
         assert_eq!(parse_bool("maybe"), None);
+    }
+
+    #[test]
+    fn the_port_defaults_to_the_python_images_8000() {
+        assert_eq!(parse_port(None), Ok(8000));
+        assert_eq!(parse_port(Some(" ".into())), Ok(8000));
+        assert_eq!(parse_port(Some("9001".into())), Ok(9001));
+        assert!(parse_port(Some("http".into())).is_err());
+        assert!(parse_port(Some("70000".into())).is_err());
     }
 
     #[test]
