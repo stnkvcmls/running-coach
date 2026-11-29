@@ -31,6 +31,7 @@ aes = "0.8"
 cbc = { version = "0.1", features = ["alloc"] }
 hmac = "0.12"
 sha2 = "0.10"
+md-5 = "0.10"
 base64 = "0.22"
 getrandom = "0.3"
 p256 = { version = "0.13", default-features = false, features = ["ecdh", "ecdsa", "pkcs8", "std"] }

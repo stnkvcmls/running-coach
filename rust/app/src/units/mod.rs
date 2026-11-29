@@ -5,7 +5,6 @@
 
 use axum::Router;
 
-use crate::original;
 use crate::routes;
 use crate::state::AppState;
 
@@ -15,7 +14,9 @@ pub fn router(state: &AppState) -> Router<AppState> {
     // fallback is added after it).
     routes::router()
         .layer(axum::middleware::from_fn_with_state(state.clone(), crate::auth::json_body_before_auth))
-        .fallback(original::proxy)
+        // What no ported route took: the static mounts, `/sw.js`, the SPA catch-all, the generated docs and the
+        // original's 404 / 405 answers (routes/statics.rs); the API routes Rust has not ported go to the original.
+        .fallback(routes::statics::fallback)
         // Outermost, fallback included: HEAD is answered like FastAPI answers it (routes/head.rs).
-        .layer(axum::middleware::from_fn(routes::head::head_like_fastapi))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), routes::head::head_like_fastapi))
 }

@@ -78,7 +78,7 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
    too, because the SPA catch-all is an APIRoute). Handled once for all groups by `routes/head.rs` over the generated
    route table `head_table.rs` (`rust/tools/gen_route_table.py`: regenerate when the original gains a route); proof
    `requests/head.txt` with `compare_routes.py --headers allow,content-length`. The docs routes and the `/static`,
-   `/assets` mounts answer HEAD in Starlette, so those requests are proxied.
+   `/assets` mounts answer HEAD in Starlette: since trap 23 Rust serves those (GET and HEAD) itself.
 10. **Timestamps from "now"**: the two servers' pinned clocks tick from different start moments, so output derived from
     `utcnow()` can never byte-match. `compare_routes.py --mask-now` masks timestamps within an hour of the pin;
     `rust/tools/trends_inject_check.py` masks only the window fields of `/performance-curve` and also injects synthetic
@@ -99,3 +99,26 @@ Anything that calls an AI provider (chat POST, analyze, plan generate/adapt/real
 20. **Background jobs (ADR-012, ADR-013)**: ADR-013 moved the sync / review / plan jobs, `seed_bootstrap_user`, the startup backfill and Web Push sending to Rust too (`RC_ORIGINAL_SCHEDULER=1` gives all of them back to Python; `rust/tools/compare_scheduler.py` is the proof). the AI job worker is a tokio task in the Rust process (`scheduler.rs`, `coach/jobs.rs`), the Python child is started with `RC_PYTHON_JOBS=0`. `RC_ORIGINAL_JOBS=1` gives the worker back to Python. A route that only enqueues (`POST /activities/{id}/analyze`) is ported like any other (`enqueue_job`); the job itself runs 30 s later at the earliest, in whichever process owns the worker. `rust/tools/compare_jobs.py` proves the worker side (ai_jobs / insights tables, state timeline, stub log; see its docstring and `rust/tools/requests/jobs-*.txt`).
 21. **The original's job worker is nondeterministic under concurrency; compare accordingly.** (a) A prompt lists the last three insights ("Recent Insights"), so two jobs running at once see different lists depending on which finished first (also between two runs of Python alone), and insight ids follow the same race: compare serial jobs byte for byte, concurrent batches with `compare_jobs.py --mask-recent-insights` and without ids. (b) Several jobs on a cold database extend `daily_load_series` / the threshold cache at once and collide on a UNIQUE constraint in the ORIGINAL (the job fails and is retried): warm the caches first (`GET /api/v1/today` plus one analysis). (c) A job of the original holds an open write transaction (its uncommitted insight DELETE) across the whole model call unless the context build committed meanwhile (cold caches do, warm ones do not): every other writer, jobs AND API requests such as `POST /analyze`, then fails after 5 s with "database is locked" (HTTP 500), and a job whose outcome cannot be written stays `running` until the reaper. The Rust worker never holds a lock across a call, so those failures do not happen there; scenarios must not depend on them (`jobs-slowfail.txt` runs ONE slow failing job per server, `jobs-slow.txt` starts cold).
 22. **sqlx and SQLite write locks**: a transaction that READS first and then writes fails at once with SQLITE_BUSY_SNAPSHOT when another writer committed in between (the busy timeout does not apply). Open such transactions with `pool.begin_with("BEGIN IMMEDIATE")` (see `finish_claimed_job`, `reap_stuck_jobs`).
+23. **Static files, the SPA, `/sw.js` and the docs are Rust now** (`routes/statics.rs`, the router's FALLBACK; ADR-014). The
+    fallback replays Starlette's router over the route table (`head::walk`, decoded path, regexes with their newline
+    quirks): docs routes, `/static` and `/assets` mounts, `/sw.js`, the catch-all; a path the table gives to an API route
+    that Rust has not ported still goes to the original. Things the original does that a new reader would not guess:
+    `/static` (no slash), `/docs/`, `/docs/x`, `/api` are SPA routes (only `api/`, `static/`, `assets/` PREFIXES 404, with
+    `{"detail":"Not found"}`; the mounts answer `{"detail":"Not Found"}`, capital F, JSON, not plain text); the 304
+    handling exists for the MOUNTS only (`sw.js` and `index.html` are plain `FileResponse`s: validators are ignored,
+    ranges are honoured); `/static/a/../sw.js` and `/static/../static/sw.js` ARE served (`..` is normalised lexically, only
+    an escape is a 404); `%00` in a file path is a 500 (`ValueError` in `realpath`), a newline at the end of a mount path
+    a 404; HEAD on `/sw.js` and `/` is a 405 (APIRoute), on the docs and the mounts it is served. The `Allow` of a
+    405 on a plain `Route` joins a Python set (`HEAD, GET` or `GET, HEAD`): compared as a set. A multi-range request
+    gets the Starlette 0.41.3 + uvicorn answer, which is BROKEN (declared `content-length` is one byte short, uvicorn
+    cuts the last chunk and the connection): reproduced on purpose (`files.rs` module doc), the client sees
+    `IncompleteRead` either way. Proof: `requests/static.txt` (GENERATED by `gen_static_requests.py` from the real file
+    names, 956 requests) through `compare_routes.py --mask-multipart --headers
+    content-length,last-modified,etag,accept-ranges,cache-control,service-worker-allowed,content-range,location,allow`
+    (`{etag:/path}` / `{last-modified:/path}` in a `HEADER` line stand for the header of that path; the original runs
+    with the Linux path rules and the builtin mime table, `tools/linux_static.py`). Mime types are a fixed table (the
+    CPython builtin one: Docker's slim image has no `/etc/mime.types`): `.js` is `text/javascript`, `.woff2` and `.map`
+    `text/plain`. The OpenAPI document and the docs HTML are SNAPSHOTS (`routes/docs/`, `rust/tools/gen_openapi.py`):
+    regenerate after any endpoint or model change; `cargo test` and `tests/test_rust_docs_snapshot.py` fail when stale.
+    Settings `STATIC_DIR` / `FRONTEND_DIST` (default `<cwd>/static`, `<cwd>/frontend/dist`); `/assets` is mounted only
+    when `<FRONTEND_DIST>/assets` exists at startup. Kill switch `RC_ORIGINAL_STATICS=1`.

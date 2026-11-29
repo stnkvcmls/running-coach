@@ -65,10 +65,20 @@ from freezegun import freeze_time  # noqa: E402  (dev-only; lives in .venv2, not
 PINNED_NOW = os.environ.get("RC_FAKE_NOW", "2026-06-23 18:30:00")
 with freeze_time(PINNED_NOW, tick=True, ignore=["uvicorn", "asyncio", "anyio", "watchfiles"]):
     _target = "app.main:app"
-    if _fake_garmin:  # import under the frozen clock (see above), then add the test-only /__rc/garmin/call route
-        import original_hooks  # noqa: E402
+    # The Rust file server reproduces the Docker image (Linux): on Windows the original's static files are made to
+    # answer like there (rust/tools/linux_static.py), so `compare_routes.py requests/static.txt` can prove the port.
+    sys.path.insert(0, str(ROOT / "rust" / "tools"))
+    import linux_static  # noqa: E402
+
+    linux_static.use_builtin_mime_types()
+    if _fake_garmin or os.name == "nt":  # import under the frozen clock (see above)
         from app.main import app as _app  # noqa: E402
 
-        original_hooks.install_routes(_app)
+        if _fake_garmin:  # add the test-only /__rc/garmin/call route
+            import original_hooks  # noqa: E402
+
+            original_hooks.install_routes(_app)
+        if os.name == "nt":
+            linux_static.use_linux_paths(_app)
         _target = _app
     uvicorn.run(_target, host="127.0.0.1", port=int(os.environ.get("PORT", "8000")), log_level="warning")
