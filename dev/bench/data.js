@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795946758817,
+  "lastUpdate": 1795963053246,
   "repoUrl": "https://github.com/stnkvcmls/running-coach",
   "entries": {
     "API Endpoint Benchmarks": [
@@ -21211,6 +21211,268 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.0002355767697127134",
             "extra": "mean: 2.9565505000022085 msec\nrounds: 8"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "stnkvcmls@gmail.com",
+            "name": "stnkvcmls",
+            "username": "stnkvcmls"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "908e4ed97be73115010fc9d8388ca29091b05b93",
+          "message": "Merge pull request #159 from stnkvcmls/fix/gemini-v1beta-rust-publish\n\nGemini v1beta default; publish the Rust image as :latest",
+          "timestamp": "2026-11-29T15:36:33+01:00",
+          "tree_id": "2a1097bfb71e7789da1cd7650b432289b6481c30",
+          "url": "https://github.com/stnkvcmls/running-coach/commit/908e4ed97be73115010fc9d8388ca29091b05b93"
+        },
+        "date": 1795963052456,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "perf/test_perf_endpoints.py::test_me",
+            "value": 527.6970676737466,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00018476482614008266",
+            "extra": "mean: 1.8950266379313272 msec\nrounds: 58"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_today",
+            "value": 31.058219056082166,
+            "unit": "iter/sec",
+            "range": "stddev: 0.05038536940008286",
+            "extra": "mean: 32.197596333334154 msec\nrounds: 6"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_training_load",
+            "value": 77.41734229517276,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00044277275233624893",
+            "extra": "mean: 12.91700244871818 msec\nrounds: 78"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_wellness_trends",
+            "value": 119.34012630225548,
+            "unit": "iter/sec",
+            "range": "stddev: 0.011421441181496307",
+            "extra": "mean: 8.379411275862713 msec\nrounds: 116"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_activities_list",
+            "value": 76.32225138604832,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0004044973023646479",
+            "extra": "mean: 13.102338857142252 msec\nrounds: 63"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_activity_detail",
+            "value": 174.82025418513177,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0004366510742826641",
+            "extra": "mean: 5.720161000000701 msec\nrounds: 5"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_daily_summaries_list",
+            "value": 189.0437072832006,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00046691411858840924",
+            "extra": "mean: 5.289782000000299 msec\nrounds: 143"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_daily_summary_detail",
+            "value": 196.8563970866828,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00044397869378662503",
+            "extra": "mean: 5.079845078946888 msec\nrounds: 114"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_calendar_month",
+            "value": 137.08193734800014,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0006858533752488356",
+            "extra": "mean: 7.294907114285753 msec\nrounds: 105"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_calendar_week",
+            "value": 182.12602447026634,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00047424722534227106",
+            "extra": "mean: 5.490703500000126 msec\nrounds: 144"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_calendar_event_detail",
+            "value": 399.4834066551495,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002469758463430561",
+            "extra": "mean: 2.5032328836207234 msec\nrounds: 232"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_insights",
+            "value": 189.17011465348838,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0004132518818204363",
+            "extra": "mean: 5.286247258620877 msec\nrounds: 174"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_settings",
+            "value": 351.7298787053602,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00024842895506506433",
+            "extra": "mean: 2.843090850515113 msec\nrounds: 194"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_get_ai_config",
+            "value": 414.87138798186544,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00023357893900845987",
+            "extra": "mean: 2.410385553133665 msec\nrounds: 367"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_get_athlete_profile",
+            "value": 444.39339723451576,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00018757506590090975",
+            "extra": "mean: 2.2502584561855654 msec\nrounds: 388"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_get_zones",
+            "value": 375.3265829424212,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000190473258702385",
+            "extra": "mean: 2.664346319837968 msec\nrounds: 247"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_threshold_estimate",
+            "value": 108.71934052823956,
+            "unit": "iter/sec",
+            "range": "stddev: 0.003300657159324344",
+            "extra": "mean: 9.197995454546128 msec\nrounds: 22"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_performance_curve",
+            "value": 246.66892014843052,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002949415686372527",
+            "extra": "mean: 4.054017017621272 msec\nrounds: 227"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_intensity_trends",
+            "value": 240.63164770959006,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00041755426412428917",
+            "extra": "mean: 4.155729346153441 msec\nrounds: 182"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_get_training_plan",
+            "value": 23.077914228959116,
+            "unit": "iter/sec",
+            "range": "stddev: 0.03536538278228646",
+            "extra": "mean: 43.33147224999904 msec\nrounds: 24"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_get_realignment_status",
+            "value": 29.74616958202452,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0009315200261527957",
+            "extra": "mean: 33.617773785714434 msec\nrounds: 28"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_export_activities_csv",
+            "value": 11.862158186944518,
+            "unit": "iter/sec",
+            "range": "stddev: 0.001188748171911367",
+            "extra": "mean: 84.30169150000033 msec\nrounds: 12"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_export_activities_json",
+            "value": 22.368956592530996,
+            "unit": "iter/sec",
+            "range": "stddev: 0.02665457182598385",
+            "extra": "mean: 44.70481203999924 msec\nrounds: 25"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_export_insights_csv",
+            "value": 53.14457969028165,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0006549859664078541",
+            "extra": "mean: 18.81659438888866 msec\nrounds: 54"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_export_insights_json",
+            "value": 144.29814772756308,
+            "unit": "iter/sec",
+            "range": "stddev: 0.011048820232669497",
+            "extra": "mean: 6.930095886525265 msec\nrounds: 141"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_set_ai_config",
+            "value": 365.85101723340716,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002417820516348428",
+            "extra": "mean: 2.7333530669453237 msec\nrounds: 239"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_set_athlete_profile",
+            "value": 343.8153558902056,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00027157246116382954",
+            "extra": "mean: 2.908537919752896 msec\nrounds: 162"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_update_zones",
+            "value": 282.19620982884607,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000288812952232809",
+            "extra": "mean: 3.5436337029703795 msec\nrounds: 202"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_apply_threshold_estimate",
+            "value": 120.48531043627722,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00039945887704930053",
+            "extra": "mean: 8.299766970587541 msec\nrounds: 102"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_generate_training_plan",
+            "value": 257.71040842426106,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0004284340330620414",
+            "extra": "mean: 3.8803244545471736 msec\nrounds: 11"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_trigger_realignment_dismiss",
+            "value": 418.42187301670157,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00018856843097555986",
+            "extra": "mean: 2.3899324210521957 msec\nrounds: 247"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_trigger_analysis",
+            "value": 157.7281350194496,
+            "unit": "iter/sec",
+            "range": "stddev: 0.008233189050657076",
+            "extra": "mean: 6.340022976095476 msec\nrounds: 251"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_set_rpe",
+            "value": 319.5518920125835,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002844505657887097",
+            "extra": "mean: 3.1293821911109867 msec\nrounds: 225"
+          },
+          {
+            "name": "perf/test_perf_endpoints.py::test_trigger_sync",
+            "value": 362.95498494366495,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00026344251063791744",
+            "extra": "mean: 2.7551625999990392 msec\nrounds: 5"
           }
         ]
       }
