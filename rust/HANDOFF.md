@@ -58,3 +58,9 @@ Verified on the final tree: 451 unit tests, clippy `-D warnings` clean, replay 1
 - The eight `rust/*-rs` PyO3 crates are gated and proven but unused by `rust/app`; keep, publish or delete. The binary is still named
   `run_original` (harness paths); rename when convenient.
 - Open a PR (the branch is large: split by commit range or review per group). Delete `.claude/` worktree leftovers if any appear.
+
+**Found in production (2026-11-29):** Gemini chat failed with `400 ... Function calling is not enabled for api version v1`.
+The port had copied the SDK in `.venv2` (google-genai 3.6.1, default `v1`), but the real API only accepts tools on `v1beta`
+(`requirements.txt` has `google-genai>=1.0.0`, so the Python image's default depended on the build date). `gemini_url` now
+defaults to `v1beta`; `GOOGLE_GENAI_API_VERSION` still overrides. `compare_routes.py` pins the same value on both sides.
+Lesson: a stub cannot tell you which API version the real service accepts.
