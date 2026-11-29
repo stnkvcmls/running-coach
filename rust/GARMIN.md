@@ -234,7 +234,6 @@ Remains / not covered:
 * (done) `GET /activities/{id}` on-demand GPS re-fetch (`routers/activities.py:98`, bootstrap client) is
   `routes/activities/detail.rs::refetch_route`; proof `requests/garmin_gps.txt` x scenarios `gps`, `auth_fail`,
   `login_conn`, `--no-user` (in `compare_garmin_all.sh`).
-* Scheduler/startup wiring (calling `seed_bootstrap_user`, scheduled loops, `_run_backfill`) belongs to the jobs port.
 * Scheduler/startup wiring (`seed_bootstrap_user`, scheduled loops, `_run_backfill`) is `scheduler/jobs.rs` (ADR-013, proof `compare_scheduler.py`).
 * Web Push: ported (ADR-013); `account::notify` carries title, body and url, and an exception from it propagates like the original.
 * Request bodies that are not plainly valid (and non-integer path ids) are delegated to the original (its 422 text).
