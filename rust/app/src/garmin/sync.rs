@@ -270,10 +270,20 @@ async fn sync_activities_inner(state: &AppState, client: &GarminClient<'_>, uid:
         if let Some(activity) = store_activity(state, &summary, &details, false, uid, client).await? {
             out.push(activity.clone());
             // Personal-record detection failures never stop the sync (`logger.exception`).
-            match detect_new_records(state, uid, &activity).await {
-                Ok(n) if n > 0 => account::notify(state, uid, "personal_record", "New personal record!"),
-                Ok(_) => {}
-                Err(e) => log(&format!("Personal-record detection failed for activity {}: {}", activity.id, e.text())),
+            // The whole block is Python's `try/except Exception` around detection AND the push: a failing push is logged
+            // here too and does not stop the sync.
+            let pushed = async {
+                if detect_new_records(state, uid, &activity).await? == 0 {
+                    return Ok(());
+                }
+                let lines = crate::coach::context::activity_record_lines(&state.db, activity.id, uid)
+                    .await
+                    .map_err(|e| Fault::from(e.into_sqlx()))?;
+                let title = if lines.len() == 1 { "New personal record!".to_string() } else { format!("{} new personal records!", lines.len()) };
+                account::notify(state, uid, "personal_record", &title, &lines.join("; "), Some(&format!("/activities/{}", activity.id))).await.map(|_| ())
+            };
+            if let Err(e) = pushed.await {
+                log(&format!("Personal-record detection failed for activity {}: {}", activity.id, e.text()));
             }
         }
     }
@@ -950,7 +960,7 @@ pub async fn auto_analyze_new_activities(state: &AppState, user_id: i64, new_act
 /// `run_activity_sync_for_user` (main.py:246).
 pub async fn run_activity_sync_for_user(state: &AppState, user_id: i64, include_calendar: bool) -> Res<()> {
     let Some(user) = account::load_user(state, user_id).await? else { return Ok(()) };
-    if !account::authenticate_or_flag(state, &user).await {
+    if !account::authenticate_or_flag(state, &user).await? {
         return Ok(());
     }
     let new_activities = match sync_activities(state, Some(&user)).await {
@@ -981,7 +991,7 @@ pub async fn run_activity_sync_for_user(state: &AppState, user_id: i64, include_
 /// `run_daily_sync_for_user` (main.py:283): profile, calendar, then the rolling window of daily summaries.
 pub async fn run_daily_sync_for_user(state: &AppState, user_id: i64) -> Res<()> {
     let Some(user) = account::load_user(state, user_id).await? else { return Ok(()) };
-    if !account::authenticate_or_flag(state, &user).await {
+    if !account::authenticate_or_flag(state, &user).await? {
         return Ok(());
     }
     match sync_athlete_profile(state, Some(&user)).await {

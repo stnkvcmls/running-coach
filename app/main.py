@@ -43,6 +43,11 @@ _job_executor = concurrent.futures.ThreadPoolExecutor(
 # its own (rust/DECISIONS.md ADR-012). Unset, or anything else, keeps it here, as before.
 _PYTHON_JOBS = os.environ.get("RC_PYTHON_JOBS", "1").strip().lower() not in ("0", "false", "no", "off")
 
+# RC_PYTHON_SCHEDULER=0 hands everything else lifespan() starts besides the AI job worker to the Rust front door: the
+# activity / calendar / daily sync, weekly review and plan generation jobs, seed_bootstrap_user() and the startup
+# backfill thread (rust/DECISIONS.md ADR-013). Unset, or anything else, keeps them here, as before.
+_PYTHON_SCHEDULER = os.environ.get("RC_PYTHON_SCHEDULER", "1").strip().lower() not in ("0", "false", "no", "off")
+
 _LOOPBACK_HOSTS: frozenset[str] = frozenset({"127.0.0.1", "::1", "localhost"})
 
 
@@ -682,7 +687,8 @@ async def lifespan(app: FastAPI):
     # into the per-user layout ({garmin_token_dir}/{user_id}/). Idempotent.
     from app.garmin_sync import seed_bootstrap_user
     try:
-        seed_bootstrap_user()
+        if _PYTHON_SCHEDULER:
+            seed_bootstrap_user()
     except Exception:
         logger.exception("Bootstrap user seeding failed")
     logger.info("Database initialized")
@@ -698,50 +704,51 @@ async def lifespan(app: FastAPI):
 
     tz = pytz.timezone(settings.timezone)
 
-    # Schedule activity sync every N minutes
-    scheduler.add_job(
-        _scheduled_activity_sync,
-        IntervalTrigger(minutes=settings.activity_poll_minutes),
-        id="activity_sync",
-        name="Activity Sync",
-        replace_existing=True,
-    )
+    if _PYTHON_SCHEDULER:
+        # Schedule activity sync every N minutes
+        scheduler.add_job(
+            _scheduled_activity_sync,
+            IntervalTrigger(minutes=settings.activity_poll_minutes),
+            id="activity_sync",
+            name="Activity Sync",
+            replace_existing=True,
+        )
 
-    # Schedule calendar sync every N hours (races + scheduled workouts)
-    scheduler.add_job(
-        _scheduled_calendar_sync,
-        IntervalTrigger(hours=settings.calendar_sync_hours),
-        id="calendar_sync",
-        name="Calendar Sync",
-        replace_existing=True,
-    )
+        # Schedule calendar sync every N hours (races + scheduled workouts)
+        scheduler.add_job(
+            _scheduled_calendar_sync,
+            IntervalTrigger(hours=settings.calendar_sync_hours),
+            id="calendar_sync",
+            name="Calendar Sync",
+            replace_existing=True,
+        )
 
-    # Schedule daily summary sync at configured hour
-    scheduler.add_job(
-        _scheduled_daily_sync,
-        CronTrigger(hour=settings.daily_sync_hour, minute=0, timezone=tz),
-        id="daily_sync",
-        name="Daily Summary Sync",
-        replace_existing=True,
-    )
+        # Schedule daily summary sync at configured hour
+        scheduler.add_job(
+            _scheduled_daily_sync,
+            CronTrigger(hour=settings.daily_sync_hour, minute=0, timezone=tz),
+            id="daily_sync",
+            name="Daily Summary Sync",
+            replace_existing=True,
+        )
 
-    # Schedule weekly review on Sundays at 8am
-    scheduler.add_job(
-        _scheduled_weekly_review,
-        CronTrigger(day_of_week="sun", hour=8, minute=0, timezone=tz),
-        id="weekly_review",
-        name="Weekly Review",
-        replace_existing=True,
-    )
+        # Schedule weekly review on Sundays at 8am
+        scheduler.add_job(
+            _scheduled_weekly_review,
+            CronTrigger(day_of_week="sun", hour=8, minute=0, timezone=tz),
+            id="weekly_review",
+            name="Weekly Review",
+            replace_existing=True,
+        )
 
-    # Regenerate training plan on Sundays at 9am (after weekly review)
-    scheduler.add_job(
-        _scheduled_plan_generation,
-        CronTrigger(day_of_week="sun", hour=9, minute=0, timezone=tz),
-        id="plan_generation",
-        name="Training Plan Generation",
-        replace_existing=True,
-    )
+        # Regenerate training plan on Sundays at 9am (after weekly review)
+        scheduler.add_job(
+            _scheduled_plan_generation,
+            CronTrigger(day_of_week="sun", hour=9, minute=0, timezone=tz),
+            id="plan_generation",
+            name="Training Plan Generation",
+            replace_existing=True,
+        )
 
     if _PYTHON_JOBS:
         # Poll the AI job ledger every 30 seconds and execute pending jobs
@@ -777,8 +784,13 @@ async def lifespan(app: FastAPI):
         settings.timezone,
     )
 
+    logger.info(
+        "Scheduler jobs and startup backfill: %s",
+        "Python" if _PYTHON_SCHEDULER else "skipped (RC_PYTHON_SCHEDULER=0, the Rust front door runs them)",
+    )
+
     # Run backfill in background thread to not block startup
-    if settings.garmin_email and settings.garmin_password:
+    if _PYTHON_SCHEDULER and settings.garmin_email and settings.garmin_password:
         backfill_thread = threading.Thread(target=_run_backfill, daemon=True)
         backfill_thread.start()
 

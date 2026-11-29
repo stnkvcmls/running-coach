@@ -19,8 +19,10 @@ os.environ.update({
     # from the caller's environment.
     "AUTH_ENABLED": os.environ.get("RC_AUTH_ENABLED", "false"),
     "BIND_HOST": "127.0.0.1",
-    "GARMIN_EMAIL": "", "GARMIN_PASSWORD": "",
-    "TIMEZONE": "UTC",
+    # RC_GARMIN_EMAIL / RC_GARMIN_PASSWORD / RC_TIMEZONE (rust/tools/compare_scheduler.py): the bootstrap account of the startup backfill
+    # and the cron zone; empty / UTC for every other tool.
+    "GARMIN_EMAIL": os.environ.get("RC_GARMIN_EMAIL", ""), "GARMIN_PASSWORD": os.environ.get("RC_GARMIN_PASSWORD", ""),
+    "TIMEZONE": os.environ.get("RC_TIMEZONE", "UTC"),
 })
 # Provider keys stay empty so nothing can reach a real account (ADR-007), unless the caller points the
 # SDKs at a local stub (rust/tools/ai_stub.py) and says so with RC_AI_STUB=1 (compare_routes --stubs).

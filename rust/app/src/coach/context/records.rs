@@ -102,16 +102,13 @@ fn format_record_line(r: &Rec) -> R<String> {
     Ok(line)
 }
 
-/// `format_activity_pr_context` (records.py:447): `""` when the activity set no record.
-pub async fn format_activity_pr_context(db: &SqlitePool, activity_id: i64, user_id: i64) -> R<String> {
+/// `format_record_line` of every record an activity set, in insertion order (also what the personal-record push says).
+pub async fn activity_record_lines(db: &SqlitePool, activity_id: i64, user_id: i64) -> R<Vec<String>> {
     let rows = sqlx::query("SELECT * FROM personal_records WHERE user_id = ? AND activity_id = ? ORDER BY id")
         .bind(user_id)
         .bind(activity_id)
         .fetch_all(db)
         .await?;
-    if rows.is_empty() {
-        return Ok(String::new());
-    }
     let mut lines = Vec::with_capacity(rows.len());
     for r in &rows {
         let rec = Rec {
@@ -122,8 +119,18 @@ pub async fn format_activity_pr_context(db: &SqlitePool, activity_id: i64, user_
             value: f(r, "value")?,
             previous_value: f(r, "previous_value")?,
         };
-        lines.push(format!("- {}", format_record_line(&rec)?));
+        lines.push(format_record_line(&rec)?);
     }
+    Ok(lines)
+}
+
+/// `format_activity_pr_context` (records.py:447): `""` when the activity set no record.
+pub async fn format_activity_pr_context(db: &SqlitePool, activity_id: i64, user_id: i64) -> R<String> {
+    let lines = activity_record_lines(db, activity_id, user_id).await?;
+    if lines.is_empty() {
+        return Ok(String::new());
+    }
+    let lines: Vec<String> = lines.iter().map(|l| format!("- {l}")).collect();
     Ok(format!(
         "**Personal Records set in this activity \u{2014} clear fitness signal:**\n{}",
         lines.join("\n")

@@ -48,11 +48,6 @@ fn vapid_configured(state: &AppState) -> bool {
     !state.settings.vapid_public_key.is_empty() && !state.settings.vapid_private_key.is_empty()
 }
 
-/// Web Push is not ported: with it configured the syncs (which push) stay with the original.
-pub fn sync_delegated(state: &AppState) -> bool {
-    vapid_configured(state)
-}
-
 async fn current(state: &AppState, user: &CurrentUser) -> Result<GUser, ApiError> {
     account::load_user(state, user.id).await?.ok_or_else(|| ApiError::Internal("current user vanished".into()))
 }
@@ -390,7 +385,7 @@ async fn hook_call(state: &AppState, name: &str, kw: &Value) -> Result<Value, Fa
         }
         "authenticate_or_flag" => {
             let u = user.ok_or_else(|| Fault::py("AttributeError", "'NoneType' object has no attribute 'id'"))?;
-            json!({"authenticated": account::authenticate_or_flag(state, &u).await})
+            json!({"authenticated": account::authenticate_or_flag(state, &u).await?})
         }
         "canary" => canary_json(),
         "cooldown" => json!({"in_cooldown": cooldown::in_cooldown(uid.unwrap_or(0)), "step": cooldown::step(uid.unwrap_or(0))}),

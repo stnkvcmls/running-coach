@@ -20,11 +20,18 @@ pub struct Settings {
     pub garmin_token_dir: String,
     /// `DAILY_SYNC_WINDOW_DAYS`: days (today and the previous ones) the daily sync refreshes.
     pub daily_sync_window_days: i64,
+    /// `ACTIVITY_POLL_MINUTES` (5): the activity-sync interval. `CALENDAR_SYNC_HOURS` (6): the calendar-sync interval.
+    /// `DAILY_SYNC_HOUR` (7): the hour of the daily-sync cron in `TIMEZONE`.
+    pub activity_poll_minutes: i64,
+    pub calendar_sync_hours: i64,
+    pub daily_sync_hour: i64,
     /// `AUTO_ANALYZE_ACTIVITIES`: enqueue AI analysis for newly synced recent runs.
     pub auto_analyze_activities: bool,
     /// `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`: Web Push is configured when both are set (Rust cannot push yet).
     pub vapid_public_key: String,
     pub vapid_private_key: String,
+    /// `VAPID_SUBJECT`: the `sub` claim of the VAPID JWT (`app/config.py`).
+    pub vapid_subject: String,
     pub timezone: String,
     pub anthropic_api_key: String,
     pub gemini_api_key: String,
@@ -94,9 +101,13 @@ impl Settings {
             garmin_password: env("GARMIN_PASSWORD").unwrap_or_default(),
             garmin_token_dir: env("GARMIN_TOKEN_DIR").unwrap_or_else(|| "/data/garmin_tokens".to_string()),
             daily_sync_window_days: env("DAILY_SYNC_WINDOW_DAYS").and_then(|v| v.trim().parse().ok()).unwrap_or(3),
+            activity_poll_minutes: env("ACTIVITY_POLL_MINUTES").and_then(|v| v.trim().parse().ok()).unwrap_or(5),
+            calendar_sync_hours: env("CALENDAR_SYNC_HOURS").and_then(|v| v.trim().parse().ok()).unwrap_or(6),
+            daily_sync_hour: env("DAILY_SYNC_HOUR").and_then(|v| v.trim().parse().ok()).unwrap_or(7),
             auto_analyze_activities: env("AUTO_ANALYZE_ACTIVITIES").and_then(|v| parse_bool(&v)).unwrap_or(true),
             vapid_public_key: env("VAPID_PUBLIC_KEY").unwrap_or_default(),
             vapid_private_key: env("VAPID_PRIVATE_KEY").unwrap_or_default(),
+            vapid_subject: env("VAPID_SUBJECT").unwrap_or_else(|| "mailto:admin@example.com".to_string()),
             timezone: env("TIMEZONE").unwrap_or_else(|| "UTC".to_string()),
             anthropic_api_key: env("ANTHROPIC_API_KEY").unwrap_or_default(),
             gemini_api_key: env("GEMINI_API_KEY").unwrap_or_default(),
