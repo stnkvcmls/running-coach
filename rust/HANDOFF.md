@@ -42,3 +42,19 @@ are still in the tree (owner's decision); the binary's name.
 Older phases of this file (checkpoint 3, 2026-11-28) said 9.2% of the cases still fell back to the Python original and listed
 AI, Garmin, jobs, auth, the scheduler and web push as "still Python"; all of that was ported before the lift (MAP.md).
 Decisions: rust/DECISIONS.md (ADR-001..016). Plan: tasks/todo.md (bottom).
+
+**Status at the end of the session (2026-11-29):** everything above is merged on `feat/rust-rewrite` (nothing pushed, no PR).
+Verified on the final tree: 451 unit tests, clippy `-D warnings` clean, replay 120/120 on the pure binary, every
+`compare_*` harness 0 differences against the Python original except the documented `known_after_lift.py` cases,
+`compare_schema.py` 73/73, `rust/BENCH.md` (3.4x geometric-mean latency, ~11x burst throughput, 75 MB vs 202 MB resident).
+
+**Not done / owner decisions**
+- `rust/Dockerfile`, `rust/docker-compose.rust.yml`, `rust/cutover.sh` and `.github/workflows/rust.yml` are written but were
+  never run (no Docker or Actions on the dev machine). Build the image first; try `cutover.sh` (dry run by default) on a copy of `./data`.
+- Real Garmin account: never contacted; everything was proven against the fake (`rust/tools/garmin_fake/`). Do a real-login smoke test with
+  the owner's account before cutover. Real Web Push services (FCM, autopush) likewise untested.
+- Two Garmin findings left as in the original, owner to decide: real data-call 429s never reach the cooldown (garminconnect 0.3.2
+  raises a connection error), and `RWD_RUN`/`RWD_WALK` split types are not matched, so run time may never be stored.
+- The eight `rust/*-rs` PyO3 crates are gated and proven but unused by `rust/app`; keep, publish or delete. The binary is still named
+  `run_original` (harness paths); rename when convenient.
+- Open a PR (the branch is large: split by commit range or review per group). Delete `.claude/` worktree leftovers if any appear.

@@ -486,14 +486,14 @@ auth header) between Python and Rust. Same prompt bytes + same answers = same be
 ## Phase 3 plan (lift) — 2026-11-29
 Done and merged: A-H (tooling, AI core, context, chat, jobs, plans, auth, Garmin sidecar, threshold/GPS, validation merge,
 HEAD parity, scheduler + web push). Replay 120/120, fallback 2.5% (3/120).
-- [ ] J. Static/SPA/sw.js/docs served by Rust (agent port/static)
-- [ ] K. Startup in Rust: migrations (21 alembic revisions), seeds, security guard, engine pragmas (agent port/startup)
+- [x] J. Static/SPA/sw.js/docs served by Rust (agent port/static)
+- [x] K. Startup in Rust: migrations (21 alembic revisions), seeds, security guard, engine pragmas (agent port/startup)
 - [x] L. Lift (branch port/lift, ADR-016, review at the bottom): remove `original.rs` child + proxy fallback (`app lift`, manual steps likely), sidecar launcher without
       hardcoded Windows paths (`garmin/sidecar.rs` DEFAULT_PYTHON/ROOT, `original.rs` program list), `RC_ORIGINAL_*` switches become no-ops
-- [ ] M. `rust/Dockerfile` (node frontend stage, rust build stage, runtime = rust binary + python3 + garminconnect==0.3.2
+- [~] M. (written, never built: no Docker here) `rust/Dockerfile` (node frontend stage, rust build stage, runtime = rust binary + python3 + garminconnect==0.3.2
       sidecar only), PORT=8000, same volume layout; NOT wired into docker-publish.yml (that publishes :latest)
-- [ ] N. CI `.github/workflows/rust.yml` (cargo test, clippy, replay, compare harness smoke), `app drift`, `rust/cutover.sh`
-- [ ] O. Bench vs Python (perf/), report, PR (needs the user's go-ahead), real-Garmin smoke test (needs the owner's account)
+- [~] N. (rust.yml, cutover.sh written, never run) CI `.github/workflows/rust.yml` (cargo test, clippy, replay, compare harness smoke), `app drift`, `rust/cutover.sh`
+- [~] O. (bench done: rust/BENCH.md; PR and real-Garmin smoke test are the owner's call) Bench vs Python (perf/), report, PR (needs the user's go-ahead), real-Garmin smoke test (needs the owner's account)
 ## Startup port (branch port/startup, 2026-11-29) - ADR-014
 - [x] `startup/` (mod, migrate, seed) + `migrations.sql` generated from the real alembic migrations by `rust/tools/gen_migrations.py`
 - [x] engine options shared with `state.rs`, security guard, `RC_ORIGINAL_STARTUP=1` kill switch, `RC_STARTUP_ONLY=1` test hook
