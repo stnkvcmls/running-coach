@@ -1,0 +1,19 @@
+# The startup backfills (bootstrap client, resumable through sync_status), base scenario.
+# Make four daily summaries missing so the day loop has something to fetch (the seed has every day of the last 365).
+SQL DELETE FROM daily_summaries WHERE date >= '2026-06-20'
+SQL DELETE FROM sync_status WHERE key IN ('backfill_daily', 'backfill_activities')
+HOOK backfill_activities {"kwargs": {}}
+HOOK backfill_activities {"kwargs": {}}
+HOOK backfill_daily_summaries {"kwargs": {}}
+HOOK backfill_daily_summaries {"kwargs": {}}
+GET /api/v1/health-detail
+# resume from a stored page / day offset
+SQL DELETE FROM activities WHERE garmin_id IN (9000000001, 9000000003)
+SQL UPDATE sync_status SET value = '0' WHERE key = 'backfill_activities'
+SQL DELETE FROM daily_summaries WHERE date >= '2026-06-22'
+SQL UPDATE sync_status SET value = '2' WHERE key = 'backfill_daily'
+HOOK backfill_activities {"kwargs": {}}
+HOOK backfill_daily_summaries {"kwargs": {}}
+SQL UPDATE sync_status SET value = 'not-a-number' WHERE key = 'backfill_daily'
+SQL DELETE FROM daily_summaries WHERE date >= '2026-06-22'
+HOOK backfill_daily_summaries {"kwargs": {}}

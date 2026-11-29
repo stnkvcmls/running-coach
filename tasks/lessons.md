@@ -325,3 +325,27 @@ app/, frontend/src and tests/ but not perf/.
 run `pytest perf/ --benchmark-disable` locally (needs `pytest-benchmark`). A
 red check that is already red on `main` is still worth reading: here it was
 T4 (a 90-day lookback against a fixed seed), fixed with a perf-only clock pin.
+
+## rust-anything: a bare `app record .` overwrites the saved cases
+
+**Symptom:** To read the noise summary I re-ran `rust-anything app record .` with no arguments; it re-recorded with no `--inputs` and replaced a 408-case recording with 2 cases.
+
+**Rule:** Re-record only through `rust/tools/record.sh` (it carries every flag and regenerates inputs). To inspect a recording, read `rust/app-cases/rust-anything.json` and the saved `/tmp` output, never re-run the command.
+
+## Windows: `Path.write_text` without `encoding=` truncates the file on non-cp1250 text
+
+**Symptom:** A patch script wrote text containing `è` with the default codepage (cp1250); the write raised after the file was already opened for writing, leaving `rust/tools/gen_inputs.py` at 0 bytes.
+
+**Rule:** Always pass `encoding="utf-8"` to `read_text`/`write_text`, and prefer Edit/Write over ad-hoc Python patching. Check `wc -c` after any scripted rewrite.
+
+## Before assuming a branch is unmerged, fetch
+
+**Symptom:** I planned the rewrite branch off `feat/colour-pass` because the local `main` looked behind; the owner had already merged it on the remote (PR #157).
+
+**Rule:** `git fetch` and compare with `origin/main` before deciding what to branch from.
+
+## alembic batch output is not deterministic: do not diff statement order against one recorded run
+
+**Symptom:** The embedded migrations matched Python on the schema but `sqlite_master` row order and `PRAGMA index_list` order differed from run to run; the same `init_db()` on an empty file gave a different order under another `PYTHONHASHSEED`, and even with the seed pinned for a zero-byte file vs an absent file.
+
+**Rule:** When a proof diffs the output of alembic batch operations, compare objects as sets (name -> exact SQL) and treat creation order as a separate, explicitly excused check; pin `PYTHONHASHSEED=0` only to make a generator reproducible.

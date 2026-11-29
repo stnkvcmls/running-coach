@@ -1,0 +1,61 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/adherence.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "adherence-rs",
+  "exports": [
+    {
+      "name": "parse_workout_steps",
+      "file": "app/adherence.py",
+      "line": 148,
+      "params": [
+        {
+          "name": "raw_json_str",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "WorkoutStepResponse[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "format_adherence_context",
+      "file": "app/adherence.py",
+      "line": 783,
+      "params": [
+        {
+          "name": "adherence",
+          "ts_type": "WorkoutAdherence",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "compute_adherence",
+      "file": "app/adherence.py",
+      "line": 595,
+      "reason": "takes a DB session or ORM object; ported with the routes against sqlx"
+    },
+    {
+      "name": "adherence_for_activity",
+      "file": "app/adherence.py",
+      "line": 735,
+      "reason": "takes a DB session or ORM object; ported with the routes against sqlx"
+    }
+  ]
+}

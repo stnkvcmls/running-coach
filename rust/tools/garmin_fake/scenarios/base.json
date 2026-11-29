@@ -1,0 +1,1844 @@
+{
+ "name": "base",
+ "accounts": {
+  "fake.runner@example.test": {
+   "password": "fake-pass-1"
+  },
+  "mfa.runner@example.test": {
+   "password": "fake-pass-1",
+   "mfa_code": "123456"
+  }
+ },
+ "routes": [
+  {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": "0",
+    "limit": "20"
+   },
+   "respond": {
+    "status": 200,
+    "json": [
+     {
+      "activityId": 9000000001,
+      "activityName": "Morning Run",
+      "startTimeLocal": "2026-06-23 07:10:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2656.5,
+      "distance": 9219.0,
+      "averageHR": 161,
+      "maxHR": 169,
+      "calories": 599.0,
+      "elevationGain": 174.0,
+      "elevationLoss": 172.0,
+      "averageRunningCadenceInStepsPerMinute": 174.0,
+      "avgStrideLength": 118.0,
+      "aerobicTrainingEffect": 2.0,
+      "anaerobicTrainingEffect": 0.7,
+      "vO2MaxValue": 52.8,
+      "avgPower": 284.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000002,
+      "activityName": "Tempo Intervals",
+      "startTimeLocal": "2026-06-22 18:05:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2823.4,
+      "distance": 8221.0,
+      "averageHR": 143,
+      "maxHR": 159,
+      "calories": 534.0,
+      "elevationGain": 61.4,
+      "elevationLoss": 68.6,
+      "averageRunningCadenceInStepsPerMinute": 180.0,
+      "avgStrideLength": 113.0,
+      "aerobicTrainingEffect": 2.7,
+      "anaerobicTrainingEffect": 1.5,
+      "vO2MaxValue": 50.3,
+      "avgPower": 255.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000003,
+      "activityName": "Treadmill Easy",
+      "startTimeLocal": "2026-06-21 08:30:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "treadmill_running",
+       "parentTypeId": 17
+      },
+      "duration": 3407.7,
+      "distance": 9770.0,
+      "averageHR": 140,
+      "maxHR": 152,
+      "calories": 635.0,
+      "elevationGain": 203.9,
+      "elevationLoss": 161.7,
+      "averageRunningCadenceInStepsPerMinute": 180.0,
+      "avgStrideLength": 123.0,
+      "aerobicTrainingEffect": 2.1,
+      "anaerobicTrainingEffect": 2.0,
+      "vO2MaxValue": 52.8,
+      "avgPower": 252.0,
+      "hasPolyline": false,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 1000000876,
+      "activityName": "Interval Run",
+      "startTimeLocal": "2026-06-23 10:20:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2656.5,
+      "distance": 9219.0,
+      "averageHR": 161,
+      "maxHR": 169,
+      "calories": 599.0,
+      "elevationGain": 174.0,
+      "elevationLoss": 172.0,
+      "averageRunningCadenceInStepsPerMinute": 174.0,
+      "avgStrideLength": 118.0,
+      "aerobicTrainingEffect": 2.0,
+      "anaerobicTrainingEffect": 0.7,
+      "vO2MaxValue": 52.8,
+      "avgPower": 284.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 1000000875,
+      "activityName": "Easy Run",
+      "startTimeLocal": "2026-06-20 16:43:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2823.4,
+      "distance": 8221.0,
+      "averageHR": 143,
+      "maxHR": 159,
+      "calories": 534.0,
+      "elevationGain": 61.4,
+      "elevationLoss": 68.6,
+      "averageRunningCadenceInStepsPerMinute": 180.0,
+      "avgStrideLength": 113.0,
+      "aerobicTrainingEffect": 2.7,
+      "anaerobicTrainingEffect": 1.5,
+      "vO2MaxValue": 50.3,
+      "avgPower": 255.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000004,
+      "activityName": "Evening Ride",
+      "startTimeLocal": "2026-06-20 17:00:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "cycling",
+       "parentTypeId": 17
+      },
+      "duration": 2515.3,
+      "distance": 8805.0,
+      "averageHR": 165,
+      "maxHR": 181,
+      "calories": 572.0,
+      "elevationGain": 171.3,
+      "elevationLoss": 62.9,
+      "averageRunningCadenceInStepsPerMinute": 173.0,
+      "avgStrideLength": 128.0,
+      "aerobicTrainingEffect": 2.6,
+      "anaerobicTrainingEffect": 2.3,
+      "vO2MaxValue": 50.7,
+      "avgPower": 297.0,
+      "hasPolyline": false,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000005,
+      "activityName": "Long Run",
+      "startTimeLocal": "2026-06-19 06:45:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 3015.4,
+      "distance": 9077.0,
+      "averageHR": 145,
+      "maxHR": 158,
+      "calories": 590.0,
+      "elevationGain": 139.5,
+      "elevationLoss": 202.6,
+      "averageRunningCadenceInStepsPerMinute": 171.0,
+      "avgStrideLength": 112.0,
+      "aerobicTrainingEffect": 2.7,
+      "anaerobicTrainingEffect": 1.7,
+      "vO2MaxValue": 51.0,
+      "avgPower": 255.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000006,
+      "activityName": "Hill Repeats",
+      "startTimeLocal": "2026-06-18 12:00:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "trail_running",
+       "parentTypeId": 17
+      },
+      "duration": 7724.2,
+      "distance": 23538.0,
+      "averageHR": 139,
+      "maxHR": 152,
+      "calories": 1530.0,
+      "elevationGain": 96.3,
+      "elevationLoss": 68.3,
+      "averageRunningCadenceInStepsPerMinute": 182.0,
+      "avgStrideLength": 126.0,
+      "aerobicTrainingEffect": 3.4,
+      "anaerobicTrainingEffect": 0.5,
+      "vO2MaxValue": 50.2,
+      "avgPower": 260.0,
+      "hasPolyline": false,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": "0",
+    "limit": "100"
+   },
+   "respond": {
+    "status": 200,
+    "json": [
+     {
+      "activityId": 9000000001,
+      "activityName": "Morning Run",
+      "startTimeLocal": "2026-06-23 07:10:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2656.5,
+      "distance": 9219.0,
+      "averageHR": 161,
+      "maxHR": 169,
+      "calories": 599.0,
+      "elevationGain": 174.0,
+      "elevationLoss": 172.0,
+      "averageRunningCadenceInStepsPerMinute": 174.0,
+      "avgStrideLength": 118.0,
+      "aerobicTrainingEffect": 2.0,
+      "anaerobicTrainingEffect": 0.7,
+      "vO2MaxValue": 52.8,
+      "avgPower": 284.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000002,
+      "activityName": "Tempo Intervals",
+      "startTimeLocal": "2026-06-22 18:05:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2823.4,
+      "distance": 8221.0,
+      "averageHR": 143,
+      "maxHR": 159,
+      "calories": 534.0,
+      "elevationGain": 61.4,
+      "elevationLoss": 68.6,
+      "averageRunningCadenceInStepsPerMinute": 180.0,
+      "avgStrideLength": 113.0,
+      "aerobicTrainingEffect": 2.7,
+      "anaerobicTrainingEffect": 1.5,
+      "vO2MaxValue": 50.3,
+      "avgPower": 255.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000003,
+      "activityName": "Treadmill Easy",
+      "startTimeLocal": "2026-06-21 08:30:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "treadmill_running",
+       "parentTypeId": 17
+      },
+      "duration": 3407.7,
+      "distance": 9770.0,
+      "averageHR": 140,
+      "maxHR": 152,
+      "calories": 635.0,
+      "elevationGain": 203.9,
+      "elevationLoss": 161.7,
+      "averageRunningCadenceInStepsPerMinute": 180.0,
+      "avgStrideLength": 123.0,
+      "aerobicTrainingEffect": 2.1,
+      "anaerobicTrainingEffect": 2.0,
+      "vO2MaxValue": 52.8,
+      "avgPower": 252.0,
+      "hasPolyline": false,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000004,
+      "activityName": "Evening Ride",
+      "startTimeLocal": "2026-06-20 17:00:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "cycling",
+       "parentTypeId": 17
+      },
+      "duration": 2515.3,
+      "distance": 8805.0,
+      "averageHR": 165,
+      "maxHR": 181,
+      "calories": 572.0,
+      "elevationGain": 171.3,
+      "elevationLoss": 62.9,
+      "averageRunningCadenceInStepsPerMinute": 173.0,
+      "avgStrideLength": 128.0,
+      "aerobicTrainingEffect": 2.6,
+      "anaerobicTrainingEffect": 2.3,
+      "vO2MaxValue": 50.7,
+      "avgPower": 297.0,
+      "hasPolyline": false,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000005,
+      "activityName": "Long Run",
+      "startTimeLocal": "2026-06-19 06:45:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 3015.4,
+      "distance": 9077.0,
+      "averageHR": 145,
+      "maxHR": 158,
+      "calories": 590.0,
+      "elevationGain": 139.5,
+      "elevationLoss": 202.6,
+      "averageRunningCadenceInStepsPerMinute": 171.0,
+      "avgStrideLength": 112.0,
+      "aerobicTrainingEffect": 2.7,
+      "anaerobicTrainingEffect": 1.7,
+      "vO2MaxValue": 51.0,
+      "avgPower": 255.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 9000000006,
+      "activityName": "Hill Repeats",
+      "startTimeLocal": "2026-06-18 12:00:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "trail_running",
+       "parentTypeId": 17
+      },
+      "duration": 7724.2,
+      "distance": 23538.0,
+      "averageHR": 139,
+      "maxHR": 152,
+      "calories": 1530.0,
+      "elevationGain": 96.3,
+      "elevationLoss": 68.3,
+      "averageRunningCadenceInStepsPerMinute": 182.0,
+      "avgStrideLength": 126.0,
+      "aerobicTrainingEffect": 3.4,
+      "anaerobicTrainingEffect": 0.5,
+      "vO2MaxValue": 50.2,
+      "avgPower": 260.0,
+      "hasPolyline": false,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 1000000876,
+      "activityName": "Interval Run",
+      "startTimeLocal": "2026-06-23 10:20:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2656.5,
+      "distance": 9219.0,
+      "averageHR": 161,
+      "maxHR": 169,
+      "calories": 599.0,
+      "elevationGain": 174.0,
+      "elevationLoss": 172.0,
+      "averageRunningCadenceInStepsPerMinute": 174.0,
+      "avgStrideLength": 118.0,
+      "aerobicTrainingEffect": 2.0,
+      "anaerobicTrainingEffect": 0.7,
+      "vO2MaxValue": 52.8,
+      "avgPower": 284.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     },
+     {
+      "activityId": 1000000875,
+      "activityName": "Easy Run",
+      "startTimeLocal": "2026-06-20 16:43:00",
+      "activityType": {
+       "typeId": 1,
+       "typeKey": "running",
+       "parentTypeId": 17
+      },
+      "duration": 2823.4,
+      "distance": 8221.0,
+      "averageHR": 143,
+      "maxHR": 159,
+      "calories": 534.0,
+      "elevationGain": 61.4,
+      "elevationLoss": 68.6,
+      "averageRunningCadenceInStepsPerMinute": 180.0,
+      "avgStrideLength": 113.0,
+      "aerobicTrainingEffect": 2.7,
+      "anaerobicTrainingEffect": 1.5,
+      "vO2MaxValue": 50.3,
+      "avgPower": 255.0,
+      "hasPolyline": true,
+      "beginTimestamp": 1782000000000,
+      "ownerId": 4242,
+      "manufacturer": "GARMIN"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": "100",
+    "limit": "100"
+   },
+   "respond": {
+    "status": 200,
+    "json": []
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/full.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001/splits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001/hrTimeInZones",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/hr_zones.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001/weather",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/weather.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001/split_summaries",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/split_summaries.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001/typedsplits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/typed_splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000001/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000001/details.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/full.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002/splits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002/hrTimeInZones",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/hr_zones.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002/weather",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/weather.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002/split_summaries",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/split_summaries.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002/typedsplits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/typed_splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000002/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000002/details.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000003/full.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003/splits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000003/splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003/hrTimeInZones",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000003/hr_zones.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003/weather",
+   "respond": {
+    "status": 204
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003/split_summaries",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000003/split_summaries.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003/typedsplits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000003/typed_splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000003/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000003/details.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/full.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004/splits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004/hrTimeInZones",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/hr_zones.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004/weather",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/weather.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004/split_summaries",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/split_summaries.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004/typedsplits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/typed_splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000004/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000004/details.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005",
+   "respond": {
+    "status": 404,
+    "json": {
+     "message": "Activity not found"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005/splits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000005/splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005/hrTimeInZones",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000005/hr_zones.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005/weather",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000005/weather.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005/split_summaries",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000005/split_summaries.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005/typedsplits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000005/typed_splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000005/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000005/details.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/full.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006/splits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006/hrTimeInZones",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/hr_zones.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006/weather",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/weather.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006/split_summaries",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/split_summaries.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006/typedsplits",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/typed_splits.json"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/activity-service/activity/9000000006/details",
+   "respond": {
+    "status": 200,
+    "json": {
+     "$file": "payloads/activities/9000000006/details.json"
+    }
+   }
+  },
+  {
+   "path": "/userprofile-service/socialProfile",
+   "respond": {
+    "status": 200,
+    "json": {
+     "displayName": "fakerunner",
+     "fullName": "Fake Runner",
+     "profileId": 4242
+    }
+   }
+  },
+  {
+   "path": "/userprofile-service/userprofile/user-settings",
+   "respond": {
+    "status": 200,
+    "json": {
+     "id": 4242,
+     "userData": {
+      "birthDate": "1988-04-12",
+      "weight": 72400.0,
+      "height": 178.0,
+      "measurementSystem": "metric"
+     }
+    }
+   }
+  },
+  {
+   "path": "/weight-service/weight/dateRange",
+   "respond": {
+    "status": 200,
+    "json": {
+     "dateWeightList": [
+      {
+       "calendarDate": "2026-06-10",
+       "weight": 72900.0
+      },
+      {
+       "calendarDate": "2026-06-20",
+       "weight": 72100.0
+      },
+      {
+       "calendarDate": "2026-06-21",
+       "weight": null
+      }
+     ],
+     "totalAverage": {}
+    }
+   }
+  },
+  {
+   "path_re": "/usersummary-service/usersummary/daily/fakerunner",
+   "params": {
+    "calendarDate": "*"
+   },
+   "respond": {
+    "status": 200,
+    "json": {
+     "totalSteps": 9842,
+     "totalKilocalories": 2310,
+     "activeKilocalories": 680,
+     "restingHeartRate": 48,
+     "maxHeartRate": 172,
+     "averageStressLevel": 32,
+     "bodyBatteryHighestValue": 88,
+     "bodyBatteryLowestValue": 14,
+     "moderateIntensityMinutes": 22,
+     "vigorousIntensityMinutes": 18,
+     "floorsAscended": 9,
+     "floorsDescended": 8,
+     "calendarDate": "x",
+     "privacyProtected": false
+    },
+    "vary": {
+     "int": {
+      "totalSteps": 2500,
+      "totalKilocalories": 150,
+      "activeKilocalories": 90,
+      "restingHeartRate": 3,
+      "maxHeartRate": 6,
+      "averageStressLevel": 6,
+      "bodyBatteryHighestValue": 8,
+      "bodyBatteryLowestValue": 5,
+      "moderateIntensityMinutes": 7,
+      "vigorousIntensityMinutes": 6,
+      "floorsAscended": 4
+     },
+     "date_fields": [
+      "calendarDate"
+     ]
+    }
+   }
+  },
+  {
+   "path_re": "/wellness-service/wellness/dailyHeartRate/fakerunner",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarDate": "x",
+     "restingHeartRate": 49,
+     "maxHeartRate": 171,
+     "heartRateValues": [
+      [
+       1782000000000,
+       52
+      ],
+      [
+       1782000120000,
+       55
+      ]
+     ]
+    },
+    "vary": {
+     "int": {
+      "restingHeartRate": 2
+     },
+     "date_fields": [
+      "calendarDate"
+     ]
+    }
+   }
+  },
+  {
+   "path_re": "/wellness-service/wellness/dailySleepData/fakerunner",
+   "respond": {
+    "status": 200,
+    "json": {
+     "dailySleepDTO": {
+      "calendarDate": "2026-06-10",
+      "sleepTimeSeconds": 27000,
+      "napTimeSeconds": 0,
+      "sleepWindowConfirmed": true,
+      "sleepScores": {
+       "overall": {
+        "value": 78,
+        "qualifierKey": "FAIR"
+       },
+       "recovery": {
+        "value": 72
+       },
+       "restfulness": {
+        "value": 80
+       }
+      },
+      "averageSpO2Value": 96.2,
+      "averageRespirationValue": 14.8,
+      "averageStressLevelDuringSleep": 28
+     }
+    },
+    "vary": {
+     "int": {
+      "dailySleepDTO.sleepTimeSeconds": 2400,
+      "dailySleepDTO.sleepScores.overall.value": 8
+     },
+     "date_fields": [
+      "dailySleepDTO.calendarDate"
+     ]
+    }
+   }
+  },
+  {
+   "path_re": "/wellness-service/wellness/dailyStress/\\d{4}-\\d\\d-\\d\\d",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarDate": "x",
+     "overallStressLevel": 31,
+     "maxStressLevel": 88,
+     "stressValuesArray": [
+      [
+       1782000000000,
+       25
+      ],
+      [
+       1782000180000,
+       31
+      ]
+     ]
+    },
+    "vary": {
+     "int": {
+      "overallStressLevel": 5
+     },
+     "date_fields": [
+      "calendarDate"
+     ]
+    }
+   }
+  },
+  {
+   "path_re": "/hrv-service/hrv/\\d{4}-\\d\\d-\\d\\d",
+   "respond": {
+    "status": 200,
+    "json": {
+     "hrvSummary": {
+      "calendarDate": "2026-06-10",
+      "lastNightAvg": 48,
+      "lastNight5MinHigh": 62,
+      "baseline": {
+       "lowUpper": 42,
+       "balancedLow": 44,
+       "balancedUpper": 54,
+       "markerValue": 52.0
+      },
+      "weeklyAvg": 44,
+      "status": "BALANCED",
+      "feedbackPhrase": "HRV_BALANCED_3"
+     }
+    },
+    "vary": {
+     "int": {
+      "hrvSummary.lastNightAvg": 6,
+      "hrvSummary.weeklyAvg": 3
+     },
+     "date_fields": [
+      "hrvSummary.calendarDate"
+     ]
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/0",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-01-15",
+       "workoutId": 502600,
+       "title": "Easy Run 1",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-01-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/1",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-02-15",
+       "workoutId": 502601,
+       "title": "Easy Run 2",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-02-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/2",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-03-15",
+       "workoutId": 502602,
+       "title": "Easy Run 3",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-03-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/3",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-04-15",
+       "workoutId": 502603,
+       "title": "Easy Run 4",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-04-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/4",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-05-15",
+       "workoutId": 502604,
+       "title": "Easy Run 5",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-05-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/5",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-06-15",
+       "workoutId": 502605,
+       "title": "Easy Run 6",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-06-02"
+      },
+      {
+       "itemType": "race",
+       "date": "2026-06-30",
+       "eventId": 1003,
+       "title": "Park Half",
+       "distance": 21097.5,
+       "priority": 2,
+       "goalTimeInSeconds": 5400,
+       "shareableEventUuid": "half-uuid-1"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/6",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-07-15",
+       "workoutId": 502606,
+       "title": "Easy Run 7",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-07-02"
+      },
+      {
+       "itemType": "race",
+       "date": "2026-07-04",
+       "eventId": 1004,
+       "title": "Beach 5K",
+       "completionTarget": {
+        "value": 5000,
+        "unit": "meter"
+       },
+       "primaryEvent": true,
+       "shareableEventUuid": "five-uuid-1"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/7",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-08-15",
+       "workoutId": 502607,
+       "title": "Easy Run 8",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-08-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/8",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-09-15",
+       "workoutId": 502608,
+       "title": "Easy Run 9",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-09-02"
+      },
+      {
+       "itemType": "race",
+       "date": "2026-09-27",
+       "eventId": 1001,
+       "title": "Berlin Marathon",
+       "distance": 42195,
+       "primaryEvent": true,
+       "shareableEventUuid": "abc-123-def",
+       "completionTarget": {
+        "value": null,
+        "unit": null
+       }
+      },
+      {
+       "itemType": "event",
+       "date": "2026-09-06",
+       "id": 1002,
+       "eventName": "City 10K",
+       "raceDistance": 10050,
+       "primaryEvent": false,
+       "shareableEventUuid": null
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/9",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-10-15",
+       "workoutId": 502609,
+       "title": "Easy Run 10",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-10-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/10",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-11-15",
+       "workoutId": 502610,
+       "title": "Easy Run 11",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-11-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2026/month/11",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2026-12-15",
+       "workoutId": 502611,
+       "title": "Easy Run 12",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2026-12-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/0",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-01-15",
+       "workoutId": 502700,
+       "title": "Easy Run 1",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-01-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/1",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-02-15",
+       "workoutId": 502701,
+       "title": "Easy Run 2",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-02-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/2",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-03-15",
+       "workoutId": 502702,
+       "title": "Easy Run 3",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-03-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/3",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-04-15",
+       "workoutId": 502703,
+       "title": "Easy Run 4",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-04-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/4",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-05-15",
+       "workoutId": 502704,
+       "title": "Easy Run 5",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-05-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/5",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-06-15",
+       "workoutId": 502705,
+       "title": "Easy Run 6",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-06-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/6",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-07-15",
+       "workoutId": 502706,
+       "title": "Easy Run 7",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-07-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/7",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-08-15",
+       "workoutId": 502707,
+       "title": "Easy Run 8",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-08-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/8",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-09-15",
+       "workoutId": 502708,
+       "title": "Easy Run 9",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-09-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/9",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-10-15",
+       "workoutId": 502709,
+       "title": "Easy Run 10",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-10-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/10",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-11-15",
+       "workoutId": 502710,
+       "title": "Easy Run 11",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-11-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/year/2027/month/11",
+   "respond": {
+    "status": 200,
+    "json": {
+     "calendarItems": [
+      {
+       "itemType": "workout",
+       "date": "2027-12-15",
+       "workoutId": 502711,
+       "title": "Easy Run 12",
+       "workoutType": "running",
+       "workoutDescription": ""
+      },
+      {
+       "itemType": "sleep",
+       "date": "2027-12-02"
+      }
+     ],
+     "startDayOfWeek": 1
+    }
+   }
+  },
+  {
+   "path_re": "/workout-service/workout/\\d+",
+   "respond": {
+    "status": 200,
+    "json": {
+     "workoutId": 654321,
+     "workoutName": "Tempo Run 10km",
+     "description": "10km tempo run with warmup and cooldown",
+     "sportType": {
+      "sportTypeId": 1,
+      "sportTypeKey": "running"
+     },
+     "workoutSteps": [
+      {
+       "stepOrder": 1,
+       "stepType": {
+        "stepTypeId": 1,
+        "stepTypeKey": "warmup"
+       },
+       "endCondition": {
+        "conditionTypeId": 3,
+        "conditionTypeKey": "distance"
+       },
+       "endConditionValue": 2000.0,
+       "targetType": {
+        "workoutTargetTypeId": 1,
+        "workoutTargetTypeKey": "no.target"
+       },
+       "description": "Easy warmup jog"
+      },
+      {
+       "stepOrder": 2,
+       "stepType": {
+        "stepTypeId": 3,
+        "stepTypeKey": "interval"
+       },
+       "endCondition": {
+        "conditionTypeId": 3,
+        "conditionTypeKey": "distance"
+       },
+       "endConditionValue": 6000.0,
+       "targetType": {
+        "workoutTargetTypeId": 6,
+        "workoutTargetTypeKey": "pace.zone"
+       },
+       "targetValueOne": 3.5,
+       "targetValueTwo": 3.3,
+       "description": "Tempo effort at threshold pace"
+      },
+      {
+       "stepOrder": 3,
+       "stepType": {
+        "stepTypeId": 2,
+        "stepTypeKey": "cooldown"
+       },
+       "endCondition": {
+        "conditionTypeId": 3,
+        "conditionTypeKey": "distance"
+       },
+       "endConditionValue": 2000.0,
+       "targetType": {
+        "workoutTargetTypeId": 1,
+        "workoutTargetTypeKey": "no.target"
+       },
+       "description": "Easy cooldown jog"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/event/abc-123-def/shareable",
+   "respond": {
+    "status": 200,
+    "json": {
+     "eventName": "Berlin Marathon",
+     "eventCustomization": {
+      "customGoal": {
+       "value": 12600,
+       "unitType": "time"
+      },
+      "isPrimaryEvent": true,
+      "projectedRaceTimeDurationSeconds": 12900.4,
+      "predictedRaceTimeDurationSeconds": 13100
+     }
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/event/half-uuid-1/shareable",
+   "respond": {
+    "status": 200,
+    "json": {
+     "goalTime": 5600000,
+     "eventCustomization": {
+      "isPrimaryEvent": false,
+      "projectedRaceTimeDurationSeconds": "bad"
+     }
+    }
+   }
+  },
+  {
+   "path": "/calendar-service/event/five-uuid-1/shareable",
+   "respond": {
+    "status": 404,
+    "json": {
+     "message": "event gone"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/workout-service/workout",
+   "respond": {
+    "status": 200,
+    "json": {
+     "workoutId": 777000111,
+     "workoutName": "x"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path_re": "/workout-service/schedule/\\d+",
+   "respond": {
+    "status": 200,
+    "json": {
+     "workoutScheduleId": 55
+    }
+   }
+  }
+ ]
+}

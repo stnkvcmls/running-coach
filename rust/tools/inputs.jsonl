@@ -1,0 +1,120 @@
+{"name": "a-001-get-me", "method": "GET", "path": "/api/v1/me"}
+{"name": "a-002-get-settings", "method": "GET", "path": "/api/v1/settings"}
+{"name": "a-003-get-ai-config", "method": "GET", "path": "/api/v1/ai-config"}
+{"name": "a-004-get-athlete-profile", "method": "GET", "path": "/api/v1/athlete-profile"}
+{"name": "a-005-get-zones", "method": "GET", "path": "/api/v1/zones"}
+{"name": "a-006-get-today", "method": "GET", "path": "/api/v1/today"}
+{"name": "a-007-get-training-plan", "method": "GET", "path": "/api/v1/training-plan"}
+{"name": "a-008-get-training-plan-realignment-status", "method": "GET", "path": "/api/v1/training-plan/realignment-status"}
+{"name": "a-009-get-training-load", "method": "GET", "path": "/api/v1/training-load"}
+{"name": "a-010-get-threshold-estimate", "method": "GET", "path": "/api/v1/threshold-estimate"}
+{"name": "a-011-get-season-plan", "method": "GET", "path": "/api/v1/season-plan"}
+{"name": "a-012-get-strength-routines", "method": "GET", "path": "/api/v1/strength-routines"}
+{"name": "a-013-get-coach-memory", "method": "GET", "path": "/api/v1/coach-memory"}
+{"name": "a-014-get-chat", "method": "GET", "path": "/api/v1/chat"}
+{"name": "a-015-get-insights", "method": "GET", "path": "/api/v1/insights"}
+{"name": "a-016-get-health-detail", "method": "GET", "path": "/api/v1/health-detail"}
+{"name": "a-017-get-aerobic-trends", "method": "GET", "path": "/api/v1/aerobic-trends"}
+{"name": "a-018-get-intensity-trends", "method": "GET", "path": "/api/v1/intensity-trends"}
+{"name": "a-019-get-wellness-trends", "method": "GET", "path": "/api/v1/wellness-trends"}
+{"name": "a-020-get-performance-curve", "method": "GET", "path": "/api/v1/performance-curve"}
+{"name": "a-021-get-personal-records", "method": "GET", "path": "/api/v1/personal-records"}
+{"name": "a-022-get-calendar", "method": "GET", "path": "/api/v1/calendar"}
+{"name": "a-023-get-calendar-week", "method": "GET", "path": "/api/v1/calendar/week"}
+{"name": "a-024-get-activities", "method": "GET", "path": "/api/v1/activities"}
+{"name": "a-025-get-daily-summaries", "method": "GET", "path": "/api/v1/daily-summaries"}
+{"name": "a-026-get-notification-preferences", "method": "GET", "path": "/api/v1/notification-preferences"}
+{"name": "a-027-get-push-vapid-public-key", "method": "GET", "path": "/api/v1/push/vapid-public-key"}
+{"name": "a-028-get-garmin-credentials-status", "method": "GET", "path": "/api/v1/garmin-credentials/status"}
+{"name": "a-029-get-export-activities", "method": "GET", "path": "/api/v1/export/activities"}
+{"name": "a-030-get-export-insights", "method": "GET", "path": "/api/v1/export/insights"}
+{"name": "a-031-get-activities-page_2-limit_5", "method": "GET", "path": "/api/v1/activities?page=2&limit=5"}
+{"name": "a-032-get-activities-type_running", "method": "GET", "path": "/api/v1/activities?type=running"}
+{"name": "a-033-get-activities-type_nope", "method": "GET", "path": "/api/v1/activities?type=nope"}
+{"name": "a-034-get-activities-limit_0", "method": "GET", "path": "/api/v1/activities?limit=0"}
+{"name": "a-035-get-activities-page_-1", "method": "GET", "path": "/api/v1/activities?page=-1"}
+{"name": "a-036-get-activities-limit_abc", "method": "GET", "path": "/api/v1/activities?limit=abc"}
+{"name": "a-037-get-daily-summaries-page_3-limit_10", "method": "GET", "path": "/api/v1/daily-summaries?page=3&limit=10"}
+{"name": "a-038-get-daily-summaries-limit_1000", "method": "GET", "path": "/api/v1/daily-summaries?limit=1000"}
+{"name": "a-039-get-training-load-days_30", "method": "GET", "path": "/api/v1/training-load?days=30"}
+{"name": "a-040-get-training-load-days_365", "method": "GET", "path": "/api/v1/training-load?days=365"}
+{"name": "a-041-get-training-load-date_2026-06-01", "method": "GET", "path": "/api/v1/training-load?date=2026-06-01"}
+{"name": "a-042-get-training-load-date_bad", "method": "GET", "path": "/api/v1/training-load?date=bad"}
+{"name": "a-043-get-training-load-date_2026-06-23-days_14", "method": "GET", "path": "/api/v1/training-load?date=2026-06-23&days=14"}
+{"name": "a-044-get-today-date_2026-06-10", "method": "GET", "path": "/api/v1/today?date=2026-06-10"}
+{"name": "a-045-get-today-date_2026-06-24", "method": "GET", "path": "/api/v1/today?date=2026-06-24"}
+{"name": "a-046-get-today-date_garbage", "method": "GET", "path": "/api/v1/today?date=garbage"}
+{"name": "a-047-get-calendar-month_2026-06", "method": "GET", "path": "/api/v1/calendar?month=2026-06"}
+{"name": "a-048-get-calendar-month_2026-07", "method": "GET", "path": "/api/v1/calendar?month=2026-07"}
+{"name": "a-049-get-calendar-month_bad", "method": "GET", "path": "/api/v1/calendar?month=bad"}
+{"name": "a-050-get-calendar-week-date", "method": "GET", "path": "/api/v1/calendar/week?date=2026-06-17"}
+{"name": "a-051-get-aerobic-trends-days_7", "method": "GET", "path": "/api/v1/aerobic-trends?days=7"}
+{"name": "a-052-get-wellness-trends-days_7", "method": "GET", "path": "/api/v1/wellness-trends?days=7"}
+{"name": "a-053-get-intensity-trends-days_7", "method": "GET", "path": "/api/v1/intensity-trends?days=7"}
+{"name": "a-054-get-personal-records-days_7", "method": "GET", "path": "/api/v1/personal-records?days=7"}
+{"name": "a-055-get-performance-curve-days_7", "method": "GET", "path": "/api/v1/performance-curve?days=7"}
+{"name": "a-056-get-aerobic-trends-days_30", "method": "GET", "path": "/api/v1/aerobic-trends?days=30"}
+{"name": "a-057-get-wellness-trends-days_30", "method": "GET", "path": "/api/v1/wellness-trends?days=30"}
+{"name": "a-058-get-intensity-trends-days_30", "method": "GET", "path": "/api/v1/intensity-trends?days=30"}
+{"name": "a-059-get-personal-records-days_30", "method": "GET", "path": "/api/v1/personal-records?days=30"}
+{"name": "a-060-get-performance-curve-days_30", "method": "GET", "path": "/api/v1/performance-curve?days=30"}
+{"name": "a-061-get-aerobic-trends-days_180", "method": "GET", "path": "/api/v1/aerobic-trends?days=180"}
+{"name": "a-062-get-wellness-trends-days_180", "method": "GET", "path": "/api/v1/wellness-trends?days=180"}
+{"name": "a-063-get-intensity-trends-days_180", "method": "GET", "path": "/api/v1/intensity-trends?days=180"}
+{"name": "a-064-get-personal-records-days_180", "method": "GET", "path": "/api/v1/personal-records?days=180"}
+{"name": "a-065-get-performance-curve-days_180", "method": "GET", "path": "/api/v1/performance-curve?days=180"}
+{"name": "a-066-get-intensity-trends-power", "method": "GET", "path": "/api/v1/intensity-trends?zone_type=power"}
+{"name": "a-067-get-performance-curve-compare", "method": "GET", "path": "/api/v1/performance-curve?days=90&compare=prev"}
+{"name": "a-068-get-insights-limit", "method": "GET", "path": "/api/v1/insights?limit=5"}
+{"name": "a-069-get-insights-category", "method": "GET", "path": "/api/v1/insights?category=weekly_review"}
+{"name": "a-070-get-chat-limit", "method": "GET", "path": "/api/v1/chat?limit=5"}
+{"name": "a-071-get-export-activities-json", "method": "GET", "path": "/api/v1/export/activities?format=json"}
+{"name": "a-072-get-export-insights-json", "method": "GET", "path": "/api/v1/export/insights?format=json"}
+{"name": "a-073-get-activity-1", "method": "GET", "path": "/api/v1/activities/1"}
+{"name": "a-074-get-activity-439", "method": "GET", "path": "/api/v1/activities/439"}
+{"name": "a-075-get-activity-877", "method": "GET", "path": "/api/v1/activities/877"}
+{"name": "a-076-get-activity-missing", "method": "GET", "path": "/api/v1/activities/999999"}
+{"name": "a-077-get-activity-bad-id", "method": "GET", "path": "/api/v1/activities/abc"}
+{"name": "a-078-get-daily-summary-1", "method": "GET", "path": "/api/v1/daily-summaries/1"}
+{"name": "a-079-get-daily-summary-501", "method": "GET", "path": "/api/v1/daily-summaries/501"}
+{"name": "a-080-get-daily-summary-1095", "method": "GET", "path": "/api/v1/daily-summaries/1095"}
+{"name": "a-081-get-daily-summary-missing", "method": "GET", "path": "/api/v1/daily-summaries/999999"}
+{"name": "a-082-get-calendar-event-1", "method": "GET", "path": "/api/v1/calendar-events/1"}
+{"name": "a-083-get-calendar-event-2", "method": "GET", "path": "/api/v1/calendar-events/2"}
+{"name": "a-084-get-calendar-event-missing", "method": "GET", "path": "/api/v1/calendar-events/999999"}
+{"name": "a-085-get-job-missing", "method": "GET", "path": "/api/v1/jobs/999999"}
+{"name": "a-086-get-pacing-missing-race", "method": "GET", "path": "/api/v1/races/999999/pacing"}
+{"name": "a-087-get-activities-type-nonascii", "method": "GET", "path": "/api/v1/activities?type=%C3%BCber"}
+{"name": "a-088-get-insights-category-emoji", "method": "GET", "path": "/api/v1/insights?category=%F0%9F%8F%83"}
+{"name": "a-089-get-today-date-emoji", "method": "GET", "path": "/api/v1/today?date=2026-06-%F0%9F%8F%83"}
+{"name": "a-090-get-calendar-month-nonascii", "method": "GET", "path": "/api/v1/calendar?month=%D0%B8%D1%8E%D0%BD"}
+{"name": "a-091-get-unknown-api-route", "method": "GET", "path": "/api/v1/does-not-exist"}
+{"name": "a-092-get-sw-js", "method": "GET", "path": "/sw.js"}
+{"name": "a-093-get-spa-fallback", "method": "GET", "path": "/some/client/route"}
+{"name": "b-094-patch-rpe-ok", "method": "PATCH", "path": "/api/v1/activities/877/rpe", "headers": {"content-type": "application/json"}, "body": "{\"rpe\": 7}"}
+{"name": "b-095-patch-rpe-out-of-range", "method": "PATCH", "path": "/api/v1/activities/877/rpe", "headers": {"content-type": "application/json"}, "body": "{\"rpe\": 11}"}
+{"name": "b-096-patch-rpe-missing-activity", "method": "PATCH", "path": "/api/v1/activities/999999/rpe", "headers": {"content-type": "application/json"}, "body": "{\"rpe\": 5}"}
+{"name": "b-097-post-daily-checkin", "method": "POST", "path": "/api/v1/daily-checkin", "headers": {"content-type": "application/json"}, "body": "{\"soreness\": 2, \"energy\": 4, \"mood\": 3, \"soreness_note\": \"calves tight\"}"}
+{"name": "b-098-post-daily-checkin-invalid", "method": "POST", "path": "/api/v1/daily-checkin", "headers": {"content-type": "application/json"}, "body": "{\"soreness\": 9}"}
+{"name": "b-099-post-athlete-profile", "method": "POST", "path": "/api/v1/athlete-profile", "headers": {"content-type": "application/json"}, "body": "{\"name\": \"Alex Marathoner\", \"weight_kg\": 68.5, \"max_hr\": 186, \"resting_hr\": 48, \"runs_per_week\": 5}"}
+{"name": "b-100-post-athlete-profile-empty", "method": "POST", "path": "/api/v1/athlete-profile", "headers": {"content-type": "application/json"}, "body": "{}"}
+{"name": "b-101-post-ai-config-bad-provider", "method": "POST", "path": "/api/v1/ai-config", "headers": {"content-type": "application/json"}, "body": "{\"provider\": \"nope\", \"model\": \"x\"}"}
+{"name": "b-102-post-ai-config-gemini", "method": "POST", "path": "/api/v1/ai-config", "headers": {"content-type": "application/json"}, "body": "{\"provider\": \"gemini\", \"model\": \"gemini-2.5-flash\"}"}
+{"name": "b-103-post-coach-memory-nonascii", "method": "POST", "path": "/api/v1/coach-memory", "headers": {"content-type": "application/json"}, "body": "{\"category\": \"note\", \"tag\": \"Achilles \\u00e9\\u00e8\", \"note\": \"calf \\ud83c\\udfc3 tight \\u2014 d\\u00e9j\\u00e0 vu\"}"}
+{"name": "b-104-post-coach-memory", "method": "POST", "path": "/api/v1/coach-memory", "headers": {"content-type": "application/json"}, "body": "{\"category\": \"niggle\", \"tag\": \"left achilles\", \"note\": \"tight after long runs\"}"}
+{"name": "b-105-get-coach-memory-after", "method": "GET", "path": "/api/v1/coach-memory?after=writes"}
+{"name": "b-106-put-coach-memory-missing", "method": "PUT", "path": "/api/v1/coach-memory/999999", "headers": {"content-type": "application/json"}, "body": "{\"note\": \"x\"}"}
+{"name": "b-107-delete-coach-memory-missing", "method": "DELETE", "path": "/api/v1/coach-memory/999999"}
+{"name": "b-108-put-notification-preferences", "method": "PUT", "path": "/api/v1/notification-preferences", "headers": {"content-type": "application/json"}, "body": "{\"categories\": {\"daily_briefing\": false}}"}
+{"name": "b-109-put-notification-preferences-empty", "method": "PUT", "path": "/api/v1/notification-preferences", "headers": {"content-type": "application/json"}, "body": "{\"categories\": {}}"}
+{"name": "b-110-post-push-subscription-invalid", "method": "POST", "path": "/api/v1/push-subscriptions", "headers": {"content-type": "application/json"}, "body": "{}"}
+{"name": "b-111-delete-chat", "method": "DELETE", "path": "/api/v1/chat"}
+{"name": "b-112-post-chat-no-ai-key", "method": "POST", "path": "/api/v1/chat", "headers": {"content-type": "application/json"}, "body": "{\"message\": \"How was my week?\"}"}
+{"name": "b-113-post-training-plan-adapt-no-key", "method": "POST", "path": "/api/v1/training-plan/adapt-day", "headers": {"content-type": "application/json"}, "body": "{}"}
+{"name": "b-114-post-threshold-apply-empty", "method": "POST", "path": "/api/v1/threshold-estimate/apply", "headers": {"content-type": "application/json"}, "body": "{}"}
+{"name": "b-115-post-sync-unknown-type", "method": "POST", "path": "/api/v1/sync/unknown"}
+{"name": "b-116-post-garmin-credentials-empty", "method": "POST", "path": "/api/v1/garmin-credentials", "headers": {"content-type": "application/json"}, "body": "{}"}
+{"name": "b-117-delete-garmin-credentials", "method": "DELETE", "path": "/api/v1/garmin-credentials"}
+{"name": "b-118-get-settings-after-writes", "method": "GET", "path": "/api/v1/settings?after=writes"}
+{"name": "b-119-get-activity-after-rpe", "method": "GET", "path": "/api/v1/activities/877?after=rpe"}
+{"name": "b-120-get-today-after-checkin", "method": "GET", "path": "/api/v1/today?after=checkin"}

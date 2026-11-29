@@ -1,0 +1,63 @@
+db
+## users (1 rows) ['id', 'email', 'full_name', 'created_at', 'garmin_email', 'garmin_password_encrypted', 'garmin_needs_reauth']
+(1, 'dev@localhost', 'Alex Marathoner', '[..]', None, None, 0)
+## athlete_profiles (1 rows) ['id', 'name', 'date_of_birth', 'weight_kg', 'goal_race', 'goal_race_date', 'threshold_pace_min_km', 'threshold_hr', 'threshold_power', 'max_hr', 'resting_hr', 'injury_history', 'weekly_availability', 'training_preferences', 'created_at', 'updated_at', 'user_id', 'training_volume', 'difficulty', 'running_ability', 'elevation_profile', 'weekly_mileage_km', 'longest_run_km', 'runs_per_week', 'available_days', 'long_run_day', 'race_times_json', 'target_weekly_km']
+(1, 'Alex Marathoner', '1990-04-12', 68.0, 'Berlin Marathon', '2026-09-21', 4.3, 170, 300, 190, 48, 'Mild left achilles tendinopathy (2024), fully recovered.', '6 days, ~6-8 hours', '{"long_run_day": "Sunday", "surface": "road"}', '[..]', '[..]', 1, None, None, None, None, None, None, None, None, None, None, None)
+## coach_memories (0 rows) ['id', 'user_id', 'category', 'tag', 'note', 'active', 'created_at', 'updated_at']
+## daily_checkins (0 rows) ['id', 'user_id', 'date', 'soreness', 'energy', 'mood', 'soreness_note', 'created_at', 'updated_at']
+## chat_messages (0 rows) ['id', 'user_id', 'role', 'content', 'created_at', 'activity_id', 'actions_json']
+## push_subscriptions (0 rows) ['id', 'user_id', 'endpoint', 'p256dh', 'auth', 'user_agent', 'created_at']
+## sync_status (8 rows) ['id', 'key', 'value', 'updated_at', 'user_id']
+(1, 'ai_provider', 'claude', '[..]', 1)
+(2, 'ai_model', 'claude-sonnet-4-6', '[..]', 1)
+(3, 'last_activity_sync', '[..]', '[..]', 1)
+(4, 'last_daily_sync', '[..]', '[..]', 1)
+(5, 'last_calendar_sync', '[..]', '[..]', 1)
+(6, 'training_load_watermark', '[..]', '[..]', 1)
+(7, 'threshold_estimate', '{"fp": "90|70|70|[..]", "estimate": {"critical_power": {"value": 301.0, "method": "critical_power_2p", "confidence": "high", "sample_size": 70, "note": null}, "w_prime": 4335.0, "threshold_pace_min_km": {"value": 3.97, "method": "critical_velocity", "confidence": "high", "sample_size": 70, "note": null}, "threshold_hr": {"value": 160.0, "method": "sustained_effort", "confidence": "medium", "sample_size": 22, "note": null}, "max_hr": {"value": 181.0, "method": "observed_max", "confidence": "high", "sample_size": 70, "note": null}, "lookback_days": 90, "activities_analyzed": 70}, "power_frontier": [{"duration": 5, "value": 436.0, "weight": 0.[..], "sample_size": 70}, {"duration": 30, "value": 374.0, "weight": 0.[..], "sample_size": 70}, {"duration": 60, "value": 350.0, "weight": 0.[..], "sample_size": 70}, {"duration": 120, "value": 334.0, "weight": 0.[..], "sample_size": 70}, {"duration": 300, "value": 322.0, "weight": 0.[..], "sample_size": 70}, {"duration": 600, "value": 312.0, "weight": 0.[..], "sample_size": 70}, {"duration": 1200, "value": 304.0, "weight": 0.[..], "sample_size": 70}, {"duration": 1800, "value": 299.0, "weight": 0.[..], "sample_size": 70}], "pace_frontier": [{"duration": 5, "value": 6.397, "weight": 0.[..], "sample_size": 70}, {"duration": 30, "value": 5.815, "weight": 0.[..], "sample_size": 70}, {"duration": 60, "value": 5.511, "weight": 0.[..], "sample_size": 70}, {"duration": 300, "value": 4.885, "weight": 0.[..], "sample_size": 70}, {"duration": 600, "value": 4.675, "weight": 0.[..], "sample_size": 70}, {"duration": 1200, "value": 4.419, "weight": 0.[..], "sample_size": 70}, {"duration": 1800, "value": 4.289, "weight": 0.[..], "sample_size": 70}]}', '[..]', 1)
+(8, 'personal_records_backfill_version', '2', '[..]', 1)
+## zone_configs (15 rows) ['id', 'zone_type', 'zone_number', 'zone_name', 'zone_color', 'min_pct', 'max_pct', 'user_id']
+(1, 'hr', 1, 'Recovery', '#2ecc71', None, 81.0, 1)
+(2, 'hr', 2, 'Aerobic', '#3498db', 81.0, 90.0, 1)
+(3, 'hr', 3, 'Tempo', '#f39c12', 90.0, 96.0, 1)
+(4, 'hr', 4, 'Threshold', '#e67e22', 96.0, 103.0, 1)
+(5, 'hr', 5, 'VO2max', '#e74c3c', 103.0, None, 1)
+(6, 'pace', 1, 'Easy', '#2ecc71', 115.0, None, 1)
+(7, 'pace', 2, 'Aerobic', '#3498db', 106.0, 115.0, 1)
+(8, 'pace', 3, 'Tempo', '#f39c12', 100.0, 106.0, 1)
+(9, 'pace', 4, 'Threshold', '#e67e22', 94.0, 100.0, 1)
+(10, 'pace', 5, 'Speed', '#e74c3c', None, 94.0, 1)
+(11, 'power', 1, 'Recovery', '#2ecc71', None, 55.0, 1)
+(12, 'power', 2, 'Endurance', '#3498db', 55.0, 75.0, 1)
+(13, 'power', 3, 'Tempo', '#f39c12', 75.0, 90.0, 1)
+(14, 'power', 4, 'Threshold', '#e67e22', 90.0, 105.0, 1)
+(15, 'power', 5, 'VO2max', '#e74c3c', 105.0, None, 1)
+## metric_zones (20 rows) ['id', 'metric_key', 'zone_name', 'zone_color', 'percentile_label', 'min_value', 'max_value']
+(1, 'cadence', 'excellent', '#ff69b4', '>95%', 185.0, None)
+(2, 'cadence', 'above_avg', '#3498db', '70-95%', 174.0, 185.0)
+(3, 'cadence', 'average', '#2ecc71', '30-69%', 163.0, 173.0)
+(4, 'cadence', 'below_avg', '#f39c12', '5-29%', 151.0, 162.0)
+(5, 'cadence', 'poor', '#e74c3c', '<5%', None, 151.0)
+(6, 'gct', 'excellent', '#ff69b4', '>95%', None, 208.0)
+(7, 'gct', 'above_avg', '#3498db', '70-95%', 208.0, 240.0)
+(8, 'gct', 'average', '#2ecc71', '30-69%', 241.0, 272.0)
+(9, 'gct', 'below_avg', '#f39c12', '5-29%', 273.0, 305.0)
+(10, 'gct', 'poor', '#e74c3c', '<5%', 305.0, None)
+(11, 'vert_osc', 'excellent', '#ff69b4', '>95%', None, 6.4)
+(12, 'vert_osc', 'above_avg', '#3498db', '70-95%', 6.4, 8.1)
+(13, 'vert_osc', 'average', '#2ecc71', '30-69%', 8.1, 9.7)
+(14, 'vert_osc', 'below_avg', '#f39c12', '5-29%', 9.7, 11.5)
+(15, 'vert_osc', 'poor', '#e74c3c', '<5%', 11.5, None)
+(16, 'vert_ratio', 'excellent', '#ff69b4', '>95%', None, 6.1)
+(17, 'vert_ratio', 'above_avg', '#3498db', '70-95%', 6.1, 7.4)
+(18, 'vert_ratio', 'average', '#2ecc71', '30-69%', 7.4, 8.6)
+(19, 'vert_ratio', 'below_avg', '#f39c12', '5-29%', 8.6, 10.1)
+(20, 'vert_ratio', 'poor', '#e74c3c', '<5%', 10.1, None)
+## ai_jobs (0 rows) ['id', 'user_id', 'task_type', 'payload_json', 'status', 'attempts', 'max_attempts', 'error_message', 'created_at', 'updated_at', 'started_at', 'completed_at']
+## activities.rpe
+## counts
+activities 877
+daily_summaries 1095
+insights 200
+training_plans 1
+training_plan_days 28

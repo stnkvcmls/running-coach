@@ -1,0 +1,15 @@
+[request]
+method = "POST"
+path = "/api/v1/chat"
+body = '{"message": "How was my week?"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+cache-control = "no-cache"
+content-type = "text/event-stream; charset=utf-8"
+x-accel-buffering = "no"

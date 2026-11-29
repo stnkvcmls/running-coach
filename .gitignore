@@ -31,3 +31,9 @@ perf/*.db-shm
 perf/.garmin_tokens/
 output.json
 .benchmarks/
+rust/.record/
+rust/target/
+
+# Recorded cases over 100 MB (GitHub limit); regenerate with `rust-anything record rust/threshold-rs`
+rust/threshold-rs/cases.jsonl
+rust/threshold-rs/test-inputs.jsonl

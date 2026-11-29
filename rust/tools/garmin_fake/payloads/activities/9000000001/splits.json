@@ -1,0 +1,88 @@
+{
+ "lapDTOs": [
+  {
+   "distance": 1500,
+   "duration": 522.0,
+   "intensityType": "WARMUP",
+   "averageHR": 141
+  },
+  {
+   "distance": 800,
+   "duration": 192.0,
+   "intensityType": "ACTIVE",
+   "averageHR": 169
+  },
+  {
+   "distance": 400,
+   "duration": 156.0,
+   "intensityType": "REST",
+   "averageHR": 146
+  },
+  {
+   "distance": 800,
+   "duration": 192.0,
+   "intensityType": "ACTIVE",
+   "averageHR": 169
+  },
+  {
+   "distance": 400,
+   "duration": 156.0,
+   "intensityType": "REST",
+   "averageHR": 146
+  },
+  {
+   "distance": 800,
+   "duration": 192.0,
+   "intensityType": "ACTIVE",
+   "averageHR": 169
+  },
+  {
+   "distance": 400,
+   "duration": 156.0,
+   "intensityType": "REST",
+   "averageHR": 146
+  },
+  {
+   "distance": 800,
+   "duration": 192.0,
+   "intensityType": "ACTIVE",
+   "averageHR": 169
+  },
+  {
+   "distance": 400,
+   "duration": 156.0,
+   "intensityType": "REST",
+   "averageHR": 146
+  },
+  {
+   "distance": 800,
+   "duration": 192.0,
+   "intensityType": "ACTIVE",
+   "averageHR": 169
+  },
+  {
+   "distance": 400,
+   "duration": 156.0,
+   "intensityType": "REST",
+   "averageHR": 146
+  },
+  {
+   "distance": 800,
+   "duration": 192.0,
+   "intensityType": "ACTIVE",
+   "averageHR": 169
+  },
+  {
+   "distance": 400,
+   "duration": 156.0,
+   "intensityType": "REST",
+   "averageHR": 146
+  },
+  {
+   "distance": 1300,
+   "duration": 452.4,
+   "intensityType": "COOLDOWN",
+   "averageHR": 143
+  }
+ ]
+}

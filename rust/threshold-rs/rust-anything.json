@@ -1,0 +1,128 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/threshold.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "threshold-rs",
+  "exports": [
+    {
+      "name": "apply_estimate_to_profile",
+      "file": "app/threshold.py",
+      "line": 1176,
+      "params": [
+        {
+          "name": "profile",
+          "ts_type": "AthleteProfile",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "estimate",
+          "ts_type": "ThresholdEstimate",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fields",
+          "ts_type": "string[] | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "format_threshold_estimate_context",
+      "file": "app/threshold.py",
+      "line": 1212,
+      "params": [
+        {
+          "name": "estimate",
+          "ts_type": "ThresholdEstimate",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "profile",
+          "ts_type": "AthleteProfile | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "estimate_thresholds",
+      "file": "app/threshold.py",
+      "line": 699,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "resolve_comparison_window",
+      "file": "app/threshold.py",
+      "line": 1002,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "get_performance_curve_data",
+      "file": "app/threshold.py",
+      "line": 1129,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "FieldEstimate",
+      "file": "app/threshold.py",
+      "line": 82,
+      "reason": "class: decorated with `@dataclass`, public class attribute `confidence`, public class attribute `method`, public class attribute `note`, public class attribute `sample_size`, public class attribute `value`"
+    },
+    {
+      "name": "ThresholdEstimate",
+      "file": "app/threshold.py",
+      "line": 95,
+      "reason": "class: decorated with `@dataclass`, public class attribute `activities_analyzed`, public class attribute `critical_power`, public class attribute `lookback_days`, public class attribute `max_hr`, public class attribute `threshold_hr`, public class attribute `threshold_pace_min_km`, public class attribute `w_prime`"
+    },
+    {
+      "name": "CurvePoint",
+      "file": "app/threshold.py",
+      "line": 800,
+      "reason": "class: decorated with `@dataclass`, public class attribute `actual_value`, public class attribute `duration_sec`, public class attribute `model_value`"
+    },
+    {
+      "name": "RacePrediction",
+      "file": "app/threshold.py",
+      "line": 807,
+      "reason": "class: decorated with `@dataclass`, public class attribute `distance_label`, public class attribute `distance_m`, public class attribute `predicted_pace_min_km`, public class attribute `predicted_time_sec`"
+    },
+    {
+      "name": "PerformanceCurveWindow",
+      "file": "app/threshold.py",
+      "line": 815,
+      "reason": "class: decorated with `@dataclass`, public class attribute `activities_analyzed`, public class attribute `critical_power`, public class attribute `critical_velocity`, public class attribute `d_prime`, public class attribute `end`, public class attribute `label`, public class attribute `pace_points`, public class attribute `power_points`, public class attribute `start`, public class attribute `w_prime`"
+    },
+    {
+      "name": "ComparisonDelta",
+      "file": "app/threshold.py",
+      "line": 830,
+      "reason": "class: decorated with `@dataclass`, public class attribute `current_value`, public class attribute `delta`, public class attribute `label`, public class attribute `metric`, public class attribute `previous_value`, public class attribute `unit`"
+    },
+    {
+      "name": "PerformanceCurveData",
+      "file": "app/threshold.py",
+      "line": 840,
+      "reason": "class: decorated with `@dataclass`, public class attribute `activities_analyzed`, public class attribute `comparison`, public class attribute `critical_power`, public class attribute `critical_velocity`, public class attribute `d_prime`, public class attribute `deltas`, public class attribute `lookback_days`, public class attribute `pace_points`, public class attribute `power_points`, public class attribute `race_predictions`, public class attribute `w_prime`"
+    }
+  ]
+}

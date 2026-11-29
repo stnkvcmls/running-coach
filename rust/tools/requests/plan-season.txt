@@ -1,0 +1,3 @@
+# Run with --setup-sql plan-season-a.sql / -b.sql / -c.sql at several pins (2026-06-23, 2026-07-14, 2026-08-10, 2026-08-17, 2026-09-14, 2026-09-21, 2026-12-01).
+GET /api/v1/season-plan
+GET /api/v1/season-plan

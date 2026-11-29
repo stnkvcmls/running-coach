@@ -1,0 +1,475 @@
+{"fn": "sport_category", "args": [":"], "ok": "other"}
+{"fn": "sport_category", "args": [], "error": "TypeError: sport_category() missing 1 required positional argument: 'activity_type'"}
+{"fn": "sport_category", "args": ["trailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["./x/**/*.json"], "ok": "other"}
+{"fn": "sport_category", "args": ["src/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": [{"$undefined": true}], "error": "TypeError: sport_category() missing 1 required positional argument: 'activity_type'"}
+{"fn": "sport_category", "args": ["a"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["ünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": ["HELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mix"], "ok": "other"}
+{"fn": "sport_category", "args": ["Hello World"], "ok": "other"}
+{"fn": "sport_category", "args": ["ns:key.path"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語のテキスト"], "ok": "other"}
+{"fn": "sport_category", "args": ["abcİstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["hello"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparated"], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mixkey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["﻿bom"], "ok": "other"}
+{"fn": "sport_category", "args": ["ünïcödéa:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": [".leading"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..b"], "ok": "other"}
+{"fn": "sport_category", "args": ["é"], "ok": "other"}
+{"fn": "sport_category", "args": ["src/a/b.tshello"], "ok": "other"}
+{"fn": "sport_category", "args": ["abc"], "ok": "other"}
+{"fn": "sport_category", "args": ["﻿bomkey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["  padded  ab"], "ok": "other"}
+{"fn": "sport_category", "args": [""], "ok": "other"}
+{"fn": "sport_category", "args": ["straßeline1\nline2"], "ok": "other"}
+{"fn": "sport_category", "args": ["ns:key.pathhello world"], "ok": "other"}
+{"fn": "sport_category", "args": ["  padded  "], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mixline1\nline2"], "ok": "other"}
+{"fn": "sport_category", "args": ["abtrailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["trailing.abc"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} itemskey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["hello world"], "ok": "other"}
+{"fn": "sport_category", "args": ["src/a/b.tsabc"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.c"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1ΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": [".leadingİstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["Hello Worlda.b.c"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀trailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["ab"], "ok": "other"}
+{"fn": "sport_category", "args": ["a:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀cé"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.cemoji 👍🏽 mix"], "ok": "other"}
+{"fn": "sport_category", "args": ["line1\nline2"], "ok": "other"}
+{"fn": "sport_category", "args": ["abcHello World"], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mixa..b"], "ok": "other"}
+{"fn": "sport_category", "args": ["ΣΊΣΥΦΟΣ﻿bom"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..bhello world"], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mix😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["./x/**/*.jsonsrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["ns:key.patha:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["ab.leading"], "ok": "other"}
+{"fn": "sport_category", "args": ["ΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparatedns:key.path"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbulhello world"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparateda:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀ca:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1ünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbulsrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["src/a/b.tssrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語のテキスト  padded  "], "ok": "other"}
+{"fn": "sport_category", "args": ["hello worlda😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["straße"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbulünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": [".leadingab"], "ok": "other"}
+{"fn": "sport_category", "args": ["trailing.İstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["  padded  straße"], "ok": "other"}
+{"fn": "sport_category", "args": ["hello world:"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.c{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["./x/**/*.json:"], "ok": "other"}
+{"fn": "sport_category", "args": ["src/a/b.tstrailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["ΣΊΣΥΦΟΣsrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.ctab\tseparated"], "ok": "other"}
+{"fn": "sport_category", "args": ["line1\nline2a😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["é😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..btrailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["éΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.c./x/**/*.json"], "ok": "other"}
+{"fn": "sport_category", "args": ["é:"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparatedsrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1HELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀csrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語のテキストab"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbulns:key.path"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀ab"], "ok": "other"}
+{"fn": "sport_category", "args": [".leading{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["line1\nline2hello world"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparatedΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["éİstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparatedhello"], "ok": "other"}
+{"fn": "sport_category", "args": [".leading日本語のテキスト"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.cHELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} itemsemoji 👍🏽 mix"], "ok": "other"}
+{"fn": "sport_category", "args": ["abcé"], "ok": "other"}
+{"fn": "sport_category", "args": ["abc﻿bom"], "ok": "other"}
+{"fn": "sport_category", "args": ["HELLOabc"], "ok": "other"}
+{"fn": "sport_category", "args": ["./x/**/*.jsona😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["trailing.ns:key.path"], "ok": "other"}
+{"fn": "sport_category", "args": ["hello world./x/**/*.json"], "ok": "other"}
+{"fn": "sport_category", "args": ["./x/**/*.jsonünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀cHELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1emoji 👍🏽 mix"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..bhello"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} items./x/**/*.json"], "ok": "other"}
+{"fn": "sport_category", "args": ["a:b:ca.b.c"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbul😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["Hello World  padded  "], "ok": "other"}
+{"fn": "sport_category", "args": ["😀ünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": ["ünïcödésrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..b.leading"], "ok": "other"}
+{"fn": "sport_category", "args": ["helloa"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..bİstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["src/a/b.tsab"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀日本語のテキスト"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparated.leading"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} itemsünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": [":{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["abcHELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbulstraße"], "ok": "other"}
+{"fn": "sport_category", "args": [":ab"], "ok": "other"}
+{"fn": "sport_category", "args": ["HELLO﻿bom"], "ok": "other"}
+{"fn": "sport_category", "args": ["﻿bomhello"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語のテキスト:"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀cHello World"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbula..b"], "ok": "other"}
+{"fn": "sport_category", "args": ["ünïcödékey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparatedHello World"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..ba😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["Hello Worldkey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.ca😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["hello  padded  "], "ok": "other"}
+{"fn": "sport_category", "args": ["hello worlda:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["trailing.HELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["﻿bomab"], "ok": "other"}
+{"fn": "sport_category", "args": ["﻿boma"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} items:"], "ok": "other"}
+{"fn": "sport_category", "args": ["ΣΊΣΥΦΟΣa:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["  padded    padded  "], "ok": "other"}
+{"fn": "sport_category", "args": ["hello worldsrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..b:"], "ok": "other"}
+{"fn": "sport_category", "args": [".leadingHELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀cünïcödé"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀a.b.c"], "ok": "other"}
+{"fn": "sport_category", "args": [".leadinga😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["  padded  ./x/**/*.json"], "ok": "other"}
+{"fn": "sport_category", "args": ["Hello Worldtrailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["a..b{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} itemsé"], "ok": "other"}
+{"fn": "sport_category", "args": ["abc./x/**/*.json"], "ok": "other"}
+{"fn": "sport_category", "args": ["aΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} itemsa"], "ok": "other"}
+{"fn": "sport_category", "args": ["line1\nline2a"], "ok": "other"}
+{"fn": "sport_category", "args": ["a..bΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbula😀b😀c"], "ok": "other"}
+{"fn": "sport_category", "args": ["ns:key.path😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["HELLOhello"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.ca"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語のテキストstraße"], "ok": "other"}
+{"fn": "sport_category", "args": ["abc.leading"], "ok": "other"}
+{"fn": "sport_category", "args": ["a.b.ckey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": [":trailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀ckey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["Hello Worldhello world"], "ok": "other"}
+{"fn": "sport_category", "args": ["aa..b"], "ok": "other"}
+{"fn": "sport_category", "args": ["abkey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["./x/**/*.json{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["a﻿bom"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語のテキストa:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["abcsrc/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀hello"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀emoji 👍🏽 mix"], "ok": "other"}
+{"fn": "sport_category", "args": ["ΣΊΣΥΦΟΣ日本語のテキスト"], "ok": "other"}
+{"fn": "sport_category", "args": ["a:b:ckey_name-1"], "ok": "other"}
+{"fn": "sport_category", "args": ["abHELLO"], "ok": "other"}
+{"fn": "sport_category", "args": ["éa:b:c"], "ok": "other"}
+{"fn": "sport_category", "args": ["hello worlda"], "ok": "other"}
+{"fn": "sport_category", "args": ["trailing.ΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mixhello"], "ok": "other"}
+{"fn": "sport_category", "args": [":  padded  "], "ok": "other"}
+{"fn": "sport_category", "args": ["ΣΊΣΥΦΟΣ{name} has {count} items"], "ok": "other"}
+{"fn": "sport_category", "args": ["éHello World"], "ok": "other"}
+{"fn": "sport_category", "args": ["{name} has {count} itemsİstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀cΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1src/a/b.ts"], "ok": "other"}
+{"fn": "sport_category", "args": ["ns:key.pathİstanbul"], "ok": "other"}
+{"fn": "sport_category", "args": ["😀é"], "ok": "other"}
+{"fn": "sport_category", "args": ["İstanbulΣΊΣΥΦΟΣ"], "ok": "other"}
+{"fn": "sport_category", "args": ["tab\tseparatedtrailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["emoji 👍🏽 mixtrailing."], "ok": "other"}
+{"fn": "sport_category", "args": ["abab"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b😀c😀"], "ok": "other"}
+{"fn": "sport_category", "args": ["key_name-1日本語のテキスト"], "ok": "other"}
+{"fn": "sport_category", "args": ["héllo wörld"], "ok": "other"}
+{"fn": "sport_category", "args": ["👍🏽 thumbs"], "ok": "other"}
+{"fn": "sport_category", "args": ["日本語"], "ok": "other"}
+{"fn": "sport_category", "args": ["ılık ırmak"], "ok": "other"}
+{"fn": "sport_category", "args": ["👨‍👩‍👧 family"], "ok": "other"}
+{"fn": "sport_category", "args": ["a b"], "ok": "other"}
+{"fn": "sport_category", "args": ["a😀b"], "ok": "other"}
+{"fn": "sport_category", "args": ["a²b x½ y①"], "ok": "other"}
+{"fn": "sport_category", "args": ["aⅠb Ⅻ"], "ok": "other"}
+{"fn": "sport_category", "args": ["a𐐀b 𝐀bc"], "ok": "other"}
+{"fn": "sport_category", "args": ["कि ٣٤"], "ok": "other"}
+{"fn": "is_run", "args": [""], "ok": false}
+{"fn": "is_run", "args": [{"$undefined": true}], "error": "TypeError: is_run() missing 1 required positional argument: 'activity_type'"}
+{"fn": "is_run", "args": ["straße"], "ok": false}
+{"fn": "is_run", "args": ["hello world"], "ok": false}
+{"fn": "is_run", "args": ["src/a/b.ts"], "ok": false}
+{"fn": "is_run", "args": ["Hello World"], "ok": false}
+{"fn": "is_run", "args": ["ΣΊΣΥΦΟΣ"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキスト"], "ok": false}
+{"fn": "is_run", "args": ["a.b.c"], "ok": false}
+{"fn": "is_run", "args": ["emoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["a:b:ckey_name-1"], "ok": false}
+{"fn": "is_run", "args": ["{name} has {count} items"], "ok": false}
+{"fn": "is_run", "args": ["İstanbulé"], "ok": false}
+{"fn": "is_run", "args": ["😀"], "ok": false}
+{"fn": "is_run", "args": ["a:b:c"], "ok": false}
+{"fn": "is_run", "args": [], "error": "TypeError: is_run() missing 1 required positional argument: 'activity_type'"}
+{"fn": "is_run", "args": ["{name} has {count} itemsstraße"], "ok": false}
+{"fn": "is_run", "args": ["HELLO"], "ok": false}
+{"fn": "is_run", "args": [".leading😀"], "ok": false}
+{"fn": "is_run", "args": ["abc"], "ok": false}
+{"fn": "is_run", "args": ["é"], "ok": false}
+{"fn": "is_run", "args": ["straßeemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀c"], "ok": false}
+{"fn": "is_run", "args": ["{name} has {count} itemsa.b.c"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1"], "ok": false}
+{"fn": "is_run", "args": ["a.b.ctab\tseparated"], "ok": false}
+{"fn": "is_run", "args": ["hello"], "ok": false}
+{"fn": "is_run", "args": ["{name} has {count} itemssrc/a/b.ts"], "ok": false}
+{"fn": "is_run", "args": ["ab"], "ok": false}
+{"fn": "is_run", "args": [":"], "ok": false}
+{"fn": "is_run", "args": [".leading"], "ok": false}
+{"fn": "is_run", "args": ["  padded  "], "ok": false}
+{"fn": "is_run", "args": ["tab\tseparated"], "ok": false}
+{"fn": "is_run", "args": ["a..b"], "ok": false}
+{"fn": "is_run", "args": ["éns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["line1\nline2abc"], "ok": false}
+{"fn": "is_run", "args": ["straße日本語のテキスト"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["abHello World"], "ok": false}
+{"fn": "is_run", "args": ["😀hello world"], "ok": false}
+{"fn": "is_run", "args": [".leadingtrailing."], "ok": false}
+{"fn": "is_run", "args": ["hello worldHello World"], "ok": false}
+{"fn": "is_run", "args": ["a"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["HELLOa.b.c"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.path{name} has {count} items"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödé"], "ok": false}
+{"fn": "is_run", "args": ["HELLOhello"], "ok": false}
+{"fn": "is_run", "args": ["trailing."], "ok": false}
+{"fn": "is_run", "args": ["Hello Worlda.b.c"], "ok": false}
+{"fn": "is_run", "args": ["line1\nline2"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.pathemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["İstanbul"], "ok": false}
+{"fn": "is_run", "args": ["a:b:chello world"], "ok": false}
+{"fn": "is_run", "args": ["abns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["a.b.cünïcödé"], "ok": false}
+{"fn": "is_run", "args": ["﻿bom"], "ok": false}
+{"fn": "is_run", "args": ["src/a/b.tshello"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.pathtrailing."], "ok": false}
+{"fn": "is_run", "args": ["straße:"], "ok": false}
+{"fn": "is_run", "args": [".leadinghello"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödé😀"], "ok": false}
+{"fn": "is_run", "args": ["src/a/b.ts./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["abé"], "ok": false}
+{"fn": "is_run", "args": ["  padded  {name} has {count} items"], "ok": false}
+{"fn": "is_run", "args": ["trailing.a:b:c"], "ok": false}
+{"fn": "is_run", "args": ["emoji 👍🏽 mixa😀b😀c"], "ok": false}
+{"fn": "is_run", "args": ["helloabc"], "ok": false}
+{"fn": "is_run", "args": ["HELLOhello world"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀csrc/a/b.ts"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödéstraße"], "ok": false}
+{"fn": "is_run", "args": ["a:b:c日本語のテキスト"], "ok": false}
+{"fn": "is_run", "args": ["a:b:cHello World"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀cΣΊΣΥΦΟΣ"], "ok": false}
+{"fn": "is_run", "args": [":ab"], "ok": false}
+{"fn": "is_run", "args": ["éa.b.c"], "ok": false}
+{"fn": "is_run", "args": ["éé"], "ok": false}
+{"fn": "is_run", "args": [":é"], "ok": false}
+{"fn": "is_run", "args": [":  padded  "], "ok": false}
+{"fn": "is_run", "args": ["ΣΊΣΥΦΟΣline1\nline2"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキストab"], "ok": false}
+{"fn": "is_run", "args": ["a:b:c{name} has {count} items"], "ok": false}
+{"fn": "is_run", "args": ["straßeé"], "ok": false}
+{"fn": "is_run", "args": [".leadinghello world"], "ok": false}
+{"fn": "is_run", "args": ["a.b.cemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["😀İstanbul"], "ok": false}
+{"fn": "is_run", "args": ["  padded  :"], "ok": false}
+{"fn": "is_run", "args": ["emoji 👍🏽 mixhello world"], "ok": false}
+{"fn": "is_run", "args": ["İstanbul:"], "ok": false}
+{"fn": "is_run", "args": ["ΣΊΣΥΦΟΣsrc/a/b.ts"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.jsonHELLO"], "ok": false}
+{"fn": "is_run", "args": ["abc日本語のテキスト"], "ok": false}
+{"fn": "is_run", "args": ["a..bns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["ababc"], "ok": false}
+{"fn": "is_run", "args": ["emoji 👍🏽 mix./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["abcemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["tab\tseparatedΣΊΣΥΦΟΣ"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1Hello World"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキストé"], "ok": false}
+{"fn": "is_run", "args": ["HELLO{name} has {count} items"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀cabc"], "ok": false}
+{"fn": "is_run", "args": ["src/a/b.tsns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.json./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["a.b.c😀"], "ok": false}
+{"fn": "is_run", "args": ["tab\tseparateda..b"], "ok": false}
+{"fn": "is_run", "args": ["tab\tseparatedhello world"], "ok": false}
+{"fn": "is_run", "args": ["trailing.Hello World"], "ok": false}
+{"fn": "is_run", "args": ["﻿boma"], "ok": false}
+{"fn": "is_run", "args": ["line1\nline2ab"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.pathline1\nline2"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキストünïcödé"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.json  padded  "], "ok": false}
+{"fn": "is_run", "args": ["a..b.leading"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀cHELLO"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödé:"], "ok": false}
+{"fn": "is_run", "args": ["HELLOstraße"], "ok": false}
+{"fn": "is_run", "args": ["é日本語のテキスト"], "ok": false}
+{"fn": "is_run", "args": ["abc:"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀cİstanbul"], "ok": false}
+{"fn": "is_run", "args": ["a:b:cİstanbul"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1abc"], "ok": false}
+{"fn": "is_run", "args": ["abcstraße"], "ok": false}
+{"fn": "is_run", "args": ["trailing.emoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["a.b.ca:b:c"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1ünïcödé"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1ab"], "ok": false}
+{"fn": "is_run", "args": ["İstanbulemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["﻿bomemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキストstraße"], "ok": false}
+{"fn": "is_run", "args": ["a:b:cab"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀ctab\tseparated"], "ok": false}
+{"fn": "is_run", "args": ["a:b:cline1\nline2"], "ok": false}
+{"fn": "is_run", "args": ["İstanbula"], "ok": false}
+{"fn": "is_run", "args": ["{name} has {count} itemsab"], "ok": false}
+{"fn": "is_run", "args": ["line1\nline2HELLO"], "ok": false}
+{"fn": "is_run", "args": ["éa😀b😀c"], "ok": false}
+{"fn": "is_run", "args": ["😀a😀b😀c"], "ok": false}
+{"fn": "is_run", "args": [".leadingΣΊΣΥΦΟΣ"], "ok": false}
+{"fn": "is_run", "args": ["İstanbul  padded  "], "ok": false}
+{"fn": "is_run", "args": ["abİstanbul"], "ok": false}
+{"fn": "is_run", "args": ["HELLO./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": [":a"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキストabc"], "ok": false}
+{"fn": "is_run", "args": ["a😀b😀ca"], "ok": false}
+{"fn": "is_run", "args": ["hello worldabc"], "ok": false}
+{"fn": "is_run", "args": ["aline1\nline2"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキスト./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["a.b.ca..b"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1😀"], "ok": false}
+{"fn": "is_run", "args": ["éİstanbul"], "ok": false}
+{"fn": "is_run", "args": ["abca.b.c"], "ok": false}
+{"fn": "is_run", "args": ["éemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["straßea..b"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキストns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.pathHello World"], "ok": false}
+{"fn": "is_run", "args": ["a.b.ca😀b😀c"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödéemoji 👍🏽 mix"], "ok": false}
+{"fn": "is_run", "args": ["😀Hello World"], "ok": false}
+{"fn": "is_run", "args": ["a{name} has {count} items"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.pathns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["Hello Worldünïcödé"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödéHello World"], "ok": false}
+{"fn": "is_run", "args": ["::"], "ok": false}
+{"fn": "is_run", "args": ["Hello Worlda"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.jsonab"], "ok": false}
+{"fn": "is_run", "args": ["  padded  tab\tseparated"], "ok": false}
+{"fn": "is_run", "args": ["hello worldstraße"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.jsonΣΊΣΥΦΟΣ"], "ok": false}
+{"fn": "is_run", "args": ["日本語のテキスト:"], "ok": false}
+{"fn": "is_run", "args": ["  padded  ab"], "ok": false}
+{"fn": "is_run", "args": ["a:b:chello"], "ok": false}
+{"fn": "is_run", "args": ["hello world😀"], "ok": false}
+{"fn": "is_run", "args": ["aHello World"], "ok": false}
+{"fn": "is_run", "args": ["a.b.cstraße"], "ok": false}
+{"fn": "is_run", "args": ["{name} has {count} itemsa😀b😀c"], "ok": false}
+{"fn": "is_run", "args": [".leadinga..b"], "ok": false}
+{"fn": "is_run", "args": ["ahello"], "ok": false}
+{"fn": "is_run", "args": ["ΣΊΣΥΦΟΣa..b"], "ok": false}
+{"fn": "is_run", "args": ["ünïcödéé"], "ok": false}
+{"fn": "is_run", "args": ["tab\tseparatedé"], "ok": false}
+{"fn": "is_run", "args": [".leading  padded  "], "ok": false}
+{"fn": "is_run", "args": [".leadinga.b.c"], "ok": false}
+{"fn": "is_run", "args": ["ns:key.path:"], "ok": false}
+{"fn": "is_run", "args": ["é😀"], "ok": false}
+{"fn": "is_run", "args": ["./x/**/*.jsona..b"], "ok": false}
+{"fn": "is_run", "args": ["😀./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["key_name-1a..b"], "ok": false}
+{"fn": "is_run", "args": ["İstanbulab"], "ok": false}
+{"fn": "is_run", "args": ["a.b.ca"], "ok": false}
+{"fn": "is_run", "args": ["éstraße"], "ok": false}
+{"fn": "is_run", "args": ["line1\nline2./x/**/*.json"], "ok": false}
+{"fn": "is_run", "args": ["﻿bom:"], "ok": false}
+{"fn": "is_run", "args": ["emoji 👍🏽 mixHello World"], "ok": false}
+{"fn": "is_run", "args": ["éab"], "ok": false}
+{"fn": "is_run", "args": ["straßehello world"], "ok": false}
+{"fn": "is_run", "args": ["a..ba..b"], "ok": false}
+{"fn": "is_run", "args": [":a..b"], "ok": false}
+{"fn": "is_run", "args": ["HELLOns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["trailing.ns:key.path"], "ok": false}
+{"fn": "is_run", "args": ["héllo wörld"], "ok": false}
+{"fn": "is_run", "args": ["👍🏽 thumbs"], "ok": false}
+{"fn": "is_run", "args": ["日本語"], "ok": false}
+{"fn": "is_run", "args": ["ılık ırmak"], "ok": false}
+{"fn": "is_run", "args": ["👨‍👩‍👧 family"], "ok": false}
+{"fn": "is_run", "args": ["a b"], "ok": false}
+{"fn": "is_run", "args": ["a😀b"], "ok": false}
+{"fn": "is_run", "args": ["a²b x½ y①"], "ok": false}
+{"fn": "is_run", "args": ["aⅠb Ⅻ"], "ok": false}
+{"fn": "is_run", "args": ["a𐐀b 𝐀bc"], "ok": false}
+{"fn": "is_run", "args": ["कि ٣٤"], "ok": false}
+{"fn": "format_training_load_context", "args": [true], "error": "AttributeError: 'bool' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [{"$undefined": true}], "error": "TypeError: format_training_load_context() missing 1 required positional argument: 'point'"}
+{"fn": "format_training_load_context", "args": [], "error": "TypeError: format_training_load_context() missing 1 required positional argument: 'point'"}
+{"fn": "format_training_load_context", "args": [["a", 1]], "error": "AttributeError: 'list' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [[]], "error": "AttributeError: 'list' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [0], "error": "AttributeError: 'int' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [null], "ok": ""}
+{"fn": "format_training_load_context", "args": [{"a": {"b": "c"}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": ["x"], "error": "AttributeError: 'str' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [{"a": "b"}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [{}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_readiness_context", "args": [{"a": "b"}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [true], "error": "AttributeError: 'bool' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [{"a": {"b": "c"}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [{"$undefined": true}], "error": "TypeError: format_readiness_context() missing 1 required positional argument: 'readiness'"}
+{"fn": "format_readiness_context", "args": [], "error": "TypeError: format_readiness_context() missing 1 required positional argument: 'readiness'"}
+{"fn": "format_readiness_context", "args": [["a", 1]], "error": "AttributeError: 'list' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [[]], "error": "AttributeError: 'list' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [0], "error": "AttributeError: 'int' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [{}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": ["x"], "error": "AttributeError: 'str' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [null], "ok": ""}
+{"fn": "is_run", "args": ["running"], "ok": true}
+{"fn": "sport_category", "args": ["running"], "ok": "run"}
+{"fn": "is_run", "args": [null], "ok": false}
+{"fn": "sport_category", "args": [null], "ok": "other"}
+{"fn": "sport_category", "args": ["treadmill_running"], "ok": "run"}
+{"fn": "sport_category", "args": ["road_biking"], "ok": "ride"}
+{"fn": "sport_category", "args": ["indoor_cycling"], "ok": "ride"}
+{"fn": "sport_category", "args": ["lap_swimming"], "ok": "swim"}
+{"fn": "sport_category", "args": ["strength_training"], "ok": "strength"}
+{"fn": "sport_category", "args": ["yoga"], "ok": "strength"}
+{"fn": "sport_category", "args": ["hiking"], "ok": "other"}
+{"fn": "is_run", "args": ["cycling"], "ok": false}
+{"fn": "sport_category", "args": ["cycling"], "ok": "ride"}
+{"fn": "is_run", "args": ["road_biking"], "ok": false}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": 114.8, "ctl": 2.7, "atl": 15.3, "tsb": -12.6, "acwr": 5.658, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": "high", "sport_breakdown": {"ride": 114.8}, "form_zone": "productive_fatigue", "form_zone_label": "Productive training fatigue", "rsb_zone": "overreaching", "rsb_zone_label": "Overreaching — large load spike", "rsb_recommendation": "ACWR is above 1.5 — large load spike — significant overreaching. Prioritize recovery and avoid hard sessions until the ratio comes down."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 50, "label": "Fair", "verdict": "ease", "verdict_label": "Ease off today", "reasons": [], "sleep_component": null, "recovery_component": null, "fatigue_component": 50, "rhr_component": null, "hrv_component": null, "subjective_component": null}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "50.0"}, "ctl": 1.2, "atl": 6.7, "tsb": -5.5, "acwr": 5.658, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": "high", "sport_breakdown": {"run": {"$float": "50.0"}}, "form_zone": "neutral", "form_zone_label": "Neutral — race-ready range", "rsb_zone": "overreaching", "rsb_zone_label": "Overreaching — large load spike", "rsb_recommendation": "ACWR is above 1.5 — large load spike — significant overreaching. Prioritize recovery and avoid hard sessions until the ratio comes down."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 64, "label": "Good", "verdict": "train", "verdict_label": "Train as planned", "reasons": [], "sleep_component": null, "recovery_component": null, "fatigue_component": 64, "rhr_component": null, "hrv_component": null, "subjective_component": null}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_training_load_context", "args": [null], "ok": ""}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "100.0"}, "ctl": 2.4, "atl": 13.3, "tsb": {"$float": "-11.0"}, "acwr": 5.658, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": "high", "sport_breakdown": {"run": {"$float": "100.0"}}, "form_zone": "productive_fatigue", "form_zone_label": "Productive training fatigue", "rsb_zone": "overreaching", "rsb_zone_label": "Overreaching — large load spike", "rsb_recommendation": "ACWR is above 1.5 — large load spike — significant overreaching. Prioritize recovery and avoid hard sessions until the ratio comes down."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 53, "label": "Good", "verdict": "train", "verdict_label": "Train as planned", "reasons": [], "sleep_component": null, "recovery_component": null, "fatigue_component": 53, "rhr_component": null, "hrv_component": null, "subjective_component": null}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "80.0"}, "ctl": {"$float": "40.0"}, "atl": {"$float": "50.0"}, "tsb": {"$float": "-10.0"}, "acwr": 1.25, "ramp_rate_7d": 3.5, "ramp_rate_28d": {"$float": "10.0"}, "injury_risk": "low", "sport_breakdown": null, "form_zone": "neutral", "form_zone_label": "Neutral — race-ready range", "rsb_zone": "productive", "rsb_zone_label": "Productive — steady progression", "rsb_recommendation": "ACWR is in the 0.8–1.3 range — steady progression with load well-balanced for fitness gains. Keep building at this rate."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "80.0"}, "ctl": {"$float": "40.0"}, "atl": {"$float": "50.0"}, "tsb": {"$float": "-10.0"}, "acwr": 1.6, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": null, "sport_breakdown": null, "form_zone": "neutral", "form_zone_label": "Neutral — race-ready range", "rsb_zone": "overreaching", "rsb_zone_label": "Overreaching — large load spike", "rsb_recommendation": "ACWR is above 1.5 — large load spike — significant overreaching. Prioritize recovery and avoid hard sessions until the ratio comes down."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "80.0"}, "ctl": {"$float": "40.0"}, "atl": {"$float": "65.0"}, "tsb": {"$float": "-25.0"}, "acwr": 1.6, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": "high", "sport_breakdown": null, "form_zone": "productive_fatigue", "form_zone_label": "Productive training fatigue", "rsb_zone": "overreaching", "rsb_zone_label": "Overreaching — large load spike", "rsb_recommendation": "ACWR is above 1.5 — large load spike — significant overreaching. Prioritize recovery and avoid hard sessions until the ratio comes down."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "80.0"}, "ctl": {"$float": "40.0"}, "atl": {"$float": "50.0"}, "tsb": {"$float": "-10.0"}, "acwr": 1.35, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": "moderate", "sport_breakdown": null, "form_zone": "neutral", "form_zone_label": "Neutral — race-ready range", "rsb_zone": "overreaching", "rsb_zone_label": "Overreaching — elevated load", "rsb_recommendation": "ACWR is elevated (1.3–1.5) — elevated load — monitor fatigue. Hold your current load rather than ramping further this week."}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_readiness_context", "args": [null], "ok": ""}
+{"fn": "format_training_load_context", "args": [{"$object": "TrainingLoadPoint", "attrs": {"date": {"$repr": "date"}, "tss": {"$float": "80.0"}, "ctl": {"$float": "55.0"}, "atl": {"$float": "70.0"}, "tsb": {"$float": "-15.0"}, "acwr": null, "ramp_rate_7d": null, "ramp_rate_28d": null, "injury_risk": null, "sport_breakdown": null, "form_zone": "productive_fatigue", "form_zone_label": "Productive training fatigue", "rsb_zone": null, "rsb_zone_label": null, "rsb_recommendation": null}}], "error": "AttributeError: 'dict' object has no attribute 'ctl'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 75, "label": "Very Good", "verdict": "train", "verdict_label": "Train as planned", "reasons": [], "sleep_component": 80, "recovery_component": 70, "fatigue_component": 75, "rhr_component": null, "hrv_component": null, "subjective_component": null}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 40, "label": "Fair", "verdict": "ease", "verdict_label": "Ease off today", "reasons": ["Short or poor sleep last night.", "Body battery / stress show incomplete recovery."], "sleep_component": 40, "recovery_component": 40, "fatigue_component": null, "rhr_component": null, "hrv_component": null, "subjective_component": null}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 77, "label": "Very Good", "verdict": "train", "verdict_label": "Train as planned", "reasons": [], "sleep_component": 80, "recovery_component": 70, "fatigue_component": 75, "rhr_component": 90, "hrv_component": null, "subjective_component": null}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}
+{"fn": "format_readiness_context", "args": [{"$object": "TrainingReadiness", "attrs": {"score": 75, "label": "Very Good", "verdict": "train", "verdict_label": "Train as planned", "reasons": [], "sleep_component": null, "recovery_component": null, "fatigue_component": null, "rhr_component": null, "hrv_component": null, "subjective_component": 75}}], "error": "AttributeError: 'dict' object has no attribute 'score'"}

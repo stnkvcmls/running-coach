@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/api/v1/insights?category=%F0%9F%8F%83"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

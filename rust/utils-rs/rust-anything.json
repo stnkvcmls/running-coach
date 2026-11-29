@@ -1,0 +1,86 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/utils.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "utils-rs",
+  "exports": [
+    {
+      "name": "safe_json_loads",
+      "file": "app/utils.py",
+      "line": 50,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parse_activity_charts",
+      "file": "app/utils.py",
+      "line": 60,
+      "params": [
+        {
+          "name": "laps_data",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parse_activity_route",
+      "file": "app/utils.py",
+      "line": 145,
+      "params": [
+        {
+          "name": "laps_data",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "points",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "300"
+        }
+      ],
+      "returns": "dict | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "local_today",
+      "file": "app/utils.py",
+      "line": 27,
+      "reason": "reads the clock; takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "calculate_age",
+      "file": "app/utils.py",
+      "line": 41,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    }
+  ]
+}

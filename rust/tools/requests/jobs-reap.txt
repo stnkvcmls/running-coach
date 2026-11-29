@@ -1,0 +1,20 @@
+# Startup reap (jobs-reap.sql is applied before the servers start) and what the worker does with the reaped jobs.
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-reap.txt \
+#           --setup-sql rust/tools/requests/jobs-reap.sql --mask-now --mask-recent-insights
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4
+GET /api/v1/jobs/5
+GET /api/v1/jobs/6
+SNAPSHOT after-startup-reap
+GET /api/v1/today
+SLEEP 40
+SNAPSHOT first-poll
+SLEEP 32
+SNAPSHOT second-poll
+SLEEP 32
+SNAPSHOT third-poll
+GET /api/v1/jobs/1
+GET /api/v1/jobs/3
+GET /api/v1/jobs/4

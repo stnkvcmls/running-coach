@@ -1,0 +1,124 @@
+{
+ "name": "empty",
+ "accounts": {
+  "fake.runner@example.test": {
+   "password": "fake-pass-1"
+  },
+  "mfa.runner@example.test": {
+   "password": "fake-pass-1",
+   "mfa_code": "123456"
+  }
+ },
+ "routes": [
+  {
+   "path": "/userprofile-service/socialProfile",
+   "respond": {
+    "status": 200,
+    "json": {
+     "displayName": "fakerunner",
+     "fullName": "Fake Runner",
+     "profileId": 4242
+    }
+   }
+  },
+  {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": "0",
+    "limit": "20"
+   },
+   "respond": {
+    "status": 200,
+    "json": []
+   }
+  },
+  {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": "0",
+    "limit": "100"
+   },
+   "respond": {
+    "status": 200,
+    "json": []
+   }
+  },
+  {
+   "path": "/activitylist-service/activities/search/activities",
+   "params": {
+    "start": "100",
+    "limit": "100"
+   },
+   "respond": {
+    "status": 200,
+    "json": []
+   }
+  },
+  {
+   "path_re": "/usersummary-service/usersummary/daily/.*",
+   "respond": {
+    "status": 200,
+    "json": {}
+   }
+  },
+  {
+   "path_re": "/wellness-service/wellness/dailySleepData/.*",
+   "respond": {
+    "status": 200,
+    "json": {}
+   }
+  },
+  {
+   "path_re": "/hrv-service/hrv/.*",
+   "respond": {
+    "status": 204
+   }
+  },
+  {
+   "path_re": "/calendar-service/year/\\d+/month/\\d+",
+   "respond": {
+    "status": 200,
+    "json": {}
+   }
+  },
+  {
+   "path": "/userprofile-service/userprofile/user-settings",
+   "respond": {
+    "status": 200,
+    "json": {
+     "userData": {}
+    }
+   }
+  },
+  {
+   "path": "/weight-service/weight/dateRange",
+   "respond": {
+    "status": 200,
+    "json": {
+     "dateWeightList": []
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/workout-service/workout",
+   "respond": {
+    "status": 200,
+    "json": {
+     "workoutId": 777000111,
+     "workoutName": "x"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path_re": "/workout-service/schedule/\\d+",
+   "respond": {
+    "status": 200,
+    "json": {
+     "workoutScheduleId": 55
+    }
+   }
+  }
+ ]
+}

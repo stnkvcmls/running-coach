@@ -1,0 +1,517 @@
+# daily + calendar groups. Seed data runs 2023-06-25 .. 2026-06-23; the clock is pinned at 2026-06-23 18:30 UTC.
+# --- /today: spread over the 3-year range, boundaries, odd and invalid dates
+GET /api/v1/today
+GET /api/v1/today?date=2023-06-24
+GET /api/v1/today?date=2023-06-25
+GET /api/v1/today?date=2023-06-26
+GET /api/v1/today?date=2023-07-02
+GET /api/v1/today?date=2023-08-15
+GET /api/v1/today?date=2023-09-30
+GET /api/v1/today?date=2023-12-31
+GET /api/v1/today?date=2024-01-01
+GET /api/v1/today?date=2024-02-28
+GET /api/v1/today?date=2024-02-29
+GET /api/v1/today?date=2024-03-01
+GET /api/v1/today?date=2024-03-31
+GET /api/v1/today?date=2024-05-12
+GET /api/v1/today?date=2024-07-04
+GET /api/v1/today?date=2024-08-19
+GET /api/v1/today?date=2024-10-27
+GET /api/v1/today?date=2024-12-25
+GET /api/v1/today?date=2025-01-01
+GET /api/v1/today?date=2025-02-14
+GET /api/v1/today?date=2025-03-30
+GET /api/v1/today?date=2025-04-20
+GET /api/v1/today?date=2025-05-31
+GET /api/v1/today?date=2025-06-23
+GET /api/v1/today?date=2025-08-08
+GET /api/v1/today?date=2025-09-26
+GET /api/v1/today?date=2025-10-26
+GET /api/v1/today?date=2025-11-10
+GET /api/v1/today?date=2025-12-31
+GET /api/v1/today?date=2026-01-15
+GET /api/v1/today?date=2026-02-28
+GET /api/v1/today?date=2026-03-29
+GET /api/v1/today?date=2026-04-14
+GET /api/v1/today?date=2026-04-15
+GET /api/v1/today?date=2026-05-01
+GET /api/v1/today?date=2026-05-24
+GET /api/v1/today?date=2026-06-01
+GET /api/v1/today?date=2026-06-08
+GET /api/v1/today?date=2026-06-14
+GET /api/v1/today?date=2026-06-15
+GET /api/v1/today?date=2026-06-21
+GET /api/v1/today?date=2026-06-22
+GET /api/v1/today?date=2026-06-23
+GET /api/v1/today?date=2026-06-24
+GET /api/v1/today?date=2026-06-30
+GET /api/v1/today?date=2026-07-11
+GET /api/v1/today?date=2026-08-07
+GET /api/v1/today?date=2026-09-21
+GET /api/v1/today?date=2026-12-31
+GET /api/v1/today?date=2027-01-01
+GET /api/v1/today?date=2000-01-01
+GET /api/v1/today?date=1999-12-31
+GET /api/v1/today?date=2023-06-01
+GET /api/v1/today?date=garbage
+GET /api/v1/today?date=2026-02-30
+GET /api/v1/today?date=2026-13-01
+GET /api/v1/today?date=2026-00-10
+GET /api/v1/today?date=2026-06-00
+GET /api/v1/today?date=2026-6-3
+GET /api/v1/today?date=2026-06-3
+GET /api/v1/today?date=2026-06-23x
+GET /api/v1/today?date=20260623
+GET /api/v1/today?date=2026-06-23T00:00:00
+GET /api/v1/today?date=2026/06/23
+GET /api/v1/today?date=0000-01-01
+GET /api/v1/today?date=0001-01-01
+GET /api/v1/today?date=0001-01-03
+GET /api/v1/today?date=0001-01-08
+GET /api/v1/today?date=9999-12-31
+GET /api/v1/today?date=10000-01-01
+GET /api/v1/today?date=2026-06-31
+GET /api/v1/today?date=2026-04-31
+GET /api/v1/today?date=2023-02-29
+GET /api/v1/today?date=2024-02-30
+GET /api/v1/today?date=%20
+GET /api/v1/today?date=
+GET /api/v1/today?date=2026-06-%20%203
+GET /api/v1/today?date=2026-06-%203
+GET /api/v1/today?date=%EF%BC%92%EF%BC%90%EF%BC%92%EF%BC%96-06-10
+GET /api/v1/today?date=2026-06-%F0%9F%8F%83
+GET /api/v1/today?date=%D0%B8%D1%8E%D0%BD
+GET /api/v1/today?date=2026-06-10&date=2026-06-11
+GET /api/v1/today?date=bad&date=2026-06-12
+GET /api/v1/today?date=2026-06-12&date=bad
+GET /api/v1/today?date
+GET /api/v1/today?foo=bar&date=2026-06-13
+GET /api/v1/today?date=2026-06-13&limit=abc
+GET /api/v1/today?date=2026%2D06%2D14
+GET /api/v1/today?date=2026-06-15%00
+# --- /today far ahead extends daily_load_series (a write on a read); older dates then read the rows
+GET /api/v1/today?date=2027-03-15
+GET /api/v1/today?date=2026-06-20
+GET /api/v1/today?date=2027-06-23
+GET /api/v1/today?date=2026-07-04
+# --- /daily-summaries
+GET /api/v1/daily-summaries
+GET /api/v1/daily-summaries?page=1
+GET /api/v1/daily-summaries?page=2
+GET /api/v1/daily-summaries?page=3&limit=10
+GET /api/v1/daily-summaries?page=37
+GET /api/v1/daily-summaries?page=36&limit=30
+GET /api/v1/daily-summaries?page=37&limit=30
+GET /api/v1/daily-summaries?page=1096&limit=1
+GET /api/v1/daily-summaries?page=1095&limit=1
+GET /api/v1/daily-summaries?limit=1
+GET /api/v1/daily-summaries?limit=100
+GET /api/v1/daily-summaries?limit=101
+GET /api/v1/daily-summaries?limit=0
+GET /api/v1/daily-summaries?limit=-1
+GET /api/v1/daily-summaries?limit=abc
+GET /api/v1/daily-summaries?limit=
+GET /api/v1/daily-summaries?limit
+GET /api/v1/daily-summaries?page=0
+GET /api/v1/daily-summaries?page=-1
+GET /api/v1/daily-summaries?page=abc
+GET /api/v1/daily-summaries?page=abc&limit=abc
+GET /api/v1/daily-summaries?page=0&limit=1000
+GET /api/v1/daily-summaries?page=1.0
+GET /api/v1/daily-summaries?page=1.5
+GET /api/v1/daily-summaries?page=+2
+GET /api/v1/daily-summaries?page=%202
+GET /api/v1/daily-summaries?page=1_0
+GET /api/v1/daily-summaries?page=0x10
+GET /api/v1/daily-summaries?page=1e1
+GET /api/v1/daily-summaries?page=%D9%A1
+GET /api/v1/daily-summaries?limit=5.0
+GET /api/v1/daily-summaries?limit=1_0
+GET /api/v1/daily-summaries?limit=%205%20
+GET /api/v1/daily-summaries?limit=true
+GET /api/v1/daily-summaries?page=1&page=2
+GET /api/v1/daily-summaries?page=1&page=abc
+GET /api/v1/daily-summaries?page=abc&page=2
+GET /api/v1/daily-summaries?page=99999999999999999999
+GET /api/v1/daily-summaries?page=9223372036854775807
+GET /api/v1/daily-summaries?page=9223372036854775808&limit=1
+GET /api/v1/daily-summaries?page=4611686018427387904&limit=2
+GET /api/v1/daily-summaries?page=4611686018427387905&limit=2
+GET /api/v1/daily-summaries?limit=99999999999999999999
+GET /api/v1/daily-summaries?page=-99999999999999999999
+GET /api/v1/daily-summaries?page=00001
+GET /api/v1/daily-summaries?page=%EF%BC%91
+GET /api/v1/daily-summaries?foo=bar
+# --- /daily-summaries/{id}
+GET /api/v1/daily-summaries/1
+GET /api/v1/daily-summaries/2
+GET /api/v1/daily-summaries/3
+GET /api/v1/daily-summaries/10
+GET /api/v1/daily-summaries/100
+GET /api/v1/daily-summaries/250
+GET /api/v1/daily-summaries/500
+GET /api/v1/daily-summaries/501
+GET /api/v1/daily-summaries/800
+GET /api/v1/daily-summaries/1000
+GET /api/v1/daily-summaries/1064
+GET /api/v1/daily-summaries/1065
+GET /api/v1/daily-summaries/1092
+GET /api/v1/daily-summaries/1094
+GET /api/v1/daily-summaries/1095
+GET /api/v1/daily-summaries/1096
+GET /api/v1/daily-summaries/0
+GET /api/v1/daily-summaries/-1
+GET /api/v1/daily-summaries/abc
+GET /api/v1/daily-summaries/1.0
+GET /api/v1/daily-summaries/1.5
+GET /api/v1/daily-summaries/%201
+GET /api/v1/daily-summaries/1_0
+GET /api/v1/daily-summaries/99999999999999999999
+GET /api/v1/daily-summaries/9223372036854775807
+GET /api/v1/daily-summaries/9223372036854775808
+GET /api/v1/daily-summaries/-9223372036854775809
+GET /api/v1/daily-summaries/%F0%9F%8F%83
+GET /api/v1/daily-summaries/1%2F2
+# --- /insights
+GET /api/v1/insights
+GET /api/v1/insights?limit=1
+GET /api/v1/insights?limit=5
+GET /api/v1/insights?limit=200
+GET /api/v1/insights?limit=201
+GET /api/v1/insights?limit=0
+GET /api/v1/insights?limit=abc
+GET /api/v1/insights?category=trend
+GET /api/v1/insights?category=recovery
+GET /api/v1/insights?category=recommendation
+GET /api/v1/insights?category=nope
+GET /api/v1/insights?category=
+GET /api/v1/insights?category=trend&limit=2
+GET /api/v1/insights?category=%F0%9F%8F%83
+GET /api/v1/insights?category=trend&category=recovery
+GET /api/v1/insights?limit=2&limit=3
+GET /api/v1/insights?limit=1.0
+GET /api/v1/insights?limit=%204
+# --- /jobs and the 400 of /sync (the real syncs call Garmin and stay with the original)
+GET /api/v1/jobs/1
+POST /api/v1/jobs/1/retry
+GET /api/v1/jobs/999999
+POST /api/v1/jobs/999999/retry
+GET /api/v1/jobs/0
+POST /api/v1/jobs/0/retry
+GET /api/v1/jobs/-1
+GET /api/v1/jobs/abc
+POST /api/v1/jobs/abc/retry
+GET /api/v1/jobs/1.0
+GET /api/v1/jobs/99999999999999999999
+POST /api/v1/jobs/99999999999999999999/retry
+GET /api/v1/jobs/%F0%9F%8F%83
+POST /api/v1/sync/unknown
+POST /api/v1/sync/Activities
+POST /api/v1/sync/x%20y
+POST /api/v1/sync/%F0%9F%8F%83
+# --- /calendar (month): every month of the range, boundaries, invalid values
+GET /api/v1/calendar
+GET /api/v1/calendar?month=2023-05
+GET /api/v1/calendar?month=2023-06
+GET /api/v1/calendar?month=2023-07
+GET /api/v1/calendar?month=2023-12
+GET /api/v1/calendar?month=2024-01
+GET /api/v1/calendar?month=2024-02
+GET /api/v1/calendar?month=2024-03
+GET /api/v1/calendar?month=2024-04
+GET /api/v1/calendar?month=2024-05
+GET /api/v1/calendar?month=2024-06
+GET /api/v1/calendar?month=2024-07
+GET /api/v1/calendar?month=2024-08
+GET /api/v1/calendar?month=2024-09
+GET /api/v1/calendar?month=2024-10
+GET /api/v1/calendar?month=2024-11
+GET /api/v1/calendar?month=2024-12
+GET /api/v1/calendar?month=2025-01
+GET /api/v1/calendar?month=2025-02
+GET /api/v1/calendar?month=2025-03
+GET /api/v1/calendar?month=2025-04
+GET /api/v1/calendar?month=2025-05
+GET /api/v1/calendar?month=2025-06
+GET /api/v1/calendar?month=2025-07
+GET /api/v1/calendar?month=2025-08
+GET /api/v1/calendar?month=2025-09
+GET /api/v1/calendar?month=2025-10
+GET /api/v1/calendar?month=2025-11
+GET /api/v1/calendar?month=2025-12
+GET /api/v1/calendar?month=2026-01
+GET /api/v1/calendar?month=2026-02
+GET /api/v1/calendar?month=2026-03
+GET /api/v1/calendar?month=2026-04
+GET /api/v1/calendar?month=2026-05
+GET /api/v1/calendar?month=2026-06
+GET /api/v1/calendar?month=2026-07
+GET /api/v1/calendar?month=2026-08
+GET /api/v1/calendar?month=2026-09
+GET /api/v1/calendar?month=2026-12
+GET /api/v1/calendar?month=2027-01
+GET /api/v1/calendar?month=2026-6
+GET /api/v1/calendar?month=2026-13
+GET /api/v1/calendar?month=2026-00
+GET /api/v1/calendar?month=2026-012
+GET /api/v1/calendar?month=2026-06-01
+GET /api/v1/calendar?month=2026-06-
+GET /api/v1/calendar?month=2026-6x
+GET /api/v1/calendar?month=abcd
+GET /api/v1/calendar?month=
+GET /api/v1/calendar?month=%20
+GET /api/v1/calendar?month=%202026-06
+GET /api/v1/calendar?month=0000-01
+GET /api/v1/calendar?month=0001-01
+GET /api/v1/calendar?month=0001-12
+GET /api/v1/calendar?month=1999-01
+GET /api/v1/calendar?month=9999-11
+GET /api/v1/calendar?month=9999-12
+GET /api/v1/calendar?month=10000-01
+GET /api/v1/calendar?month=%EF%BC%92%EF%BC%90%EF%BC%92%EF%BC%96-06
+GET /api/v1/calendar?month=%D0%B8%D1%8E%D0%BD
+GET /api/v1/calendar?month=%F0%9F%8F%83
+GET /api/v1/calendar?month=2026-05&month=2026-06
+GET /api/v1/calendar?month=2026-05&month=bad
+GET /api/v1/calendar?month=2024-02&foo=1
+# --- /calendar/week
+GET /api/v1/calendar/week
+GET /api/v1/calendar/week?date=2023-06-25
+GET /api/v1/calendar/week?date=2023-06-26
+GET /api/v1/calendar/week?date=2023-07-04
+GET /api/v1/calendar/week?date=2023-12-31
+GET /api/v1/calendar/week?date=2024-01-01
+GET /api/v1/calendar/week?date=2024-02-29
+GET /api/v1/calendar/week?date=2024-06-15
+GET /api/v1/calendar/week?date=2024-12-29
+GET /api/v1/calendar/week?date=2025-03-09
+GET /api/v1/calendar/week?date=2025-08-20
+GET /api/v1/calendar/week?date=2025-12-31
+GET /api/v1/calendar/week?date=2026-04-14
+GET /api/v1/calendar/week?date=2026-04-12
+GET /api/v1/calendar/week?date=2026-06-01
+GET /api/v1/calendar/week?date=2026-06-14
+GET /api/v1/calendar/week?date=2026-06-15
+GET /api/v1/calendar/week?date=2026-06-21
+GET /api/v1/calendar/week?date=2026-06-22
+GET /api/v1/calendar/week?date=2026-06-23
+GET /api/v1/calendar/week?date=2026-06-28
+GET /api/v1/calendar/week?date=2026-07-09
+GET /api/v1/calendar/week?date=2026-08-05
+GET /api/v1/calendar/week?date=2027-01-01
+GET /api/v1/calendar/week?date=1999-01-01
+GET /api/v1/calendar/week?date=garbage
+GET /api/v1/calendar/week?date=2026-02-30
+GET /api/v1/calendar/week?date=2026-6-3
+GET /api/v1/calendar/week?date=
+GET /api/v1/calendar/week?date=%20
+GET /api/v1/calendar/week?date=0000-01-01
+GET /api/v1/calendar/week?date=0001-01-01
+GET /api/v1/calendar/week?date=0001-01-02
+GET /api/v1/calendar/week?date=0001-01-07
+GET /api/v1/calendar/week?date=0001-01-08
+GET /api/v1/calendar/week?date=9999-12-24
+GET /api/v1/calendar/week?date=9999-12-25
+GET /api/v1/calendar/week?date=9999-12-26
+GET /api/v1/calendar/week?date=9999-12-31
+GET /api/v1/calendar/week?date=%EF%BC%92%EF%BC%90%EF%BC%92%EF%BC%96-06-10
+GET /api/v1/calendar/week?date=%F0%9F%8F%83
+GET /api/v1/calendar/week?date=2026-06-10&date=2026-06-24
+GET /api/v1/calendar/week?foo=bar
+# --- /calendar-events/{id}: every seeded event, then misses and bad ids
+GET /api/v1/calendar-events/1
+GET /api/v1/calendar-events/2
+GET /api/v1/calendar-events/3
+GET /api/v1/calendar-events/4
+GET /api/v1/calendar-events/5
+GET /api/v1/calendar-events/6
+GET /api/v1/calendar-events/7
+GET /api/v1/calendar-events/8
+GET /api/v1/calendar-events/9
+GET /api/v1/calendar-events/10
+GET /api/v1/calendar-events/11
+GET /api/v1/calendar-events/12
+GET /api/v1/calendar-events/13
+GET /api/v1/calendar-events/14
+GET /api/v1/calendar-events/15
+GET /api/v1/calendar-events/16
+GET /api/v1/calendar-events/17
+GET /api/v1/calendar-events/18
+GET /api/v1/calendar-events/19
+GET /api/v1/calendar-events/20
+GET /api/v1/calendar-events/21
+GET /api/v1/calendar-events/22
+GET /api/v1/calendar-events/23
+GET /api/v1/calendar-events/24
+GET /api/v1/calendar-events/25
+GET /api/v1/calendar-events/26
+GET /api/v1/calendar-events/27
+GET /api/v1/calendar-events/28
+GET /api/v1/calendar-events/29
+GET /api/v1/calendar-events/30
+GET /api/v1/calendar-events/31
+GET /api/v1/calendar-events/32
+GET /api/v1/calendar-events/33
+GET /api/v1/calendar-events/34
+GET /api/v1/calendar-events/35
+GET /api/v1/calendar-events/36
+GET /api/v1/calendar-events/37
+GET /api/v1/calendar-events/38
+GET /api/v1/calendar-events/39
+GET /api/v1/calendar-events/40
+GET /api/v1/calendar-events/41
+GET /api/v1/calendar-events/42
+GET /api/v1/calendar-events/43
+GET /api/v1/calendar-events/44
+GET /api/v1/calendar-events/45
+GET /api/v1/calendar-events/46
+GET /api/v1/calendar-events/47
+GET /api/v1/calendar-events/48
+GET /api/v1/calendar-events/49
+GET /api/v1/calendar-events/50
+GET /api/v1/calendar-events/51
+GET /api/v1/calendar-events/52
+GET /api/v1/calendar-events/53
+GET /api/v1/calendar-events/54
+GET /api/v1/calendar-events/55
+GET /api/v1/calendar-events/56
+GET /api/v1/calendar-events/57
+GET /api/v1/calendar-events/58
+GET /api/v1/calendar-events/59
+GET /api/v1/calendar-events/60
+GET /api/v1/calendar-events/61
+GET /api/v1/calendar-events/62
+GET /api/v1/calendar-events/63
+GET /api/v1/calendar-events/64
+GET /api/v1/calendar-events/65
+GET /api/v1/calendar-events/66
+GET /api/v1/calendar-events/67
+GET /api/v1/calendar-events/68
+GET /api/v1/calendar-events/69
+GET /api/v1/calendar-events/70
+GET /api/v1/calendar-events/71
+GET /api/v1/calendar-events/72
+GET /api/v1/calendar-events/73
+GET /api/v1/calendar-events/74
+GET /api/v1/calendar-events/75
+GET /api/v1/calendar-events/76
+GET /api/v1/calendar-events/77
+GET /api/v1/calendar-events/0
+GET /api/v1/calendar-events/-1
+GET /api/v1/calendar-events/abc
+GET /api/v1/calendar-events/1.0
+GET /api/v1/calendar-events/1.5
+GET /api/v1/calendar-events/%201
+GET /api/v1/calendar-events/9223372036854775807
+GET /api/v1/calendar-events/9223372036854775808
+GET /api/v1/calendar-events/99999999999999999999
+GET /api/v1/calendar-events/%F0%9F%8F%83
+GET /api/v1/calendar-events/1%2F2
+# --- POST /daily-checkin: bodies, dates, upserts, then reads of the result
+GET /api/v1/today?date=2026-05-05
+POST /api/v1/daily-checkin?date=2026-05-05 {"soreness": 3, "energy": 4, "mood": 5, "soreness_note": "left calf"}
+GET /api/v1/today?date=2026-05-05
+POST /api/v1/daily-checkin?date=2026-05-05 {"soreness": 3, "energy": 4, "mood": 5, "soreness_note": "left calf"}
+POST /api/v1/daily-checkin?date=2026-05-05 {"soreness": 1}
+POST /api/v1/daily-checkin?date=2026-05-05 {}
+POST /api/v1/daily-checkin?date=2026-05-05 {"energy": 2, "mood": 2}
+GET /api/v1/today?date=2026-05-05
+POST /api/v1/daily-checkin {"soreness": 4, "energy": 4, "mood": 4}
+GET /api/v1/today
+GET /api/v1/today?date=2026-06-23
+POST /api/v1/daily-checkin?date=garbage {"mood": 5}
+POST /api/v1/daily-checkin?date=2026-02-30 {"mood": 1}
+POST /api/v1/daily-checkin?date=2030-01-01 {"mood": 2, "soreness_note": "  padded  "}
+POST /api/v1/daily-checkin?date=0001-01-01 {"mood": 2}
+POST /api/v1/daily-checkin?date=9999-12-31 {"mood": 2}
+POST /api/v1/daily-checkin {"soreness": "3", "energy": 4.0, "mood": true}
+POST /api/v1/daily-checkin {"soreness": " 2 ", "energy": "5.0", "mood": "+1"}
+POST /api/v1/daily-checkin {"soreness": null, "energy": null, "mood": null, "soreness_note": null}
+POST /api/v1/daily-checkin {"soreness_note": ""}
+POST /api/v1/daily-checkin {"soreness_note": "emoji 🏃 note é"}
+POST /api/v1/daily-checkin {"soreness": 3, "soreness": 4}
+POST /api/v1/daily-checkin {"unknown": 1}
+POST /api/v1/daily-checkin {"soreness": 0}
+POST /api/v1/daily-checkin {"soreness": 6, "energy": 0, "mood": 99}
+POST /api/v1/daily-checkin {"soreness": -3}
+POST /api/v1/daily-checkin {"soreness": 3.5}
+POST /api/v1/daily-checkin {"soreness": 1e1}
+POST /api/v1/daily-checkin {"soreness": 2.0e0}
+POST /api/v1/daily-checkin {"soreness": 5.000000000000001}
+POST /api/v1/daily-checkin {"soreness": 12345678901234567890}
+POST /api/v1/daily-checkin {"soreness": -12345678901234567890}
+POST /api/v1/daily-checkin {"soreness": 1e30}
+POST /api/v1/daily-checkin {"soreness": -0.0}
+POST /api/v1/daily-checkin {"soreness": false}
+POST /api/v1/daily-checkin {"soreness": "abc"}
+POST /api/v1/daily-checkin {"soreness": "1_0"}
+POST /api/v1/daily-checkin {"soreness": "3.0"}
+POST /api/v1/daily-checkin {"soreness": "3.5"}
+POST /api/v1/daily-checkin {"soreness": ""}
+POST /api/v1/daily-checkin {"soreness": [1]}
+POST /api/v1/daily-checkin {"soreness": {"a": [1, 2.5, "x", null, true]}}
+POST /api/v1/daily-checkin {"soreness": NaN}
+POST /api/v1/daily-checkin {"soreness": Infinity}
+POST /api/v1/daily-checkin {"soreness": -Infinity}
+POST /api/v1/daily-checkin {"soreness": 1e400}
+POST /api/v1/daily-checkin {"soreness": "\ud800"}
+POST /api/v1/daily-checkin {"soreness_note": "\ud800"}
+POST /api/v1/daily-checkin {"soreness_note": 5}
+POST /api/v1/daily-checkin {"soreness_note": ["a"]}
+POST /api/v1/daily-checkin {"soreness_note": true}
+POST /api/v1/daily-checkin {"soreness_note": {"a": 1}}
+POST /api/v1/daily-checkin {"soreness_note": 1.5e300}
+POST /api/v1/daily-checkin {"soreness": 3, "soreness_note": 7, "energy": 9}
+POST /api/v1/daily-checkin null
+POST /api/v1/daily-checkin []
+POST /api/v1/daily-checkin [1, 2]
+POST /api/v1/daily-checkin "text"
+POST /api/v1/daily-checkin 5
+POST /api/v1/daily-checkin true
+POST /api/v1/daily-checkin 1e400
+POST /api/v1/daily-checkin {
+POST /api/v1/daily-checkin {,}
+POST /api/v1/daily-checkin {"a":1,}
+POST /api/v1/daily-checkin {"a" 1}
+POST /api/v1/daily-checkin {"a":1 "b":2}
+POST /api/v1/daily-checkin {"a":"x
+POST /api/v1/daily-checkin {"a":"\q"}
+POST /api/v1/daily-checkin {"a":"\u12"}
+POST /api/v1/daily-checkin {"a":"😀 ok"}
+POST /api/v1/daily-checkin {'a':1}
+POST /api/v1/daily-checkin [1,]
+POST /api/v1/daily-checkin [1 2]
+POST /api/v1/daily-checkin {"soreness": 3} x
+POST /api/v1/daily-checkin {"a":01}
+POST /api/v1/daily-checkin {"soreness": 1_0}
+POST /api/v1/daily-checkin {"soreness": 0x3}
+POST /api/v1/daily-checkin nul
+POST /api/v1/daily-checkin -
+POST /api/v1/daily-checkin 01
+POST /api/v1/daily-checkin 1.
+POST /api/v1/daily-checkin .5
+POST /api/v1/daily-checkin {"soreness":3}{
+POST /api/v1/daily-checkin
+# --- niggle: three consecutive low-soreness check-ins with one note record a coach memory; Today then warns
+POST /api/v1/daily-checkin?date=2026-06-21 {"soreness": 2, "energy": 3, "mood": 3, "soreness_note": "Left Knee"}
+POST /api/v1/daily-checkin?date=2026-06-22 {"soreness": 1, "energy": 3, "mood": 3, "soreness_note": "left knee "}
+POST /api/v1/daily-checkin?date=2026-06-23 {"soreness": 2, "energy": 3, "mood": 3, "soreness_note": " LEFT KNEE"}
+GET /api/v1/today
+POST /api/v1/daily-checkin?date=2026-06-23 {"soreness": 2, "energy": 3, "mood": 3, "soreness_note": "left knee"}
+GET /api/v1/today?date=2026-06-23
+GET /api/v1/today?date=2026-06-22
+POST /api/v1/daily-checkin?date=2026-06-24 {"soreness": 2, "soreness_note": "left knee"}
+GET /api/v1/today?date=2026-06-24
+GET /api/v1/calendar/week?date=2026-06-23
+# --- readiness / adaptation variants on days with plans: low and high mood
+POST /api/v1/daily-checkin?date=2026-06-23 {"soreness": 5, "energy": 5, "mood": 5}
+GET /api/v1/today?date=2026-06-23
+POST /api/v1/daily-checkin?date=2026-06-22 {"soreness": 5, "energy": 5, "mood": 5}
+GET /api/v1/today?date=2026-06-22
+GET /api/v1/today?date=2026-06-25
+GET /api/v1/today?date=2026-06-26
+GET /api/v1/today?date=2026-07-02
+POST /api/v1/daily-checkin {"soreness": 9.3e18}
+POST /api/v1/daily-checkin {"soreness": -9.3e18}
+POST /api/v1/daily-checkin {"soreness": 9.2e18}
+POST /api/v1/daily-checkin {"soreness": -9.2e18}

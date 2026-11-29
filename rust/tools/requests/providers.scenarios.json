@@ -1,0 +1,2816 @@
+[
+ {
+  "name": "chat prompt tail",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "chat_tail"
+  }
+ },
+ {
+  "name": "SYSTEM_PROMPT constant",
+  "rules": [
+   {}
+  ],
+  "real_prompt": true,
+  "pending_until_context": true,
+  "scenario": {
+   "fn": "system_prompt"
+  }
+ },
+ {
+  "name": "claude call: default system prompt, activity",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity"
+  }
+ },
+ {
+  "name": "claude call: weekly_review",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "C",
+   "trigger": "weekly_review"
+  }
+ },
+ {
+  "name": "claude call: briefing + explicit system prompt",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "C",
+   "trigger": "briefing",
+   "system_prompt": "SYS \"q\" \\ \n x é"
+  }
+ },
+ {
+  "name": "claude call: unknown trigger type",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "daily_summary"
+  }
+ },
+ {
+  "name": "claude call: empty system prompt falls back to the default",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": ""
+  }
+ },
+ {
+  "name": "claude call: summary line in the middle",
+  "rules": [
+   {
+    "text": "Intro\n  **Summary:**  the point \nmore"
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: no summary line, long first line",
+  "rules": [
+   {
+    "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\nsecond"
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: tool_use first block",
+  "rules": [
+   {
+    "text": "",
+    "tool": {
+     "name": "x",
+     "input": {}
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: thinking first block",
+  "rules": [
+   {
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "hm",
+      "signature": "s"
+     },
+     {
+      "type": "text",
+      "text": "t"
+     }
+    ]
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: empty content",
+  "rules": [
+   {
+    "blocks": []
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 200 with a non-JSON body",
+  "rules": [
+   {
+    "status": 200,
+    "body": "not json"
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 429 (SDK retries twice)",
+  "rules": [
+   {
+    "status": 429
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 429 with retry-after",
+  "rules": [
+   {
+    "status": 429,
+    "headers": {
+     "retry-after": "2"
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 429 with retry-after-ms",
+  "rules": [
+   {
+    "status": 429,
+    "headers": {
+     "retry-after-ms": "1500"
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: retry-after beyond 60 s is ignored",
+  "rules": [
+   {
+    "status": 429,
+    "headers": {
+     "retry-after": "120"
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: x-should-retry false",
+  "rules": [
+   {
+    "status": 500,
+    "headers": {
+     "x-should-retry": "false"
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: x-should-retry true on a 400",
+  "rules": [
+   {
+    "status": 400,
+    "headers": {
+     "x-should-retry": "true"
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 429 twice then ok",
+  "rules": [
+   {
+    "status": 429,
+    "headers": {
+     "retry-after": "1"
+    },
+    "times": 2
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 500 once then ok",
+  "rules": [
+   {
+    "status": 500,
+    "times": 1
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 400",
+  "rules": [
+   {
+    "status": 400
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 401",
+  "rules": [
+   {
+    "status": 401
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 403",
+  "rules": [
+   {
+    "status": 403
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 404",
+  "rules": [
+   {
+    "status": 404
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 413",
+  "rules": [
+   {
+    "status": 413
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 422",
+  "rules": [
+   {
+    "status": 422
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 402",
+  "rules": [
+   {
+    "status": 402
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 418",
+  "rules": [
+   {
+    "status": 418
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 408",
+  "rules": [
+   {
+    "status": 408
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 409",
+  "rules": [
+   {
+    "status": 409
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 500",
+  "rules": [
+   {
+    "status": 500
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 502",
+  "rules": [
+   {
+    "status": 502
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 503",
+  "rules": [
+   {
+    "status": 503
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 504",
+  "rules": [
+   {
+    "status": 504
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 529",
+  "rules": [
+   {
+    "status": 529
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 502 plain text body",
+  "rules": [
+   {
+    "status": 502,
+    "body": "Bad gateway from proxy\n"
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 400 empty body",
+  "rules": [
+   {
+    "status": 400,
+    "body": ""
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 400 JSON string body",
+  "rules": [
+   {
+    "status": 400,
+    "body": "\"just text\""
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "claude call: 400 body with quotes and non-ASCII",
+  "rules": [
+   {
+    "status": 400,
+    "body": "{\"error\": {\"message\": \"it's \\\"odd\\\" \\u00e9\\n\", \"n\": 1.5, \"ok\": true, \"none\": null}}"
+   }
+  ],
+  "scenario": {
+   "fn": "call_claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: default system prompt, briefing",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "briefing"
+  }
+ },
+ {
+  "name": "gemini call: weekly_review explicit system",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-3-flash-preview",
+   "context": "C",
+   "trigger": "weekly_review",
+   "system_prompt": "SYS é"
+  }
+ },
+ {
+  "name": "gemini call: model with models/ prefix",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "models/gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: summary line",
+  "rules": [
+   {
+    "text": "a\n**Summary:** gem sum\nb"
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: JSON text (structured output)",
+  "rules": [
+   {
+    "json": {
+     "a": [
+      1,
+      2.5,
+      "é"
+     ]
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: function call only (no text)",
+  "rules": [
+   {
+    "tool": {
+     "name": "x",
+     "input": {}
+    }
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: thought part skipped",
+  "rules": [
+   {
+    "gemini_chunks": [
+     [
+      {
+       "text": "thinking",
+       "thought": true
+      },
+      {
+       "text": "answer"
+      }
+     ]
+    ]
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 200 with a non-JSON body",
+  "rules": [
+   {
+    "status": 200,
+    "body": "nope"
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 400",
+  "rules": [
+   {
+    "status": 400
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 401",
+  "rules": [
+   {
+    "status": 401
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 403",
+  "rules": [
+   {
+    "status": 403
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 404",
+  "rules": [
+   {
+    "status": 404
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 408",
+  "rules": [
+   {
+    "status": 408
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 429",
+  "rules": [
+   {
+    "status": 429
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 500",
+  "rules": [
+   {
+    "status": 500
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 502",
+  "rules": [
+   {
+    "status": 502
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 503",
+  "rules": [
+   {
+    "status": 503
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 504",
+  "rules": [
+   {
+    "status": 504
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 418",
+  "rules": [
+   {
+    "status": 418
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 502 plain text body",
+  "rules": [
+   {
+    "status": 502,
+    "body": "Bad gateway\n"
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 400 error list body",
+  "rules": [
+   {
+    "status": 400,
+    "body": "[{\"error\": {\"code\": 400, \"message\": \"m\", \"status\": \"INVALID_ARGUMENT\"}}]"
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 400 error without status",
+  "rules": [
+   {
+    "status": 400,
+    "body": "{\"error\": {\"code\": 400, \"message\": \"m\"}}"
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 400 body is a string",
+  "rules": [
+   {
+    "status": 400,
+    "body": "\"x\""
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 204",
+  "rules": [
+   {
+    "status": 204,
+    "body": ""
+   }
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "gemini call: 429 once then ok (no SDK retry)",
+  "rules": [
+   {
+    "status": 429,
+    "times": 1
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "call_gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx é 😀",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai claude: ok",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: ok",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai claude: 500 always (3 x (1 + 2) requests, waits 1 and 2)",
+  "rules": [
+   {
+    "status": 500
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: 500 always (3 requests, waits 1 and 2)",
+  "rules": [
+   {
+    "status": 500
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: 429 always",
+  "rules": [
+   {
+    "status": 429
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: 500 once then ok",
+  "rules": [
+   {
+    "status": 500,
+    "times": 1
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: 500 twice then ok",
+  "rules": [
+   {
+    "status": 500,
+    "times": 2
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: 400 is fatal, no retry",
+  "rules": [
+   {
+    "status": 400
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai claude: 401 is fatal, no retry",
+  "rules": [
+   {
+    "status": 401
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai claude: 529 is neither retried nor mapped",
+  "rules": [
+   {
+    "status": 529
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai gemini: 204 is neither retried nor mapped",
+  "rules": [
+   {
+    "status": 204,
+    "body": ""
+   }
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": "S"
+  }
+ },
+ {
+  "name": "call_ai claude: default prompt",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "call_ai",
+   "provider": "claude",
+   "model": "claude-sonnet-4-6",
+   "context": "ctx",
+   "trigger": "activity",
+   "system_prompt": null
+  }
+ },
+ {
+  "name": "claude stream: text only",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "How is my training going?"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: unicode text",
+  "rules": [
+   {
+    "text": "Héllo wörld 😀 — done.\nLine 2 \"q\" \\ end"
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: empty text",
+  "rules": [
+   {
+    "text": ""
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: tool mark_setback with leading text",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup é text 😀."
+   },
+   {
+    "match": "sore knee",
+    "text": "Let me note that.",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "knee",
+      "note": "sore knee é"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: tool without leading text",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup é text 😀."
+   },
+   {
+    "match": "sore knee",
+    "text": "",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "k",
+      "note": "n"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: tool regenerate_plan (empty input)",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup é text 😀."
+   },
+   {
+    "match": "sore knee",
+    "text": "On it.",
+    "tool": {
+     "name": "regenerate_plan",
+     "input": {}
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: tool adjust_upcoming_week",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup é text 😀."
+   },
+   {
+    "match": "sore knee",
+    "text": "",
+    "tool": {
+     "name": "adjust_upcoming_week",
+     "input": {
+      "reason": "travel to Lisbon 🛫"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: tool explain_workout (no action event)",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup é text 😀."
+   },
+   {
+    "match": "sore knee",
+    "text": "",
+    "tool": {
+     "name": "explain_workout",
+     "input": {
+      "date": "2026-06-24"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: tool input with floats, nesting and unicode",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup é text 😀."
+   },
+   {
+    "match": "sore knee",
+    "text": "",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "é",
+      "n": 1.5,
+      "big": 12345678901234567890,
+      "f": 1e+22,
+      "nest": {
+       "a": [
+        1,
+        2.0,
+        null,
+        true
+       ],
+       "b": "x\ny"
+      }
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: two tool_use blocks, only the first is used",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup."
+   },
+   {
+    "match": "sore knee",
+    "blocks": [
+     {
+      "type": "text",
+      "text": "x"
+     },
+     {
+      "type": "tool_use",
+      "name": "mark_setback",
+      "input": {
+       "tag": "a",
+       "note": "b"
+      }
+     },
+     {
+      "type": "tool_use",
+      "name": "regenerate_plan",
+      "input": {}
+     }
+    ]
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: thinking block before the tool call",
+  "rules": [
+   {
+    "match": "tool_result",
+    "text": "Followup."
+   },
+   {
+    "match": "sore knee",
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "let me think é",
+      "signature": "abc"
+     },
+     {
+      "type": "tool_use",
+      "name": "mark_setback",
+      "input": {
+       "tag": "a",
+       "note": "b"
+      }
+     }
+    ]
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: long history and system prompt",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+   "history": [
+    {
+     "role": "user",
+     "content": "turn 0 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 1 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 2 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 3 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 4 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 5 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 6 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 7 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 8 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 9 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 10 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 11 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 12 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 13 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 14 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 15 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 16 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 17 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 18 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 19 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 20 é"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 429",
+  "rules": [
+   {
+    "status": 429
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 429 with retry-after then ok",
+  "rules": [
+   {
+    "status": 429,
+    "headers": {
+     "retry-after": "1"
+    },
+    "times": 1
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 500",
+  "rules": [
+   {
+    "status": 500
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 400",
+  "rules": [
+   {
+    "status": 400
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 401",
+  "rules": [
+   {
+    "status": 401
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 529",
+  "rules": [
+   {
+    "status": 529
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: 422",
+  "rules": [
+   {
+    "status": 422
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: follow-up request fails with 500",
+  "rules": [
+   {
+    "match": "tool_result",
+    "status": 500
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "k",
+      "note": "n"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: follow-up request fails with 400",
+  "rules": [
+   {
+    "match": "tool_result",
+    "status": 400
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "k",
+      "note": "n"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: error event mid-stream",
+  "rules": [
+   {
+    "stream_error": true,
+    "text": "partial text that goes on and on"
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "claude stream: non-JSON 200 body",
+  "rules": [
+   {
+    "status": 200,
+    "body": "plain"
+   }
+  ],
+  "scenario": {
+   "fn": "stream_claude",
+   "model": "claude-sonnet-4-6",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: text only",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "How is my training going?"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: unicode text",
+  "rules": [
+   {
+    "text": "Héllo wörld 😀 — done.\nLine 2 \"q\" \\ end"
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: empty text",
+  "rules": [
+   {
+    "text": ""
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: tool mark_setback",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup é gemini 😀."
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "knee",
+      "note": "sore knee é"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: tool regenerate_plan (empty args)",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup é gemini 😀."
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "regenerate_plan",
+     "input": {}
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: tool adjust_upcoming_week",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup é gemini 😀."
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "adjust_upcoming_week",
+     "input": {
+      "reason": "travel to Lisbon 🛫"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: tool explain_workout (no action event)",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup é gemini 😀."
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "explain_workout",
+     "input": {
+      "date": "2026-06-24"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: tool args with floats, nesting and unicode",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup é gemini 😀."
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "é",
+      "n": 1.5,
+      "big": 12345678901234567890,
+      "f": 1e+22,
+      "nest": {
+       "a": [
+        1,
+        2.0,
+        null,
+        true
+       ],
+       "b": "x\ny"
+      }
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: text chunk, thought chunk, function call, second function call (the last wins)",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup."
+   },
+   {
+    "match": "sore knee",
+    "gemini_chunks": [
+     [
+      {
+       "text": "Let me note"
+      }
+     ],
+     [
+      {
+       "text": "hmm",
+       "thought": true
+      }
+     ],
+     [
+      {
+       "functionCall": {
+        "name": "regenerate_plan",
+        "args": {}
+       }
+      }
+     ],
+     [
+      {
+       "functionCall": {
+        "name": "mark_setback",
+        "args": {
+         "tag": "a",
+         "note": "b"
+        }
+       }
+      }
+     ]
+    ]
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: function call with no args",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "text": "Followup."
+   },
+   {
+    "match": "sore knee",
+    "gemini_chunks": [
+     [
+      {
+       "functionCall": {
+        "name": "regenerate_plan"
+       }
+      }
+     ]
+    ]
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: long history and system prompt",
+  "rules": [
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+   "history": [
+    {
+     "role": "user",
+     "content": "turn 0 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 1 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 2 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 3 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 4 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 5 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 6 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 7 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 8 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 9 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 10 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 11 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 12 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 13 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 14 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 15 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 16 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 17 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 18 é"
+    },
+    {
+     "role": "assistant",
+     "content": "turn 19 é"
+    },
+    {
+     "role": "user",
+     "content": "turn 20 é"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: 429",
+  "rules": [
+   {
+    "status": 429
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: 500",
+  "rules": [
+   {
+    "status": 500
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: 400",
+  "rules": [
+   {
+    "status": 400
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: 401",
+  "rules": [
+   {
+    "status": 401
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: 404",
+  "rules": [
+   {
+    "status": 404
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: 503",
+  "rules": [
+   {
+    "status": 503
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: follow-up request fails with 500",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "status": 500
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "k",
+      "note": "n"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: follow-up request fails with 429",
+  "rules": [
+   {
+    "match": "functionResponse",
+    "status": 429
+   },
+   {
+    "match": "sore knee",
+    "tool": {
+     "name": "mark_setback",
+     "input": {
+      "tag": "k",
+      "note": "n"
+     }
+    }
+   },
+   {}
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: error object mid-stream",
+  "rules": [
+   {
+    "stream_error": true,
+    "text": "partial text that goes on and on"
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gemini stream: non-JSON 200 body",
+  "rules": [
+   {
+    "status": 200,
+    "body": "plain"
+   }
+  ],
+  "scenario": {
+   "fn": "stream_gemini",
+   "model": "gemini-2.5-flash",
+   "system": "SYS é",
+   "history": [
+    {
+     "role": "user",
+     "content": "hi"
+    },
+    {
+     "role": "assistant",
+     "content": "hello"
+    },
+    {
+     "role": "user",
+     "content": "I have a sore knee"
+    }
+   ]
+  }
+ }
+]

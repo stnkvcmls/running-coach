@@ -1,0 +1,13 @@
+# Smallest job run: two analyses queued at once and one poll. Used to prove WHO runs the worker (ADR-012), by running it under
+# the switch combinations (each must print "job worker owner ... ok"):
+#   (default)                                   --expect-worker rust
+#   --rust-env RC_ORIGINAL_JOBS=1               --expect-worker python
+#   --rust-env RC_ORIGINAL_JOBS=1,RC_PYTHON_JOBS=0   --expect-worker python   (an inherited RC_PYTHON_JOBS=0 must not leave nobody)
+#   --rust-env RC_PYTHON_JOBS=1                 --expect-worker rust     (an inherited RC_PYTHON_JOBS=1 must not leave both)
+#   --rust-env VAPID_PUBLIC_KEY=x,VAPID_PRIVATE_KEY=y   --expect-worker python  (web push is not ported)
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-smoke.txt --mask-now --mask-recent-insights
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+POST /api/v1/activities/874/analyze
+SLEEP 40
+SNAPSHOT after-first-poll

@@ -1,0 +1,115 @@
+{
+  "name": "generate_plan",
+  "description": "Return the 4-week running training plan as a structured object.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phase": {
+        "type": "string",
+        "enum": [
+          "base",
+          "build",
+          "peak",
+          "taper"
+        ]
+      },
+      "overview": {
+        "type": "string"
+      },
+      "weeks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "week_number": {
+              "type": "integer"
+            },
+            "theme": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "day_of_week": {
+                    "type": "string",
+                    "enum": [
+                      "Monday",
+                      "Tuesday",
+                      "Wednesday",
+                      "Thursday",
+                      "Friday",
+                      "Saturday",
+                      "Sunday"
+                    ]
+                  },
+                  "workout_type": {
+                    "type": "string",
+                    "enum": [
+                      "easy",
+                      "tempo",
+                      "long",
+                      "interval",
+                      "rest",
+                      "cross",
+                      "strength"
+                    ]
+                  },
+                  "target_distance_km": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "target_pace_display": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "routine_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "day_of_week",
+                  "workout_type",
+                  "description"
+                ]
+              }
+            }
+          },
+          "required": [
+            "week_number",
+            "days"
+          ]
+        }
+      }
+    },
+    "required": [
+      "phase",
+      "overview",
+      "weeks"
+    ]
+  }
+}

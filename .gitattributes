@@ -1,0 +1,16 @@
+# Recorded app cases are compared byte for byte; never convert line endings.
+rust/app-cases/** -text
+rust/tools/inputs.jsonl -text
+rust/*-rs/cases.jsonl -text
+rust/*-rs/recorded-from.json -text
+rust/*-rs/test-inputs.jsonl -text
+rust/*-rs/fixtures/** -text
+# Context-port fixtures hold exact prompt text and SQL string literals; never convert line endings.
+rust/app/tests/fixtures/** -text
+# Prompt text embedded with include_str!: the proof diffs these bytes against the original.
+rust/app/src/coach/plans/*.txt -text
+rust/app/src/coach/plans/*.json -text
+# The documentation snapshots are served byte for byte (rust/tools/gen_openapi.py checks them).
+rust/app/src/routes/docs/** -text
+# Embedded migrations: the SQL text is compared byte for byte with what alembic leaves in sqlite_master (trailing spaces after commas and tabs are part of it).
+rust/app/src/startup/migrations.sql -text

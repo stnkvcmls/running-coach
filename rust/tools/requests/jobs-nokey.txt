@@ -1,0 +1,13 @@
+# No API key at all (both servers started with an EMPTY ANTHROPIC_API_KEY): the SDK raises before any request, the app does
+# not retry it, the job queue does (3 attempts), and the error text is the SDK's.
+# Only the end state is compared after the first attempt: this run starts with cold caches, and in the ORIGINAL the first
+# context build then commits (threshold / load caches), which also commits the insight DELETE that happens just before it, so
+# the old insight is gone between two failed attempts; the Rust worker puts it back after a failed attempt (jobs.rs doc).
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-nokey.txt \
+#           --python-env ANTHROPIC_API_KEY= --rust-env ANTHROPIC_API_KEY= --mask-now
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 100
+SNAPSHOT after-3-attempts
+GET /api/v1/jobs/1
+GET /api/v1/activities/877

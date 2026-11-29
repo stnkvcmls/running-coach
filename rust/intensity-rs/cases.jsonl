@@ -1,0 +1,447 @@
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [null], {"$num": "NaN"}, "a"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [], -1.0, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [null], 0.5, "ab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [null], -2.5, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [], -1.0, "ΣΊΣΥΦΟΣ"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, ["x", true, ["a", 1]], {"$undefined": true}, "a:b:c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [[], 0], 2147483648.0, "trailing."], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [null, {"a": {"b": "c"}}], 2147483648.0, "  padded  "], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", null, 1000000.0, "x"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [{"a": {"b": "c"}}], {"$num": "NaN"}, "a..b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [0], {"$undefined": true}, "./x/**/*.json"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["c", [], {"$num": "NaN"}, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [{"a": {"b": "c"}}], {"$undefined": true}, "./x/**/*.json"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [{}, true], {"$num": "-0"}, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [[], ["a", 1]], -2.5, "ns:key.path"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [], {"$undefined": true}, "Hello World"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [], -2.5, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, "x", {"$undefined": true}, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [], {"$undefined": true}, "abline1\nline2"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [], {"$undefined": true}, "hello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [], {"$num": "NaN"}, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [0, null, "x"], 100.0, "﻿bom"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [[], 0, true], {"$undefined": true}, "ns:key.patha😀b😀c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, {"a": {"b": "c"}}, 1.0, "é"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [true], 0.0, "日本語のテキスト"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [null], 0.5, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, {"a": {"b": "c"}}, 100.0, "é:"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, ["a", 1], {"$undefined": true}, "ab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [{"a": "b"}, {}, 0], 1000000.0, "x"], "error": "AttributeError: 'str' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [{"a": "b"}, [], 0], {"$undefined": true}, "trailing."], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", ["x", true], {"$num": "-Infinity"}, "日本語のテキストhello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [["a", 1]], 9007199254740992.0, "ab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [{"a": {"b": "c"}}, {"a": {"b": "c"}}], 3.0, "ns:key.path"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [null], 1000.0, "trailing."], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", {"a": "b"}, -2.5, "line1\nline2"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], ["x", []], {"$undefined": true}, "ΣΊΣΥΦΟΣ"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, {}, {"$undefined": true}, "./x/**/*.jsonhello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [["a", 1], ["a", 1]], {"$undefined": true}, "emoji 👍🏽 mix"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [0, ["a", 1], {"a": "b"}], {"$num": "-0"}, "a😀b😀chello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [{"a": {"b": "c"}}, {}], 2147483648.0, "src/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [], {"$undefined": true}, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [0, null], 0.0, ""], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [null, true, {"a": "b"}], 0.5, "HELLO"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [{"a": "b"}], 0.0, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [], {"$undefined": true}, "İstanbula.b.c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [{}, {}, {"a": {"b": "c"}}], 2147483648.0, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [{}, null], {"$undefined": true}, "x"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, "x", 1000.0, "a😀b😀c"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [], {"$undefined": true}, ":"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [], 42.0, "hello worldΣΊΣΥΦΟΣ"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [["a", 1]], 42.0, "é"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, ["x", null], 100.0, "hello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [{"a": {"b": "c"}}, 0, ["a", 1]], 42.0, "ns:key.path"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, {"a": "b"}, 1000.0, "日本語のテキスト"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [{}, null, true], 42.0, "a"], "error": "AttributeError: 'int' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, null, 0.0, "İstanbulab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [["a", 1]], 2.0, "HELLO"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, ["x"], 100.0, "a..b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [], {"$num": "-0"}, "HELLOİstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [null, {"a": {"b": "c"}}, 0], {"$undefined": true}, "İstanbulhello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["am", [0], {"$undefined": true}, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [["a", 1], "x"], 0.0, "a"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], ["a", 1], -1.0, "emoji 👍🏽 mix"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [["a", 1], true], {"$undefined": true}, "Hello Worldhello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, ["x"], 1.0, "tab\tseparatedabc"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [], {"$undefined": true}, "a.b.c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, true, -2.5, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, true, {"$undefined": true}, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [null], {"$undefined": true}, "tab\tseparated"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", {"a": {"b": "c"}}, 0.5, "key_name-1"], "error": "AttributeError: 'str' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], 10.0, ":ns:key.path"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [{"a": "b"}], 2.0, "trailing.ab"], "error": "AttributeError: 'str' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], {"$num": "Infinity"}, "HELLO"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [], 1000000.0, "a"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [{"a": "b"}], {"$undefined": true}, "line1\nline2"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [null, []], 2147483648.0, "﻿bomΣΊΣΥΦΟΣ"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [], {"$num": "Infinity"}, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [null], 1.0, "src/a/b.ts"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [{"a": {"b": "c"}}, {"a": {"b": "c"}}, {}], {"$num": "Infinity"}, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [true, []], 1.0, "src/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [], 1.0, "a..b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [0], 2.0, ":"], "error": "AttributeError: 'str' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [{"a": {"b": "c"}}, []], 1000.0, "./x/**/*.json"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [{}], 1000.0, "helloünïcödé"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [{"a": "b"}, []], 100.0, "hello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [{}, []], 1000.0, ".leading"], "error": "AttributeError: 'str' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [{}, null, {"a": "b"}], 1000.0, "hello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [null, ["a", 1], {}], 0.5, "hello"], "error": "AttributeError: 'str' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], {"a": {"b": "c"}}, {"$num": "NaN"}, ":"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [true], -2.5, "a😀b😀ctab\tseparated"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [{}, "x"], 2.0, "emoji 👍🏽 mix"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [[], true], 2.0, "a😀b😀c"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [{"a": {"b": "c"}}, {"a": "b"}], {"$undefined": true}, "src/a/b.tsstraße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [{}, ["a", 1]], 9007199254740992.0, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [{"a": "b"}, true], 1000000.0, "a😀b😀c"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [], 0.0, "src/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [null, {"a": {"b": "c"}}, 0], 100.0, "Hello World"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, {}, {"$num": "Infinity"}, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [], 2147483648.0, "a  padded  "], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [true, null, 0], 3.0, "a😀b😀c"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [["a", 1], {}], {"$undefined": true}, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [["a", 1]], 10.0, "a..b"], "error": "AttributeError: 'int' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [null, {}, ["a", 1]], {"$undefined": true}, "hello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [true, "x", []], 1000.0, "./x/**/*.json"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [null, []], {"$num": "NaN"}, "ab"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [null], 100.0, "é"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [["a", 1]], -2.5, "{name} has {count} itemsabc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, 0, 1.0, "hello日本語のテキスト"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [], 42.0, "./x/**/*.json"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, ["x"], {"$undefined": true}, "😀"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [], -2.5, "😀"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [], {"$undefined": true}, "a😀b😀c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [null, true], 100.0, "key_name-1a:b:c"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [{}, null, {}], 2.0, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], 42.0, "a😀b😀c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [[]], 3.0, "key_name-1"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, {"a": {"b": "c"}}, -2.5, "İstanbulsrc/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [{}, "x", {"a": "b"}], -1.0, "a..b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [null], 9007199254740992.0, "hello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [[], {}, {}], 9007199254740992.0, "﻿bom"], "error": "AttributeError: 'bool' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [null, true, ["a", 1]], {"$num": "-0"}, "line1\nline2"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [], 2147483648.0, "Hello World"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, "x", {"$num": "-0"}, "x"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [{"a": "b"}, {"a": {"b": "c"}}], -2.5, "Hello World"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], {"$num": "Infinity"}, "hello worlda.b.c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [["a", 1], ["a", 1]], 100.0, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [], {"$undefined": true}, "a😀b😀chello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [["a", 1]], 100.0, "HELLO"], "error": "AttributeError: 'int' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true, {}], 1000000.0, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [0], {"$num": "-0"}, ".leading  padded  "], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [["a", 1]], {"$undefined": true}, ":"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [[], {"a": "b"}], 1.0, "a😀b😀c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [[]], {"$undefined": true}, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [{}, ["a", 1]], 0.5, "a"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [0, {"a": {"b": "c"}}, true], -1.0, "abc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [0, []], 10.0, ""], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [[]], {"$undefined": true}, ":"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, ["x"], -2.5, "ΣΊΣΥΦΟΣ"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [true, 0], {"$undefined": true}, "abc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [0, {"a": "b"}, "x"], 1000.0, "abc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [], 100.0, "hello worldhello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], ["a", 1], {"$num": "-0"}, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [null, 0, "x"], 0.0, "  padded  "], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [], 10.0, "abkey_name-1"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 2.0, "a.b.c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [{"a": "b"}, "x"], {"$undefined": true}, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [{"a": "b"}], {"$undefined": true}, "ab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, {"a": {"b": "c"}}, {"$undefined": true}, "trailing."], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [null], 0.0, "ns:key.path"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [[], 0, {"a": "b"}], 42.0, "trailing."], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], ["a", 1], 1000000.0, "ünïcödé"], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, ["x"], {"$num": "-Infinity"}, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [{"a": "b"}], 0.0, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [true, {}], {"$undefined": true}, "line1\nline2"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], {"$num": "-0"}, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [["a", 1], ["a", 1], []], 2.0, "abns:key.path"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [{"a": "b"}], 2.0, "a"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [], -2.5, "hello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [], 1000.0, "{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [null, 0, {}], 0.0, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [null, null], -1.0, "key_name-1"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, {"a": "b"}, 0.0, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [0], {"$num": "-Infinity"}, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], {}, 2147483648.0, "ns:key.path"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [{}, ["a", 1]], {"$undefined": true}, "abc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [{}], {"$num": "-0"}, "日本語のテキスト"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [], 1000000.0, "{name} has {count} items{name} has {count} items"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [0, {}], 10.0, "a.b.c"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [], {"$num": "NaN"}, "hello world"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [], {"$undefined": true}, ":"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, ["x", {}, ["a", 1]], {"$undefined": true}, "ns:key.path"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [{"a": "b"}, []], 0.5, "Hello World"], "error": "AttributeError: 'int' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [[]], 0.0, "x"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [null], 1000.0, ""], "error": "AttributeError: 'int' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [], 2.0, "x"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, 0, 100.0, "hello"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [0], {"$undefined": true}, "abc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", 0, 2.0, "a..b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [["a", 1]], {"$undefined": true}, "src/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": {"b": "c"}}, [0, {"a": {"b": "c"}}], 3.0, "a😀b😀c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [null], 1000000.0, "a..b"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [], 3.0, ".leadingünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [0, 0], -2.5, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, 0, -1.0, "ab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], ["x", ["a", 1], ["a", 1]], 0.0, "HELLOa😀b😀c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, 0, 100.0, "src/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [{"a": "b"}], {"$undefined": true}, ":"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], 1000.0, "é"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{}, [], {"$num": "Infinity"}, "./x/**/*.json"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": ["x", [], 10.0, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [], {"$num": "-Infinity"}, "ab"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [true, {"a": "b"}], 1.0, "ΣΊΣΥΦΟΣ"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [null, [["a", 1], {}, null], 1.0, "Hello Worldabc"], "error": "AttributeError: 'NoneType' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [0, [null, "x"], {"$undefined": true}, ".leading"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [true, [{}, true], {"$undefined": true}, "hello worlda"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [[]], {"$undefined": true}, "a.b.c"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [[]], 10.0, "  padded  "], "error": "AttributeError: 'list' object has no attribute 'get'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [["a", 1], [], 9007199254740992.0, "line1\nline2src/a/b.ts"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [[], [], 1.0, "line1\nline2"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], -7.5, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 0.1, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 0.30000000000000004, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 1e+21, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 1e-07, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 5e-324, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 1.7976931348623157e+308, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], 9007199254740992.0, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$num": "-0"}, "ünïcödé"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "héllo wörld"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "👍🏽 thumbs"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "日本語"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, ""], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "é"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "İstanbul"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "straße"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "ılık ırmak"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "👨‍👩‍👧 family"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "a b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "ΣΊΣΥΦΟΣ"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "a😀b"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "﻿bom"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "a²b x½ y①"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "aⅠb Ⅻ"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "a𐐀b 𝐀bc"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"a": "b"}, [true], {"$undefined": true}, "कि ٣٤"], "ok": {}}
+{"fn": "format_intensity_context", "args": [[], {"$undefined": true}], "ok": ""}
+{"fn": "format_intensity_context", "args": [[true, {}, {"a": "b"}], "line1\nline2line1\nline2"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[["a", 1]], "straße"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[[]], "tab\tseparated"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[["a", 1], {}, true], "trailing."], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, ["a", 1], 0], ".leading"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[null, {"a": {"b": "c"}}]], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "./x/**/*.json"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, 0, true], ""], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[true], "Hello World{name} has {count} items"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{}, true], "HELLO"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[], "line1\nline2emoji 👍🏽 mix"], "ok": ""}
+{"fn": "format_intensity_context", "args": [null, "a😀b😀c"], "ok": ""}
+{"fn": "format_intensity_context", "args": [null], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{}], "hello"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[null, "x"], "trailing."], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": ["x", "emoji 👍🏽 mix"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, [], {}], "日本語のテキストa..b"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[]], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0, ["a", 1]], "./x/**/*.json"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [{}, "./x/**/*.jsonsrc/a/b.ts"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, ["a", 1]], {"$undefined": true}], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[null, "x"], "hello"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[0], "a.b.c  padded  "], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [["x"], ".leadinga.b.c"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[], "a"], "ok": ""}
+{"fn": "format_intensity_context", "args": [["x", {"a": {"b": "c"}}], "hello world"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [["x"], "tab\tseparated"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[{}], "ΣΊΣΥΦΟΣ"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[["a", 1], {}], "ns:key.path"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, null, {"a": "b"}], "éHELLO"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, null, 0], "./x/**/*.json"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [["x", {"a": {"b": "c"}}], "hello"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [["a", 1], "tab\tseparated"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[true], ""], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[["a", 1]], {"$undefined": true}], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[true], "ΣΊΣΥΦΟΣ"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [["x", true], "ΣΊΣΥΦΟΣ"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[null], "﻿bom"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "emoji 👍🏽 mix"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[["a", 1], "x", 0], "a..b"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, {}], "ünïcödéa"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[null, true, ["a", 1]], "😀"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}], "ΣΊΣΥΦΟΣ"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[["a", 1], {"a": "b"}, {"a": {"b": "c"}}]], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[0, [], {}], "a.b.c"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{}, null, {}], "HELLO"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[[], null], "tab\tseparated"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[0], "Hello World"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "ns:key.path"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "  padded  "], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "﻿bom"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], ".leading{name} has {count} items"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0], "tab\tseparated"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, 0], "a:b:ctrailing."], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [{}, "hello world:"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[true, 0]], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [{"a": {"b": "c"}}, ":"], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [0, "ünïcödé"], "ok": ""}
+{"fn": "format_intensity_context", "args": [["x"]], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[], "ΣΊΣΥΦΟΣ"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[null], "./x/**/*.json"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[0], "a:b:c"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "é"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[[]], "Hello World"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[["a", 1], null], "helloa😀b😀c"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [null, "İstanbul"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], ".leadingΣΊΣΥΦΟΣ"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[null, {"a": "b"}], "ünïcödé"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[["a", 1], ["a", 1]], "tab\tseparateda😀b😀c"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[], "{name} has {count} items"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0, []], "src/a/b.ts"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "😀"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[null, 0], ":key_name-1"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "a:b:c"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "tab\tseparated"], "ok": ""}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, ""], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, "﻿bomİstanbul"], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [[], "abünïcödé"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "a😀b😀c"], "ok": ""}
+{"fn": "format_intensity_context", "args": [["x", 0, "x"], "ΣΊΣΥΦΟΣ"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[["a", 1], {}, {"a": {"b": "c"}}], "line1\nline2"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, "日本語のテキスト"], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, "x"], "key_name-1"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, {"a": "b"}], "abc"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[true]], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [["x", "x"], "a"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [null, "trailing."], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0, {"a": "b"}, ["a", 1]]], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[0, []], "src/a/b.tssrc/a/b.ts"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [null, "Hello Worldns:key.path"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, true, {"a": {"b": "c"}}], ".leading"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [{}, "a😀b😀c"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[null], "ünïcödéhello world"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, null, {"a": {"b": "c"}}], "😀"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}], ".leading"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}], {"$undefined": true}], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[], ".leading"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, "x", {}], "src/a/b.ts"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [["x", []], "a😀b😀ctrailing."], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [0, {"$undefined": true}], "ok": ""}
+{"fn": "format_intensity_context", "args": [[[], ["a", 1]], {"$undefined": true}], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{}, ["a", 1], {"a": "b"}], "İstanbul"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[[], {"a": "b"}], "😀"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [{}, "abc"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{}, {}], {"$undefined": true}], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [["x"], "straße"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [0, "a.b.c"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[["a", 1]], "hello world"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[[], {}, "x"], "./x/**/*.json"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [true, "emoji 👍🏽 mix"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [["x"], "﻿bom"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[null], "key_name-1"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[[], {"a": {"b": "c"}}, true], {"$undefined": true}], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[0, 0], "hello"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[true, {"a": {"b": "c"}}], "ns:key.path"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "abc"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{}, true], ".leading"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[0], "emoji 👍🏽 mix"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[true, 0, 0], "ünïcödé"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}], "Hello WorldHello World"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[0, "x"]], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "line1\nline2"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0, "x", "x"], "key_name-1"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[["a", 1]], "a:b:c"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[0], ":"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": ["x", "abc"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[true, "x", null], {"$undefined": true}], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[true], {"$undefined": true}], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [["x", {}], "﻿bom"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[{}, ["a", 1], []], "HELLO"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[], "src/a/b.ts😀"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[["a", 1]], "tab\tseparated"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[true, {"a": {"b": "c"}}, {"a": {"b": "c"}}], "hello world"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "a..b"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[["a", 1]], "line1\nline2"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[null, []], "ns:key.path"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[null, {"a": {"b": "c"}}, {}], "straße"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[true, [], {}], "tab\tseparated日本語のテキスト"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{}, ["a", 1], 0], "😀trailing."], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, "hello{name} has {count} items"], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [[], "hello world"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0, [], "x"], {"$undefined": true}], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[null]], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[null, 0, true], "aba"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, {}], "HELLO"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[[]], "ab"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{}, {"a": "b"}, "x"], {"$undefined": true}], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{}, "x"], "  padded  emoji 👍🏽 mix"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{}, {}], "ünïcödé"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[null], "a.b.c"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, []], "a😀b😀c"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, true, true]], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[0, "x", ["a", 1]]], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [true, "./x/**/*.jsonns:key.path"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, {"a": "b"}], "trailing."], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[], "a..bsrc/a/b.ts"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, true], ":"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [["x", true, null]], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, {"a": "b"}, {"a": {"b": "c"}}], ".leading"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[["a", 1], ["a", 1], ["a", 1]], "  padded  "], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{}, []], "emoji 👍🏽 mix"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[["a", 1], null], "emoji 👍🏽 mix"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[["a", 1], {}, ["a", 1]], "ΣΊΣΥΦΟΣ"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{}, ["a", 1], {"a": "b"}], {"$undefined": true}], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[[]], ":line1\nline2"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [["x", true], "tab\tseparated"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, "hello"], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}], "ns:key.path"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}, true, true], ""], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[0, {}], "  padded  "], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[true, {}], "emoji 👍🏽 mixa.b.c"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "hello"], "ok": ""}
+{"fn": "format_intensity_context", "args": [["x"], "tab\tseparatedns:key.path"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[[], {}, {}], "trailing."], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{}], "ab{name} has {count} items"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{}], "trailing.日本語のテキスト"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, {"a": "b"}]], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[[], {"a": {"b": "c"}}], "straße"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[["a", 1], {"a": {"b": "c"}}, null], {"$undefined": true}], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[{"a": {"b": "c"}}, {"a": {"b": "c"}}, []], "./x/**/*.json"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[], "a.b.c"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[["a", 1], true, 0], "a"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[true], "straße"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[[], {}], "trailing.tab\tseparated"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [["x"], "abc"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [["x"], "ünïcödéa:b:c"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [[], "日本語のテキストΣΊΣΥΦΟΣ"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[["a", 1]], "{name} has {count} items"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[true], "é"], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[null, {"a": "b"}, null], "{name} has {count} items"], "error": "TypeError: 'NoneType' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, "trailing."], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [[{"a": "b"}], "😀"], "error": "KeyError: 'total_seconds'"}
+{"fn": "format_intensity_context", "args": [[], "HELLO"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[0, 0, 0], "a..b"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[[]], "ünïcödé"], "error": "TypeError: list indices must be integers or slices, not str"}
+{"fn": "format_intensity_context", "args": [[true, []]], "error": "TypeError: 'bool' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [["x", 0, {}], "ünïcödé./x/**/*.json"], "error": "TypeError: string indices must be integers, not 'str'"}
+{"fn": "format_intensity_context", "args": [{"a": "b"}, "a😀b😀cns:key.path"], "error": "KeyError: slice(-4, None, None)"}
+{"fn": "format_intensity_context", "args": [[0], ".leading"], "error": "TypeError: 'int' object is not subscriptable"}
+{"fn": "format_intensity_context", "args": [[], "héllo wörld"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "👍🏽 thumbs"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "日本語"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], ""], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "İstanbul"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "straße"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "ılık ırmak"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "👨‍👩‍👧 family"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "a b"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "a😀b"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "a²b x½ y①"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "aⅠb Ⅻ"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "a𐐀b 𝐀bc"], "ok": ""}
+{"fn": "format_intensity_context", "args": [[], "कि ٣٤"], "ok": ""}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"time": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "hr": [{"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}, {"$float": "128.0"}], "speed": [{"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}]}, [{"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 1, "zone_name": "Zone 1", "zone_color": "#fff", "min_pct": null, "max_pct": 75}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 2, "zone_name": "Zone 2", "zone_color": "#fff", "min_pct": 75, "max_pct": 85}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 3, "zone_name": "Zone 3", "zone_color": "#fff", "min_pct": 85, "max_pct": 95}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 4, "zone_name": "Zone 4", "zone_color": "#fff", "min_pct": 95, "max_pct": 105}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 5, "zone_name": "Zone 5", "zone_color": "#fff", "min_pct": 105, "max_pct": null}}], {"$float": "160.0"}, "hr"], "error": "AttributeError: 'dict' object has no attribute 'zone_number'"}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"time": [0, 1, 2, 3, 4], "hr": [{"$float": "130.0"}, {"$float": "130.0"}, {"$float": "130.0"}, {"$float": "130.0"}, {"$float": "130.0"}], "speed": [{"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}]}, [{"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 1, "zone_name": "Zone 1", "zone_color": "#fff", "min_pct": null, "max_pct": 75}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 2, "zone_name": "Zone 2", "zone_color": "#fff", "min_pct": 75, "max_pct": 85}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 3, "zone_name": "Zone 3", "zone_color": "#fff", "min_pct": 85, "max_pct": 95}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 4, "zone_name": "Zone 4", "zone_color": "#fff", "min_pct": 95, "max_pct": 105}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 5, "zone_name": "Zone 5", "zone_color": "#fff", "min_pct": 105, "max_pct": null}}], null, "hr"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"time": [0, 1, 2, 3, 4], "hr": [{"$float": "130.0"}, {"$float": "130.0"}, {"$float": "130.0"}, {"$float": "130.0"}, {"$float": "130.0"}], "speed": [{"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}]}, [], {"$float": "160.0"}, "hr"], "ok": {}}
+{"fn": "compute_zone_distribution_from_streams", "args": [{"time": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "hr": [{"$float": "112.0"}, {"$float": "112.0"}, {"$float": "112.0"}, {"$float": "112.0"}, {"$float": "112.0"}, {"$float": "152.0"}, {"$float": "152.0"}, {"$float": "152.0"}, {"$float": "152.0"}, {"$float": "152.0"}], "speed": [{"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}, {"$float": "3.0"}]}, [{"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 1, "zone_name": "Zone 1", "zone_color": "#fff", "min_pct": null, "max_pct": 75}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 2, "zone_name": "Zone 2", "zone_color": "#fff", "min_pct": 75, "max_pct": 85}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 3, "zone_name": "Zone 3", "zone_color": "#fff", "min_pct": 85, "max_pct": 95}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 4, "zone_name": "Zone 4", "zone_color": "#fff", "min_pct": 95, "max_pct": 105}}, {"$object": "ZoneConfig", "attrs": {"_sa_instance_state": {"$object": "InstanceState", "attrs": {"modified": true}}, "zone_type": "hr", "zone_number": 5, "zone_name": "Zone 5", "zone_color": "#fff", "min_pct": 105, "max_pct": null}}], {"$float": "160.0"}, "hr"], "error": "AttributeError: 'dict' object has no attribute 'zone_number'"}
+{"fn": "format_intensity_context", "args": [[{"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}]], "ok": "## Intensity Distribution (HR zones, last 4 weeks)\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%"}
+{"fn": "format_intensity_context", "args": [[]], "ok": ""}
+{"fn": "format_intensity_context", "args": [[{"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}, {"week_start": {"$repr": "date"}, "zone_seconds": {"1": {"$float": "3240.0"}, "2": {"$float": "2160.0"}, "3": 600, "4": {"$float": "420.0"}, "5": {"$float": "180.0"}}, "total_seconds": 6600, "easy_pct": 81.8, "moderate_pct": 9.1, "hard_pct": 9.1}]], "ok": "## Intensity Distribution (HR zones, last 4 weeks)\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%\n- Week of {'$repr': 'date'}: 110min total (Z1: 54m, Z2: 36m, Z3: 10m, Z4: 7m, Z5: 3m) | Easy:82% Mod:9% Hard:9%"}

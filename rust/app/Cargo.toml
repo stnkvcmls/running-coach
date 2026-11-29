@@ -1,0 +1,45 @@
+[package]
+name = "run_original"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "The running-coach server, the Rust port of the FastAPI app (ADR-016: no Python original at run time, the Garmin sidecar is the only Python). The binary keeps the name run_original that the replay and compare harnesses use"
+
+[lib]
+# A small library target exists only so `tests/context.rs` can reach `coach::context` (the app
+# itself is the `run_original` binary). It compiles clock.rs, fmt.rs and the context port by path.
+name = "rc_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "run_original"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite"] }
+futures-util = { version = "0.3", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10.4"
+iana-time-zone = "0.1"
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+hmac = "0.12"
+sha2 = "0.10"
+md-5 = "0.10"
+base64 = "0.22"
+getrandom = "0.3"
+p256 = { version = "0.13", default-features = false, features = ["ecdh", "ecdsa", "pkcs8", "std"] }
+hkdf = "0.12"
+aes-gcm = "0.10"
+regex = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+
+[workspace]

@@ -1,0 +1,4 @@
+# Smoke test of the AI stub plumbing: chat (SSE), analyze (background job), job status.
+POST /api/v1/chat {"message": "How is my training going?"}
+POST /api/v1/chat {"message": "I have a sore knee"}
+GET /api/v1/chat

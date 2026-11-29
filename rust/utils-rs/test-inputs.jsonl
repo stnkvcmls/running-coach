@@ -1,0 +1,21 @@
+{"fn": "safe_json_loads", "args": ["{\"a\": 1}"]}
+{"fn": "safe_json_loads", "args": ["[1, 2, 3]"]}
+{"fn": "safe_json_loads", "args": [null]}
+{"fn": "safe_json_loads", "args": [""]}
+{"fn": "safe_json_loads", "args": ["{not json}"]}
+{"fn": "parse_activity_charts", "args": [null]}
+{"fn": "parse_activity_charts", "args": ["string"]}
+{"fn": "parse_activity_charts", "args": [{}]}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": []}]}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [120]}, {"metrics": [130]}, {"metrics": [140]}]}]}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directSpeed", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [2.5]}, {"metrics": [0]}]}]}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directRunCadence", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [85]}, {"metrics": [90]}]}]}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [null]}, {"metrics": [null]}]}]}
+{"fn": "parse_activity_charts", "args": [{"metricDescriptors": [{"key": "directSomethingElse", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [5]}]}]}
+{"fn": "parse_activity_route", "args": [null]}
+{"fn": "parse_activity_route", "args": ["string"]}
+{"fn": "parse_activity_route", "args": [{}]}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": []}]}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [120]}, {"metrics": [130]}]}]}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": [{"key": "directLatitude", "metricsIndex": 0}, {"key": "directLongitude", "metricsIndex": 1}, {"key": "directHeartRate", "metricsIndex": 2}, {"key": "directSpeed", "metricsIndex": 3}, {"key": "directPower", "metricsIndex": 4}, {"key": "directElevation", "metricsIndex": 5}], "activityDetailMetrics": [{"metrics": [{"$float": "40.0"}, {"$float": "-3.0"}, 120, 2.5, 200, 650]}, {"metrics": [40.1, -3.1, 140, {"$float": "3.0"}, 250, 655]}]}]}
+{"fn": "parse_activity_route", "args": [{"metricDescriptors": [{"key": "directLatitude", "metricsIndex": 0}, {"key": "directLongitude", "metricsIndex": 1}], "activityDetailMetrics": [{"metrics": [{"$float": "40.0"}, {"$float": "-3.0"}]}, {"metrics": [null, -3.1]}]}]}

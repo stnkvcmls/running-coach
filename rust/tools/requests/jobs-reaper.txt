@@ -1,0 +1,14 @@
+# The periodic reaper (every 10 minutes; STUCK_JOB_MINUTES = 30): a job 'running' for 90 minutes (inserted now, after the
+# startup reap) and one that started 5 minutes ago. After ~600 s both servers reap the first, and their worker runs it.
+# Takes about 11 minutes.
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-reaper.txt --mask-now --mask-recent-insights
+GET /api/v1/today
+SQL INSERT INTO ai_jobs (id, user_id, task_type, payload_json, status, attempts, max_attempts, created_at, updated_at, started_at) VALUES (1, 1, 'analyze_activity', '{"activity_id": 877}', 'running', 1, 3, '2026-06-23 17:00:00.000000', '2026-06-23 17:00:00.000000', '2026-06-23 17:00:01.000000'), (2, 1, 'analyze_activity', '{"activity_id": 876}', 'running', 1, 3, '2026-06-23 18:25:00.000000', '2026-06-23 18:25:00.000000', '2026-06-23 18:25:30.000000'), (3, 1, 'mystery', '{}', 'running', 3, 3, '2026-06-23 17:00:04.000000', '2026-06-23 17:00:04.000000', '2026-06-23 17:00:05.000000');
+SNAPSHOT before-reaper
+SLEEP 590
+SNAPSHOT just-before-the-tick
+SLEEP 70
+SNAPSHOT after-reaper-and-one-poll
+GET /api/v1/jobs/1
+GET /api/v1/jobs/2
+GET /api/v1/jobs/3

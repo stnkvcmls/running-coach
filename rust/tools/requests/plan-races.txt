@@ -1,0 +1,18 @@
+# Run with: python rust/tools/compare_plan.py rust/tools/requests/plan-races.txt --setup-sql rust/tools/requests/plan-races.sql
+# at RC_FAKE_NOW 2026-06-23 18:30:00, 2026-07-20 10:00:00 (older runs only) and 2026-11-01 10:00:00 (no runs in the window).
+GET /api/v1/races/74/pacing
+GET /api/v1/races/75/pacing
+GET /api/v1/races/76/pacing
+GET /api/v1/races/76/pacing?strategy=negative_split&split_unit=mile
+GET /api/v1/races/76/pacing?target_time_sec=13000
+GET /api/v1/races/76/pacing?expected_temp_c=28&expected_dew_point_c=17
+GET /api/v1/races/90/pacing
+GET /api/v1/races/91/pacing
+GET /api/v1/races/91/pacing?target_time_sec=1500
+GET /api/v1/races/92/pacing
+GET /api/v1/races/93/pacing
+GET /api/v1/races/94/pacing
+GET /api/v1/races/95/pacing
+GET /api/v1/races/96/pacing?split_unit=mile
+GET /api/v1/races/1/pacing
+GET /api/v1/races/74/pacing?target_time_sec=0

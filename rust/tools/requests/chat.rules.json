@@ -1,0 +1,22 @@
+[
+ {"match": "tool_choice", "status": 400},
+ {"match": "responseMimeType", "status": 400},
+ {"match": "tool_result", "text": "Followup after the tool call, with unicode é 🏃."},
+ {"match": "functionResponse", "text": "Gemini followup after the tool call, with unicode é 🏃."},
+ {"match": "boom429", "status": 429},
+ {"match": "boom400", "status": 400},
+ {"match": "boom401", "status": 401},
+ {"match": "boom500", "status": 500},
+ {"match": "boom529", "status": 529},
+ {"match": "boom422", "status": 422},
+ {"match": "stream error mid-way", "stream_error": true, "text": "Some partial text before the stream breaks."},
+ {"match": "sore knee", "text": "Noting that for you.", "tool": {"name": "mark_setback", "input": {"tag": "knee pain", "note": "left knee niggle since the long run é"}}},
+ {"match": "Explain my workout on 2026-06-24", "text": "Looking it up.", "tool": {"name": "explain_workout", "input": {"date": "2026-06-24"}}},
+ {"match": "Explain my workout on 2026-6-25", "tool": {"name": "explain_workout", "input": {"date": "2026-6-25"}}},
+ {"match": "explain the missing day", "tool": {"name": "explain_workout", "input": {"date": "2030-01-01"}}},
+ {"match": "explain a bad date", "tool": {"name": "explain_workout", "input": {"date": "tomorrow"}}},
+ {"match": "regenerate my plan", "text": "Starting over.", "tool": {"name": "regenerate_plan", "input": {}}},
+ {"match": "I travel next week", "tool": {"name": "adjust_upcoming_week", "input": {"reason": "travelling next week é"}}},
+ {"match": "use the unknown tool", "tool": {"name": "frobnicate", "input": {"x": 1}}},
+ {"text": "Plain answer.\nSecond line with unicode é 🏃 and a longer tail so that it streams in several pieces.\n**Summary:** x"}
+]

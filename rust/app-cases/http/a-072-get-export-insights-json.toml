@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/export/insights?format=json"
+
+[response]
+status = 200
+
+[response.headers]
+content-disposition = "attachment; filename=insights.json"
+content-type = "application/json"

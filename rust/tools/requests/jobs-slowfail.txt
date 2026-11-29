@@ -1,0 +1,23 @@
+# ONE failing activity whose provider calls take seconds (SDK backoff + the app's own 1 s / 2 s waits): which errors retry,
+# the 3-attempt limit, the error text stored on the job, the error insight, the upstream requests of each attempt.
+# One job per run on purpose: in the ORIGINAL a job holds an open write transaction (its uncommitted insight DELETE) for the
+# whole model call, so a second job that starts meanwhile fails after 5 s with "database is locked" (ROUTES.md trap 21). The
+# Rust worker does not hold it; jobs-errors-fast.txt covers failures that are quick enough to overlap.
+#   {ACT} = 9101 (429), 9102 (500), 9105 (529: not mapped by the app), 9106 (429 for the first 9 requests, then fine)
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-slowfail.txt --define ACT=9101 \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --stub-rules rust/tools/requests/jobs-errors.rules.json --mask-now
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SNAPSHOT warm
+POST /api/v1/activities/{ACT}/analyze
+SLEEP 35
+SNAPSHOT attempt-1
+GET /api/v1/jobs/2
+SLEEP 32
+SNAPSHOT attempt-2
+SLEEP 32
+SNAPSHOT attempt-3
+GET /api/v1/jobs/2
+GET /api/v1/activities/{ACT}
+GET /api/v1/insights

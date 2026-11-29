@@ -1,0 +1,24 @@
+# Login failures (scenarios auth_fail, login_429, login_conn) and the cooldown/re-auth state they leave behind.
+GET /api/v1/garmin-credentials/status
+HOOK authenticate_or_flag {"kwargs": {"user_id": 1}}
+HOOK cooldown {"kwargs": {"user_id": 1}}
+GET /api/v1/garmin-credentials/status
+HOOK iter_garmin_users {"kwargs": {}}
+HOOK sync_activities {"kwargs": {"user_id": 1}}
+HOOK run_activity_sync_for_user {"kwargs": {"user_id": 1, "include_calendar": false}}
+HOOK run_daily_sync_for_user {"kwargs": {"user_id": 1}}
+POST /api/v1/sync/activities
+SLEEP 3
+POST /api/v1/sync/calendar
+SLEEP 2
+POST /api/v1/training-plan/days/1/push-to-garmin
+POST /api/v1/races/75/pacing/push {}
+GET /api/v1/health-detail
+HOOK start_cooldown {"kwargs": {"user_id": 7}}
+HOOK start_cooldown {"kwargs": {"user_id": 7}}
+HOOK start_cooldown {"kwargs": {"user_id": 7}}
+HOOK cooldown {"kwargs": {"user_id": 7}}
+HOOK clear_cooldown {"kwargs": {"user_id": 7}}
+HOOK cooldown {"kwargs": {"user_id": 7}}
+POST /api/v1/garmin-credentials {"email": "{EMAIL}", "password": "fake-pass-1"}
+GET /api/v1/garmin-credentials/status

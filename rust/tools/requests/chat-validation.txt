@@ -1,0 +1,59 @@
+# POST /api/v1/chat: every request here is answered BEFORE any model, context or provider code runs
+# (422 bodies from FastAPI/pydantic, and the 500s Python answers for an activity_id SQLite cannot hold),
+# so it can be compared with the plain `compare_routes.py FILE` today (no stubs, no coach/context port needed).
+# The state-changing chat requests that reach a provider are in chat.txt (needs --stubs).
+
+# --- missing / wrong body
+POST /api/v1/chat {}
+POST /api/v1/chat []
+POST /api/v1/chat "just a string"
+POST /api/v1/chat 5
+POST /api/v1/chat true
+POST /api/v1/chat null
+POST /api/v1/chat {"activity_id": 3}
+POST /api/v1/chat {"message": null}
+POST /api/v1/chat {"message": 5}
+POST /api/v1/chat {"message": 1.5}
+POST /api/v1/chat {"message": true}
+POST /api/v1/chat {"message": ["a"]}
+POST /api/v1/chat {"message": {"a": 1}}
+POST /api/v1/chat {"message": 5, "activity_id": "x"}
+POST /api/v1/chat {"activity_id": "x"}
+POST /api/v1/chat {"message": "hi", "activity_id": "x"}
+POST /api/v1/chat {"message": "hi", "activity_id": ""}
+POST /api/v1/chat {"message": "hi", "activity_id": "  "}
+POST /api/v1/chat {"message": "hi", "activity_id": "1.5"}
+POST /api/v1/chat {"message": "hi", "activity_id": "1e3"}
+POST /api/v1/chat {"message": "hi", "activity_id": "0x10"}
+POST /api/v1/chat {"message": "hi", "activity_id": "1__0"}
+POST /api/v1/chat {"message": "hi", "activity_id": 5.5}
+POST /api/v1/chat {"message": "hi", "activity_id": -0.5}
+POST /api/v1/chat {"message": "hi", "activity_id": []}
+POST /api/v1/chat {"message": "hi", "activity_id": [1]}
+POST /api/v1/chat {"message": "hi", "activity_id": {}}
+POST /api/v1/chat {"message": "hi", "activity_id": {"id": 1}}
+POST /api/v1/chat {"message": "hi", "activity_id": NaN}
+POST /api/v1/chat {"message": "hi", "activity_id": Infinity}
+POST /api/v1/chat {"message": "hi", "activity_id": -Infinity}
+POST /api/v1/chat {"message": "hi", "activity_id": 1e400}
+POST /api/v1/chat {"message": "hi", "activity_id": "٣"}
+POST /api/v1/chat {"message": 7, "activity_id": [], "extra": 1}
+
+# --- an activity id SQLite cannot hold: valid for pydantic, a 500 from the INSERT
+POST /api/v1/chat {"message": "hi", "activity_id": 99999999999999999999}
+POST /api/v1/chat {"message": "hi", "activity_id": 9223372036854775808}
+POST /api/v1/chat {"message": "hi", "activity_id": -9223372036854775809}
+POST /api/v1/chat {"message": "hi", "activity_id": 1e20}
+POST /api/v1/chat {"message": "hi", "activity_id": "99999999999999999999"}
+POST /api/v1/chat {"message": "hi", "activity_id": 1e19}
+
+# --- invalid JSON
+POST /api/v1/chat {"message":
+POST /api/v1/chat {"message": "hi",}
+POST /api/v1/chat {'message': 'hi'}
+POST /api/v1/chat not json
+POST /api/v1/chat {"message": "hi"} trailing
+POST /api/v1/chat {"message": "a
+POST /api/v1/chat {"message": "\x"}
+POST /api/v1/chat {"message": "hi", "activity_id": 1 2}
+POST /api/v1/chat [1, 2

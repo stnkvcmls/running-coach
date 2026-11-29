@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/api/v1/activities?limit=0"
+
+[response]
+status = 422
+
+[response.headers]
+content-type = "application/json"

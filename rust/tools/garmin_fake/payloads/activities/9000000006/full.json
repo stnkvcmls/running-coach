@@ -1,0 +1,68 @@
+{
+ "activityId": 9000000006,
+ "activityName": "Hill Repeats",
+ "startTimeLocal": "2026-06-18 12:00:00",
+ "activityType": {
+  "typeId": 1,
+  "typeKey": "trail_running",
+  "parentTypeId": 17
+ },
+ "duration": 7724.2,
+ "distance": 23538.0,
+ "averageHR": 139,
+ "maxHR": 152,
+ "calories": 1530.0,
+ "elevationGain": 96.3,
+ "elevationLoss": 68.3,
+ "averageRunningCadenceInStepsPerMinute": 182.0,
+ "avgStrideLength": 126.0,
+ "aerobicTrainingEffect": 3.4,
+ "anaerobicTrainingEffect": 0.5,
+ "vO2MaxValue": 50.2,
+ "avgPower": 260.0,
+ "hasPolyline": false,
+ "beginTimestamp": 1782000000000,
+ "ownerId": 4242,
+ "manufacturer": "GARMIN",
+ "avgGroundContactTime": 251.0,
+ "avgVerticalOscillation": 9.2,
+ "avgVerticalRatio": 7.9,
+ "normPower": 270.0,
+ "trainingStressScore": 144.0,
+ "intensityFactor": 0.81,
+ "avgRespirationRate": 40.1,
+ "maxRespirationRate": 48.2,
+ "averageSpeed": 3.047,
+ "maxSpeed": 3.809,
+ "minHR": 116,
+ "maxElevation": 214.0,
+ "minElevation": 14.0,
+ "maxRunningCadenceInStepsPerMinute": 192.0,
+ "powerZoneSummaries": [
+  {
+   "zoneNumber": 1,
+   "secsInZone": 558,
+   "zoneLowBoundary": 115
+  },
+  {
+   "zoneNumber": 2,
+   "secsInZone": 152,
+   "zoneLowBoundary": 130
+  },
+  {
+   "zoneNumber": 3,
+   "secsInZone": 1099,
+   "zoneLowBoundary": 145
+  },
+  {
+   "zoneNumber": 4,
+   "secsInZone": 534,
+   "zoneLowBoundary": 160
+  },
+  {
+   "zoneNumber": 5,
+   "secsInZone": 780,
+   "zoneLowBoundary": 175
+  }
+ ]
+}

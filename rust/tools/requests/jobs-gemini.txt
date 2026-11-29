@@ -1,0 +1,19 @@
+# jobs-slowfail.txt with the Gemini provider (the google-genai SDK does not retry: 3 requests per attempt, not 9).
+#   {ACT} = 9101 (429), 9102 (500), 9103 (401: fatal), 9107 (200 without text)
+# Run:  .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-gemini.txt --define ACT=9101 \
+#           --setup-sql rust/tools/requests/jobs-activities.sql --stub-rules rust/tools/requests/jobs-errors.rules.json --mask-now
+SQL UPDATE sync_status SET value = 'gemini' WHERE key = 'ai_provider';
+GET /api/v1/today
+POST /api/v1/activities/877/analyze
+SLEEP 35
+SNAPSHOT warm
+POST /api/v1/activities/{ACT}/analyze
+SLEEP 35
+SNAPSHOT attempt-1
+SLEEP 32
+SNAPSHOT attempt-2
+SLEEP 32
+SNAPSHOT attempt-3
+GET /api/v1/jobs/2
+GET /api/v1/activities/{ACT}
+GET /api/v1/insights

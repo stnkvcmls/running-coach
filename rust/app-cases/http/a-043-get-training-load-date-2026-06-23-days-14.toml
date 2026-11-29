@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/api/v1/training-load?date=2026-06-23&days=14"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

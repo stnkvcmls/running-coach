@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/v1/ai-config"
+body = '{"provider": "nope", "model": "x"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json"

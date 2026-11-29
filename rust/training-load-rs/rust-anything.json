@@ -1,0 +1,115 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Private\\Source\\running-coach",
+  "unit": "app/training_load.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "training-load-rs",
+  "exports": [
+    {
+      "name": "sport_category",
+      "file": "app/training_load.py",
+      "line": 77,
+      "params": [
+        {
+          "name": "activity_type",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "is_run",
+      "file": "app/training_load.py",
+      "line": 91,
+      "params": [
+        {
+          "name": "activity_type",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "format_training_load_context",
+      "file": "app/training_load.py",
+      "line": 714,
+      "params": [
+        {
+          "name": "point",
+          "ts_type": "TrainingLoadPoint | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "format_readiness_context",
+      "file": "app/training_load.py",
+      "line": 745,
+      "params": [
+        {
+          "name": "readiness",
+          "ts_type": "TrainingReadiness | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "estimate_tss",
+      "file": "app/training_load.py",
+      "line": 95,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "mark_activity_load_dirty",
+      "file": "app/training_load.py",
+      "line": 204,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "compute_load_series",
+      "file": "app/training_load.py",
+      "line": 465,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "current_load",
+      "file": "app/training_load.py",
+      "line": 477,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    },
+    {
+      "name": "compute_readiness",
+      "file": "app/training_load.py",
+      "line": 586,
+      "reason": "takes dates/ORM objects or a DB session; not expressible in a recording, ported with the routes"
+    }
+  ]
+}
