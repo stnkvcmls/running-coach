@@ -53,6 +53,9 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
+          # The Rust build is the application (rust/DECISIONS.md ADR-016). The Python image is still reachable by the
+          # commit-SHA tags of earlier runs, which is the rollback.
+          file: rust/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
