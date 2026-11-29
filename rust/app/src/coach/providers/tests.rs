@@ -213,10 +213,10 @@ fn request_bodies_match_the_sdks_byte_for_byte() {
 #[test]
 fn gemini_urls() {
     let mut s = settings("http://h:1/");
-    assert_eq!(gemini_url(&s, "gemini-2.5-flash", "generateContent").as_deref(), Ok("http://h:1/v1/models/gemini-2.5-flash:generateContent"));
+    assert_eq!(gemini_url(&s, "gemini-2.5-flash", "generateContent").as_deref(), Ok("http://h:1/v1beta/models/gemini-2.5-flash:generateContent"));
     assert_eq!(
         gemini_url(&s, "models/x", "streamGenerateContent").as_deref(),
-        Ok("http://h:1/v1/models/x:streamGenerateContent?alt=sse")
+        Ok("http://h:1/v1beta/models/x:streamGenerateContent?alt=sse")
     );
     assert!(gemini_url(&s, "a..b", "generateContent").is_err());
     assert!(gemini_url(&s, "", "generateContent").is_err());
@@ -400,7 +400,7 @@ async fn gemini_has_no_sdk_retries() {
     assert!(matches!(got, Err(AiError::Transient(ref m)) if m.starts_with("429 RESOURCE_EXHAUSTED. {")), "{got:?}");
     assert_eq!(seen.lock().expect("seen").len(), 1);
     let request = seen.lock().expect("seen")[0].to_ascii_lowercase();
-    assert!(request.starts_with("post /v1/models/gemini-2.5-flash:generatecontent http/1.1"));
+    assert!(request.starts_with("post /v1beta/models/gemini-2.5-flash:generatecontent http/1.1"));
     assert!(request.contains("x-goog-api-key: test-key") && request.contains("x-server-timeout: 120"));
     assert!(sleeps().is_empty());
 }
