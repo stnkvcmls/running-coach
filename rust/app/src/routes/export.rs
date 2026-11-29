@@ -10,15 +10,14 @@ use sqlx::Row;
 
 use super::activities::pyval::{self, repr_float, unprocessable};
 use super::activities::{SUMMARY_COLUMNS, Summary, dt_str, get_i, get_s, opt_f, opt_i, opt_s};
-use super::or_original;
 use crate::error::ApiError;
 use crate::state::AppState;
 use crate::user::CurrentUser;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/export/activities", or_original(get(export_activities)))
-        .route("/api/v1/export/insights", or_original(get(export_insights)))
+        .route("/api/v1/export/activities", get(export_activities))
+        .route("/api/v1/export/insights", get(export_insights))
 }
 
 enum Format {

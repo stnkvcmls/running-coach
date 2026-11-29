@@ -9,12 +9,10 @@ queued AI jobs settle, then diffs:
   3. what each build sent upstream to its AI stub (path, auth, body),
   4. what each build pushed to its push stub: the decrypted payload, the headers, the VAPID claims (`aud`, `sub`, signature
      verified, `exp` checked against the pin) and the HTTP status the stub answered,
-  5. who ran what: the Rust build's log must show the Rust scheduler running the jobs and the Python child skipping them
-     (`RC_PYTHON_SCHEDULER=0`), the original's own log the APScheduler lines.
+  5. who ran what: the Rust build is ONE process (ADR-016): its log must show the Rust scheduler and worker running the
+     jobs and no APScheduler line at all; the original's own log has the APScheduler lines.
 
 Scenarios (`--list`): activity, daily, daily-dst, daily-drift, weekly, plan, calendar, backfill, reauth, reap, pushmix, pushconn.
-Switch tests: `--rust-env RC_ORIGINAL_SCHEDULER=1 --expect-owner python` (Python keeps every job but the worker),
-`--rust-env RC_ORIGINAL_JOBS=1 --expect-worker python`.
 
 Usage (repo root, project Python; RC_VENV as for compare_routes.py):
   .venv2/Scripts/python.exe rust/tools/compare_scheduler.py activity [--rust-bin PATH] [--keep]
@@ -266,8 +264,6 @@ def main():
     ap.add_argument("--vapid-format", choices=["raw", "der", "pem-file"], default="raw")
     ap.add_argument("--rust-env", default="", help="NAME=VALUE[,NAME=VALUE] for the Rust build only")
     ap.add_argument("--python-env", default="", help="NAME=VALUE[,...] for the Python original only")
-    ap.add_argument("--expect-owner", choices=["rust", "python"], default="rust", help="who runs the scheduler jobs in the Rust build (ADR-013)")
-    ap.add_argument("--expect-worker", choices=["rust", "python"], default="rust", help="who runs the AI job worker in the Rust build (ADR-012)")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     ap.add_argument("--no-vapid", action="store_true", help="no VAPID keys: notify() must be a no-op in both builds")
     ap.add_argument("--keep", action="store_true")
@@ -334,11 +330,10 @@ def main():
             common.update(VAPID_PUBLIC_KEY=pub, VAPID_PRIVATE_KEY=priv, VAPID_SUBJECT="mailto:coach@example.com")
         if scn.get("bootstrap"):
             common.update(GARMIN_EMAIL=email, GARMIN_PASSWORD=password, RC_GARMIN_EMAIL=email, RC_GARMIN_PASSWORD=password)
-        fb_log = tmp / "fallbacks.log"
         py_out, rs_out = tmp / "py.out", tmp / "rs.out"
         py_env = {**cr.base_env(py_db, py_port, py_ai), **common, "RC_DB_OVERRIDE": str(py_db), "RC_FAKE_GARMIN_LOG": str(py_glog), **envs(args.python_env)}
         rs_env = {**cr.base_env(rs_db, rs_port, rs_ai), **common, "RC_DB_OVERRIDE": str(rs_db), "RC_FAKE_GARMIN_LOG": str(rs_glog),
-                  "RUST_ANYTHING_FALLBACK_LOG": str(fb_log), **envs(args.rust_env)}
+                  **envs(args.rust_env)}
         if scn.get("bootstrap"):
             for e in (py_env, rs_env):
                 e.update(GARMIN_EMAIL=email, GARMIN_PASSWORD=password, RC_GARMIN_EMAIL=email, RC_GARMIN_PASSWORD=password)
@@ -392,17 +387,14 @@ def main():
         rs_text = rs_out.read_text(encoding="utf-8", errors="replace")
         py_runs_jobs = re.findall(r'Running job "([^"]+) \(trigger', rs_text)
         rust_runs = re.findall(r'Running job "([^"(]+)" \(scheduled', rs_text)
+        # The Rust build is ONE process (ADR-016): its log shows the Rust scheduler and worker, and no APScheduler line at all
+        # (the Python original, the reference side, logs those).
         owner_ok = ("Scheduler jobs and startup backfill: Python" in py_text)
-        if args.expect_owner == "rust":
-            owner_ok = owner_ok and "RC_PYTHON_SCHEDULER=0" in rs_text and not [j for j in py_runs_jobs if j in NAME_OF] \
-                and all(rust_runs.count(n) >= c for n, c in scn.get("jobs", [])) and "Scheduler started" in rs_text
-        else:
-            owner_ok = owner_ok and "Scheduler: Python (RC_ORIGINAL_SCHEDULER)" in rs_text and not [j for j in rust_runs if j in NAME_OF] \
-                and all(py_runs_jobs.count(n) >= c for n, c in scn.get("jobs", []))
-        worker_ok = ("AI job worker: Rust" in rs_text and "AI job worker: skipped (RC_PYTHON_JOBS=0" in rs_text) if args.expect_worker == "rust" \
-            else ("AI job worker: Python (RC_ORIGINAL_JOBS" in rs_text)
-        print(f"owners: scheduler jobs -> {args.expect_owner}: {'ok' if owner_ok else 'WRONG'}; AI job worker -> {args.expect_worker}: {'ok' if worker_ok else 'WRONG'}"
-              f" (rust ran {sorted(set(rust_runs))}, python child ran {sorted(set(j for j in py_runs_jobs if j in NAME_OF))})")
+        owner_ok = owner_ok and not py_runs_jobs and all(rust_runs.count(n) >= c for n, c in scn.get("jobs", [])) \
+            and "Scheduler started" in rs_text
+        worker_ok = "AI job worker: Rust" in rs_text and "AI job worker: Python" not in rs_text
+        print(f"owners: scheduler jobs -> rust: {'ok' if owner_ok else 'WRONG'}; AI job worker -> rust: {'ok' if worker_ok else 'WRONG'}"
+              f" (rust ran {sorted(set(rust_runs))}, apscheduler lines in the rust build: {len(py_runs_jobs)})")
         bad += (not owner_ok) + (not worker_ok)
 
         # 2. database

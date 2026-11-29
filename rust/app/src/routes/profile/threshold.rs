@@ -141,7 +141,7 @@ pub(super) async fn apply_estimate(
     user: CurrentUser,
     req: Request,
 ) -> Result<Response, ApiError> {
-    let inc: Incoming = match incoming(&state, req).await {
+    let inc: Incoming = match incoming(req).await {
         Ok(inc) => inc,
         Err(response) => return Ok(*response),
     };

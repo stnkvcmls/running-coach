@@ -321,11 +321,17 @@ pub enum LoadsError {
 
 /// `json.loads(text)` (the shared decoder, nesting capped where CPython's recursion limit is).
 pub fn loads(text: &str) -> Result<Decoded, LoadsError> {
-    match shared::parse_with_depth(text, 400) {
+    match shared::parse_with_depth(text, shared::PY_JSON_DEPTH) {
         Ok((value, lone_surrogate)) => Ok(Decoded { value, lone_surrogate }),
         Err(shared::ParseFail::Json(e)) => Err(LoadsError::Json(e)),
         Err(shared::ParseFail::IntTooLong | shared::ParseFail::TooDeep) => Err(LoadsError::BadBody),
     }
+}
+
+/// `json.loads(bytes)`: the encoding is detected like Python does (UTF-8 with or without BOM, UTF-16, UTF-32).
+pub fn loads_bytes(bytes: &[u8]) -> Result<Decoded, LoadsError> {
+    let Some((text, surrogate)) = shared::decode_json_text(bytes) else { return Err(LoadsError::BadBody) };
+    loads(&text).map(|d| Decoded { lone_surrogate: d.lone_surrogate || surrogate, ..d })
 }
 
 // ---- A pydantic `int` field fed from JSON ------------------------------------------------------

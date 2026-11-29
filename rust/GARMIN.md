@@ -206,8 +206,14 @@ Scenarios x clock pins (`RC_FAKE_NOW`).
 
 ## 8. Known approximations / transition rules
 
-* Canary state and cooldown state are per process. Since ADR-013 the Rust scheduler runs the syncs, so one process holds them; with `RC_ORIGINAL_SCHEDULER=1` the Python scheduler runs in the original child and
-  its syncs are invisible to the Rust `health-detail`.
+* Canary state and cooldown state are per process. Since ADR-013 the Rust scheduler runs the syncs, so one process holds them
+  (and since the lift, ADR-016, the Rust process is the only one: the old `RC_ORIGINAL_SCHEDULER=1` split, where the original's
+  syncs were invisible to the Rust `health-detail`, no longer exists).
+* Launch (ADR-016): the process starts the sidecar lazily on the first Garmin call with `RC_SIDECAR_PYTHON` (else the venv of
+  `RC_VENV`, else `python3`; `python` on Windows) and `GARMIN_SIDECAR_SCRIPT` (else `<cwd>/rust/sidecar/garmin_sidecar.py`, else
+  `/app/sidecar/garmin_sidecar.py`), on a free loopback port, with `GARMIN_SIDECAR_SECRET` if set. A sidecar that died is started
+  again by the next call (its in-memory clients are gone; callers re-ensure them); shutdown kills it. `GARMIN_SIDECAR_URL` uses an
+  externally run one instead (nothing is started or stopped).
 * `notifications.notify` is `push.rs` (ADR-013); the scheduler is `scheduler.rs` / `scheduler/jobs.rs`.
 * `POST /sync/{type}` replies `{"status":"accepted"}` immediately and runs the sync on a spawned task, like Python's
   daemon thread. The route proof therefore uses `SLEEP` before the state checks.
@@ -236,7 +242,8 @@ Remains / not covered:
   `login_conn`, `--no-user` (in `compare_garmin_all.sh`).
 * Scheduler/startup wiring (`seed_bootstrap_user`, scheduled loops, `_run_backfill`) is `scheduler/jobs.rs` (ADR-013, proof `compare_scheduler.py`).
 * Web Push: ported (ADR-013); `account::notify` carries title, body and url, and an exception from it propagates like the original.
-* Request bodies that are not plainly valid (and non-integer path ids) are delegated to the original (its 422 text).
+* (done in the lift, ADR-016) Request bodies that are not plainly valid and non-integer path ids used to be delegated to the
+  original; `push-to-garmin` and `pacing/push` now answer pydantic's 422 themselves (path and body errors together, path first).
 * Python's `time.sleep` pacing is reproduced with real sleeps, so `/sync/*` takes as long as the original.
 * No real Garmin account was contacted; a real-login smoke test of the sidecar needs the owner's account.
 * `cargo test`: `tests/context.rs` needs `RC_TEST_DB` and a venv at `.venv2/bin` (environment, not touched here).

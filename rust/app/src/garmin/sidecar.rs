@@ -1,10 +1,12 @@
 //! The Garmin sidecar: supervisor and typed client (contract: `rust/GARMIN.md` section 3).
 //!
-//! Started lazily on first use (a front door that never touches Garmin, such as the replay run, pays nothing),
-//! respawned when it died, killed at shutdown. `GARMIN_SIDECAR_URL` points at an external sidecar instead.
+//! Started lazily on first use (a process that never touches Garmin pays nothing), supervised (a sidecar that died is
+//! started again by the next call, and the callers re-ensure their clients: its in-memory state is gone) and killed at
+//! shutdown. The interpreter and the script come from the settings (`RC_SIDECAR_PYTHON`, `GARMIN_SIDECAR_SCRIPT`, see
+//! `config.rs`); `GARMIN_SIDECAR_URL` points at an external sidecar instead, which this process then neither starts nor stops.
 
 use std::net::TcpListener;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -12,64 +14,70 @@ use serde_json::{Value, json};
 use tokio::sync::Mutex;
 
 use super::{GarminError, Res};
-
-const ROOT: &str = match option_env!("RUST_ANYTHING_REPO") {
-    Some(root) => root,
-    None => concat!(env!("CARGO_MANIFEST_DIR"), "/../.."),
-};
-/// The interpreter `original.rs` also uses (the project virtualenv of the main checkout).
-const DEFAULT_PYTHON: &str = "C:/Private/Source/running-coach/.venv2/Scripts/python.exe";
+use crate::config::Settings;
 
 struct Running {
     base: String,
-    child: Option<Child>,
+    child: Child,
 }
 
 pub struct Sidecar {
     http: reqwest::Client,
     external: Option<String>,
     secret: String,
-    running: Mutex<Option<Running>>,
-}
-
-fn python() -> PathBuf {
-    if let Some(p) = std::env::var_os("RC_SIDECAR_PYTHON") {
-        return PathBuf::from(p);
-    }
-    if let Some(venv) = std::env::var_os("RC_VENV") {
-        let venv = PathBuf::from(venv);
-        for rel in ["Scripts/python.exe", "bin/python"] {
-            if venv.join(rel).exists() {
-                return venv.join(rel);
-            }
-        }
-    }
-    PathBuf::from(DEFAULT_PYTHON)
-}
-
-fn script() -> PathBuf {
-    Path::new(ROOT).join("rust/sidecar/garmin_sidecar.py")
+    python: PathBuf,
+    script: PathBuf,
+    /// Serialises starting (one caller spawns, the others wait for its answer).
+    starting: Mutex<()>,
+    /// The child. A plain mutex that is never held across an await, so `stop` can always take it, even while a start
+    /// is waiting for the sidecar to listen.
+    running: std::sync::Mutex<Option<Running>>,
+    /// Set by `stop`: after shutdown nothing starts a new child.
+    stopped: std::sync::atomic::AtomicBool,
 }
 
 impl Sidecar {
-    pub fn new() -> Self {
-        let external = std::env::var("GARMIN_SIDECAR_URL").ok().filter(|u| !u.is_empty());
+    pub fn new(settings: &Settings) -> Self {
+        let external = Some(settings.sidecar_url.clone()).filter(|u| !u.is_empty());
         Self {
             http: reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(180)).build().unwrap_or_default(),
-            external: external.map(|u| u.trim_end_matches('/').to_string()),
-            secret: std::env::var("GARMIN_SIDECAR_SECRET").unwrap_or_default(),
-            running: Mutex::new(None),
+            external,
+            secret: settings.sidecar_secret.clone(),
+            python: settings.sidecar_python.clone(),
+            script: settings.sidecar_script.clone(),
+            starting: Mutex::new(()),
+            running: std::sync::Mutex::new(None),
+            stopped: std::sync::atomic::AtomicBool::new(false),
         }
     }
 
-    /// Stops the child (front door shutdown).
+    /// Stops the child (shutdown). An external sidecar is left alone.
     pub fn stop(&self) {
-        if let Ok(mut slot) = self.running.try_lock()
-            && let Some(mut running) = slot.take()
-            && let Some(mut child) = running.child.take()
-        {
-            let _ = child.kill();
-            let _ = child.wait();
+        self.stopped.store(true, std::sync::atomic::Ordering::SeqCst);
+        self.kill();
+    }
+
+    fn kill(&self) {
+        let running = self.running.lock().map(|mut slot| slot.take()).unwrap_or_default();
+        if let Some(mut running) = running {
+            let _ = running.child.kill();
+            let _ = running.child.wait();
+        }
+    }
+
+    /// The base URL of a live sidecar: the running child's, or a new one's.
+    fn alive(&self) -> Option<String> {
+        let mut slot = self.running.lock().ok()?;
+        match slot.as_mut().map(|r| r.child.try_wait()) {
+            Some(Ok(None)) => slot.as_ref().map(|r| r.base.clone()),
+            Some(_) => {
+                // Died (or cannot be asked): reap it; the caller starts a new one.
+                if let Some(mut dead) = slot.take() {
+                    let _ = dead.child.wait();
+                }
+                None
+            }
+            None => None,
         }
     }
 
@@ -77,38 +85,40 @@ impl Sidecar {
         if let Some(url) = &self.external {
             return Ok(url.clone());
         }
-        let mut slot = self.running.lock().await;
-        if let Some(running) = slot.as_mut()
-            && let Some(child) = running.child.as_mut()
-        {
-            match child.try_wait() {
-                Ok(None) => return Ok(running.base.clone()),
-                _ => *slot = None, // died: respawn below (its in-memory state is gone, callers re-ensure clients)
-            }
+        let _starting = self.starting.lock().await;
+        if self.stopped.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err(GarminError::Sidecar("the sidecar was stopped (shutting down)".into()));
+        }
+        if let Some(base) = self.alive() {
+            return Ok(base);
         }
         let port = TcpListener::bind("127.0.0.1:0")
             .and_then(|l| l.local_addr())
             .map(|a| a.port())
             .map_err(|e| GarminError::Sidecar(format!("no free port: {e}")))?;
-        let mut cmd = Command::new(python());
-        cmd.arg(script())
-            .current_dir(ROOT)
-            .env("GARMIN_SIDECAR_PORT", port.to_string())
-            .stdin(Stdio::null());
+        let mut cmd = Command::new(&self.python);
+        cmd.arg(&self.script).env("GARMIN_SIDECAR_PORT", port.to_string()).stdin(Stdio::null());
         if !self.secret.is_empty() {
             cmd.env("GARMIN_SIDECAR_SECRET", &self.secret);
         }
-        let child = cmd.spawn().map_err(|e| GarminError::Sidecar(format!("starting the sidecar: {e}")))?;
+        let child = cmd.spawn().map_err(|e| {
+            GarminError::Sidecar(format!(
+                "starting the sidecar ({} {}): {e}; set RC_SIDECAR_PYTHON and GARMIN_SIDECAR_SCRIPT",
+                self.python.display(),
+                self.script.display()
+            ))
+        })?;
         let base = format!("http://127.0.0.1:{port}");
-        *slot = Some(Running { base: base.clone(), child: Some(child) });
+        if let Ok(mut slot) = self.running.lock() {
+            *slot = Some(Running { base: base.clone(), child });
+        }
         let deadline = Instant::now() + Duration::from_secs(60);
         loop {
             if tokio::net::TcpStream::connect(("127.0.0.1", port)).await.is_ok() {
                 break;
             }
-            let died = slot.as_mut().and_then(|r| r.child.as_mut()).is_some_and(|c| matches!(c.try_wait(), Ok(Some(_))));
-            if died || Instant::now() > deadline {
-                *slot = None;
+            if self.alive().is_none() || Instant::now() > deadline {
+                self.kill();
                 return Err(GarminError::Sidecar("the sidecar did not start".into()));
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
@@ -178,12 +188,6 @@ impl Sidecar {
     /// `disconnect_garmin`: forget the cached client and the pending MFA login.
     pub async fn drop_client(&self, user_id: i64) -> Res<()> {
         self.request(true, "/v1/client/drop", &json!({"user_id": user_id})).await.map(|_| ())
-    }
-}
-
-impl Default for Sidecar {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

@@ -253,7 +253,7 @@ async fn run_migration(
             for cond in &step.require {
                 if !holds(conn, cond).await? {
                     return Err(MigrateError(format!(
-                        "migration {}: the schema is not the one alembic's own chain builds ({cond:?} does not hold);                          start with RC_ORIGINAL_STARTUP=1 so the Python original migrates this database",
+                        "migration {}: the schema is not the one alembic's own chain builds ({cond:?} does not hold);                          migrate this database with the Python app (alembic upgrade head) first",
                         m.revision
                     )));
                 }

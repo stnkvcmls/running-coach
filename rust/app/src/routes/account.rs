@@ -6,16 +6,15 @@ use axum::{Json, Router};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use super::or_original;
 use crate::error::ApiError;
 use crate::state::AppState;
 use crate::user::CurrentUser;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/me", or_original(get(me)))
-        .route("/api/v1/settings", or_original(get(settings)))
-        .route("/api/v1/ai-config", or_original(get(get_ai_config)))
+        .route("/api/v1/me", get(me))
+        .route("/api/v1/settings", get(settings))
+        .route("/api/v1/ai-config", get(get_ai_config))
 }
 
 #[derive(Serialize)]

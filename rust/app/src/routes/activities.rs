@@ -11,7 +11,6 @@ use serde_json::{Value, json};
 use sqlx::Row;
 use sqlx::sqlite::SqliteRow;
 
-use super::or_original;
 use crate::clock;
 use crate::error::ApiError;
 use crate::fmt;
@@ -29,10 +28,10 @@ use pyval::{Echo, IntField, LoadsError, Py, PyInt, int_from_json, int_param, jso
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/activities", or_original(get(list)))
-        .route("/api/v1/activities/{activity_id}", or_original(get(detail::detail)))
-        .route("/api/v1/activities/{activity_id}/rpe", or_original(patch(set_rpe)))
-        .route("/api/v1/activities/{activity_id}/analyze", or_original(post(analyze)))
+        .route("/api/v1/activities", get(list))
+        .route("/api/v1/activities/{activity_id}", get(detail::detail))
+        .route("/api/v1/activities/{activity_id}/rpe", patch(set_rpe))
+        .route("/api/v1/activities/{activity_id}/analyze", post(analyze))
 }
 
 /// `POST /activities/{id}/analyze` (activities.py:231): queue an AI analysis of one of the user's activities.
@@ -242,10 +241,7 @@ async fn set_rpe(
     let parsed = if body.is_empty() {
         Body::Missing
     } else if is_json_content_type(&headers) {
-        let Ok(text) = std::str::from_utf8(body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&body)) else {
-            return Err(ApiError::bad_request("There was an error parsing the body"));
-        };
-        match pyval::loads(text) {
+        match pyval::loads_bytes(&body) {
             Ok(d) => {
                 lone_surrogate = d.lone_surrogate;
                 Body::Json(d.value)
@@ -254,7 +250,7 @@ async fn set_rpe(
             Err(LoadsError::BadBody) => return Err(ApiError::bad_request("There was an error parsing the body")),
         }
     } else {
-        Body::Raw(String::from_utf8_lossy(&body).into_owned())
+        Body::Raw(String::from_utf8(body.to_vec()).map_err(|_| unencodable())?)
     };
 
     let mut errors = Vec::new();

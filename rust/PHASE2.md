@@ -1,5 +1,9 @@
 # Phase 2 brief (AI / auth / Garmin / jobs / scheduler)
 
+> After the lift (ADR-016) nothing is proxied and there is no Python original at run time: read "or_original", "proxied",
+> "kill switch" and "Python child" below as history. The proof you owe is unchanged: the harnesses still start the Python
+> original as the reference side.
+
 Read first: `ROUTES.md` (conventions and traps 1-18; they all still apply), `DECISIONS.md` (ADR-003, 010, 011),
 `RULES.md`, `research/*.md` for your topic (Gemini-written: repo facts and crate versions are spot-checked
 only, so verify against the Python source and the real SDK behaviour before relying on them).
@@ -22,8 +26,8 @@ expose differences: reproduce what the installed SDK versions (`.venv2`) actuall
 ## Layout
 - Rust app: `rust/app/src/`. New AI code lives in `src/coach/<module>.rs` (skeleton committed: `context.rs`,
   `providers.rs` with the cross-module signatures). Routes go in `src/routes/<group>.rs` registered in
-  `routes/mod.rs` like the finished groups; `or_original(...)` keeps unported methods on Python; kill switch
-  `RC_ORIGINAL_<GROUP>=1` per group.
+  `routes/mod.rs` like the finished groups. (Obsolete after the lift, ADR-016: `or_original(...)` used to keep unported
+  methods on Python and `RC_ORIGINAL_<GROUP>=1` was the kill switch per group; both are gone.)
 - No ORM; plain `sqlx::query*`. The schema belongs to alembic/Python.
 - Python source is the spec: cite `file:line` in comments for non-obvious behaviour.
 - Add crates only when needed and say why in your report.

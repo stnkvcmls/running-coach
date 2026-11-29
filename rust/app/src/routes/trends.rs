@@ -21,7 +21,6 @@ use chrono::{Duration, NaiveDate, NaiveDateTime, TimeZone, Timelike, Utc};
 use serde_json::{Value, json};
 use sqlx::Row;
 
-use super::or_original;
 use crate::clock;
 use crate::error::ApiError;
 use crate::state::AppState;
@@ -30,12 +29,12 @@ use pyval::{Query, date_iso, dt_param, int_param, parse_dt, unprocessable};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/training-load", or_original(get(training_load)))
-        .route("/api/v1/wellness-trends", or_original(get(wellness_trends)))
-        .route("/api/v1/intensity-trends", or_original(get(intensity_trends)))
-        .route("/api/v1/performance-curve", or_original(get(performance_curve)))
-        .route("/api/v1/personal-records", or_original(get(personal_records)))
-        .route("/api/v1/aerobic-trends", or_original(get(aerobic_trends)))
+        .route("/api/v1/training-load", get(training_load))
+        .route("/api/v1/wellness-trends", get(wellness_trends))
+        .route("/api/v1/intensity-trends", get(intensity_trends))
+        .route("/api/v1/performance-curve", get(performance_curve))
+        .route("/api/v1/personal-records", get(personal_records))
+        .route("/api/v1/aerobic-trends", get(aerobic_trends))
 }
 
 /// `app.utils.local_today` (app/utils.py:27): today's date in the configured TIMEZONE, or the

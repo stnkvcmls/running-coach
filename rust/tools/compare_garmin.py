@@ -9,7 +9,7 @@ key), runs a requests file against both, and diffs:
   3. what each side asked the fake Garmin: login attempts, token loads/dumps and every HTTP request with its query
      and body, in order,
   4. the token directory tree.
-It also reports which requests the Rust build answered itself (the rest were proxied to the original).
+It also reports which requests the Rust build answered itself (all of them: the lifted binary has no proxy).
 
 Requests file (one per line, `#` comments): `METHOD /path [json body]` as compare_routes.py, plus
   SLEEP seconds                      wait for background work
@@ -196,10 +196,9 @@ def main():
         py_log, rs_log = tmp / "py-garmin.jsonl", tmp / "rs-garmin.jsonl"
         py_port, rs_port = cr.free_port(), cr.free_port()
         common = {"ENCRYPTION_KEY": key, "RC_FAKE_GARMIN": str(scenario_path), "DAILY_SYNC_WINDOW_DAYS": "3"}
-        fb_log = tmp / "fallbacks.log"
         py_env = {**cr.base_env(py_db, py_port), **common, "RC_DB_OVERRIDE": str(py_db), "RC_FAKE_GARMIN_LOG": str(py_log)}
         rs_env = {**cr.base_env(rs_db, rs_port), **common, "RC_DB_OVERRIDE": str(rs_db), "RC_FAKE_GARMIN_LOG": str(rs_log),
-                  "RC_GARMIN_TEST_HOOKS": "1", "RUST_ANYTHING_FALLBACK_LOG": str(fb_log)}
+                  "RC_GARMIN_TEST_HOOKS": "1"}
         py = subprocess.Popen([sys.executable, str(ROOT / "rust" / "tools" / "run_original.py")], env=py_env, cwd=ROOT,
                               stdout=subprocess.DEVNULL, stderr=open(tmp / "py.err", "wb"))
         procs.append(py)
@@ -224,11 +223,9 @@ def main():
                 if verb == "HOOK" else (verb, path, body)
             payload = payload.replace("{CIPHER}", cipher).replace("{EMAIL}", email) if payload else payload
             a = cr.send(py_port, method, target, payload)
-            before = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             b = cr.send(rs_port, method, target, payload)
-            after = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             total += 1
-            by_rust = after == before
+            by_rust = True  # the binary has no proxy and starts no Python original (ADR-016)
             if args.trace:
                 print(f"  {method} {target} {(payload or '')[:70]} -> {a[0]} {a[2][:160]!r}")
             rust_served += by_rust
@@ -239,7 +236,7 @@ def main():
         time.sleep(args.settle)
 
         print(f"scenario {args.scenario} @ {PIN}: {total} requests: {total - len(diffs)} identical, {len(diffs)} different; "
-              f"{rust_served} answered by Rust itself, {total - rust_served} proxied to the original")
+              f"{rust_served} answered by Rust itself, {total - rust_served} proxied to the original (none can be: ADR-016)")
         for method, target, payload, a, b, by_rust in diffs[: args.show]:
             print(f"\n--- {method} {target} {payload or ''} (rust answered itself: {by_rust})")
             print(f"python: {a[0]} {a[1]} {a[2][:500]!r}")

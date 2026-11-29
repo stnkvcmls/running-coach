@@ -220,8 +220,10 @@ struct NewRecord {
 }
 
 /// `rebuild_personal_records` replayed over `(activity_type, started_at, mean_max_json)` rows in
-/// chronological order: `(activity_id, new records)` for each activity that set any.
-fn replay(rows: &[(i64, Option<String>, String, Option<String>)]) -> Result<Vec<(i64, String, Vec<NewRecord>)>, ()> {
+/// chronological order: `(activity_id, new records)` for each activity that set any. `Err` carries what the activities BEFORE
+/// the one the source raises on had produced (the source has added those to its session by then).
+type Replayed = Vec<(i64, String, Vec<NewRecord>)>;
+fn replay(rows: &[(i64, Option<String>, String, Option<String>)]) -> Result<Replayed, Replayed> {
     let mut duration_best: Vec<((&'static str, i64), f64)> = Vec::new();
     let mut distance_best: Vec<(String, f64)> = Vec::new();
     let mut out = Vec::new();
@@ -235,7 +237,7 @@ fn replay(rows: &[(i64, Option<String>, String, Option<String>)]) -> Result<Vec<
         let parsed: Option<Value> =
             mean_max.as_deref().filter(|m| !m.is_empty()).and_then(|t| serde_json::from_str(t).ok());
         for metric in ["power", "gap_speed"] {
-            let items = parsed.as_ref().map_or(Ok(Vec::new()), |c| duration_curve(c, metric))?;
+            let Ok(items) = parsed.as_ref().map_or(Ok(Vec::new()), |c| duration_curve(c, metric)) else { return Err(out) };
             for (duration, value) in items {
                 let key = (metric, duration);
                 let prior = duration_best.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
@@ -255,7 +257,7 @@ fn replay(rows: &[(i64, Option<String>, String, Option<String>)]) -> Result<Vec<
                 }
             }
         }
-        let efforts = parsed.as_ref().map_or(Ok(Vec::new()), distance_efforts)?;
+        let Ok(efforts) = parsed.as_ref().map_or(Ok(Vec::new()), distance_efforts) else { return Err(out) };
         for (label, seconds) in efforts {
             let prior = distance_best.iter().find(|(k, _)| *k == label).map(|(_, v)| *v);
             if prior.is_none_or(|p| seconds < p) {
@@ -281,8 +283,10 @@ fn replay(rows: &[(i64, Option<String>, String, Option<String>)]) -> Result<Vec<
 }
 
 /// `rebuild_personal_records`: replace the user's records by a chronological replay of history.
-/// `Ok(false)` where the source raises midway (it leaves nothing written).
-async fn rebuild(tx: &mut Transaction<'_, Sqlite>, user_id: i64) -> Result<bool, ApiError> {
+/// Where the source raises midway, its session holds the records of the activities before the failure (and not the user's
+/// old ones, which it has deleted) and is never committed: `Ok(Some(records))` is what the detail of `activity_id` then
+/// lists (read before the caller rolls the transaction back); `Ok(None)` is a completed rebuild.
+async fn rebuild(tx: &mut Transaction<'_, Sqlite>, user_id: i64, activity_id: i64) -> Result<Option<Vec<Value>>, ApiError> {
     sqlx::query("DELETE FROM personal_records WHERE user_id = ?").bind(user_id).execute(&mut **tx).await?;
     let rows = sqlx::query(
         "SELECT id, activity_type, started_at, mean_max_json FROM activities \
@@ -299,8 +303,11 @@ async fn rebuild(tx: &mut Transaction<'_, Sqlite>, user_id: i64) -> Result<bool,
             .ok_or_else(|| ApiError::Internal("bad started_at".into()))?;
         input.push((r.try_get_unchecked("id")?, get_s(r, "activity_type")?, normalise(&started), get_s(r, "mean_max_json")?));
     }
-    let Ok(found) = replay(&input) else { return Ok(false) };
-    for (activity_id, achieved_at, records) in found {
+    let (found, failed) = match replay(&input) {
+        Ok(found) => (found, false),
+        Err(partial) => (partial, true),
+    };
+    for (record_activity, achieved_at, records) in found {
         for r in records {
             let created = clock::db_timestamp(clock::utc_now());
             sqlx::query(
@@ -314,14 +321,19 @@ async fn rebuild(tx: &mut Transaction<'_, Sqlite>, user_id: i64) -> Result<bool,
             .bind(r.distance_label)
             .bind(r.value)
             .bind(r.previous_value)
-            .bind(activity_id)
+            .bind(record_activity)
             .bind(&achieved_at)
             .bind(created)
             .execute(&mut **tx)
             .await?;
         }
     }
-    Ok(true)
+    if !failed {
+        return Ok(None);
+    }
+    let sql = format!("SELECT {COLUMNS} FROM personal_records WHERE user_id = ? AND activity_id = ?");
+    let rows = sqlx::query(&sql).bind(user_id).bind(activity_id).fetch_all(&mut **tx).await?;
+    rows.iter().map(|r| Record::from_row(r)?.to_json()).collect::<Result<Vec<_>, _>>().map(Some)
 }
 
 /// A datetime text as SQLAlchemy writes it (`YYYY-MM-DD HH:MM:SS.ffffff`).
@@ -360,10 +372,9 @@ async fn backfill_distance_efforts(state: &AppState, user_id: i64) -> Result<i64
 }
 
 /// `ensure_records_backfilled`.
-/// Whether the request may go on: `false` where the source raises midway through the re-mine. There the
-/// original answers from the half-built records of its open session (never committed), which cannot be
-/// reproduced here, so the caller hands the request to the original.
-pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<bool, ApiError> {
+/// `Ok(Some(records))` where the source raises midway through the re-mine: its session then holds half-built records (never
+/// committed) and the detail of `activity_id` lists those, see `rebuild`. `Ok(None)`: the records table is as stored.
+pub async fn ensure_backfilled(state: &AppState, user_id: i64, activity_id: i64) -> Result<Option<Vec<Value>>, ApiError> {
     let status: Option<(i64, Option<String>)> =
         sqlx::query_as("SELECT id, value FROM sync_status WHERE user_id = ? AND key = ? LIMIT 1")
             .bind(user_id)
@@ -375,7 +386,7 @@ pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<bool, A
         None => 0,
     };
     if current >= BACKFILL_VERSION {
-        return Ok(true);
+        return Ok(None);
     }
     let has_history: Option<i64> =
         sqlx::query_scalar("SELECT id FROM activities WHERE user_id = ? AND started_at IS NOT NULL LIMIT 1")
@@ -385,14 +396,15 @@ pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<bool, A
     if has_history.is_some() {
         let updated = backfill_distance_efforts(state, user_id).await?;
         if updated >= DISTANCE_EFFORTS_CHUNK {
-            return Ok(true); // more activities likely still need recomputing
+            return Ok(None); // more activities likely still need recomputing
         }
         let mut tx = state.db.begin().await?;
-        if rebuild(&mut tx, user_id).await? {
-            tx.commit().await?;
-        } else {
-            tx.rollback().await?;
-            return Ok(false);
+        match rebuild(&mut tx, user_id, activity_id).await? {
+            None => tx.commit().await?,
+            Some(half_built) => {
+                tx.rollback().await?;
+                return Ok(Some(half_built)); // the version stays stale: the next request retries
+            }
         }
     }
     let now = clock::db_timestamp(clock::utc_now());
@@ -415,7 +427,7 @@ pub async fn ensure_backfilled(state: &AppState, user_id: i64) -> Result<bool, A
                 .await?;
         }
     }
-    Ok(true)
+    Ok(None)
 }
 
 #[cfg(test)]

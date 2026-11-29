@@ -8,7 +8,6 @@ use axum::routing::{get, post};
 use serde_json::{Value, json};
 use sqlx::Row;
 
-use super::or_original;
 use super::pyval::{
     Ctx, Fail, Loc, PyVal, VErr, field, invalid, json_ok, key, missing, model_body, parse, serve, v_bool, v_str,
 };
@@ -33,11 +32,11 @@ const PREFS_KEY: &str = "notification_preferences";
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/push/vapid-public-key", or_original(get(vapid_public_key)))
-        .route("/api/v1/push-subscriptions", or_original(post(subscribe).delete(unsubscribe)))
+        .route("/api/v1/push/vapid-public-key", get(vapid_public_key))
+        .route("/api/v1/push-subscriptions", post(subscribe).delete(unsubscribe))
         .route(
             "/api/v1/notification-preferences",
-            or_original(get(get_preferences).put(set_preferences)),
+            get(get_preferences).put(set_preferences),
         )
 }
 

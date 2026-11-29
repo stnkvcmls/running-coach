@@ -32,10 +32,6 @@ use crate::state::AppState;
 
 /// The AI job worker (ADR-012): poll every 30 s, reap every 10 min, reap everything once at startup.
 pub async fn start_job_worker(state: &AppState, handles: &mut Vec<JoinHandle<()>>) {
-    if !super::rust_worker_enabled() {
-        eprintln!("AI job worker: Python (RC_ORIGINAL_JOBS)");
-        return;
-    }
     eprintln!("AI job worker: Rust");
     let worker = JobWorker::new(state.db.clone(), state.settings.clone());
     // Nothing can legitimately be running before the worker starts: every `running` job is a leftover.

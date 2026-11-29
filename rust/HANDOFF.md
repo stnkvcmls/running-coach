@@ -1,30 +1,44 @@
-# Handoff (2026-11-28, checkpoint 3) - load the `rust-anything` skill, read MAP.md first
+# Handoff (2026-11-29, after the lift) - load the `rust-anything` skill, read MAP.md first
 
-**Where the port stands:** the pure-function layer (eight gated crates) and every non-AI route group are done.
-The Rust front door (`rust/app`) answers all read routes and the DB-only writes itself; 120/120 recorded cases
-replay, 9.2% still fall back to the Python original, and per-group differential runs (`compare_routes.py`,
-`compare_plan.py`, `trends_inject_check.py`, `compare_activities_mutated.py`) show 0 differences. Branch
-`feat/rust-rewrite`; ROUTES.md has the conventions and 18 traps.
+**Where the port stands:** the lift is done (ADR-016, branch `port/lift`). `rust/app` is the whole application: one process
+that listens on `PORT` (default 8000) / `BIND_HOST` (default 127.0.0.1), does the startup work (schema, seeds, security
+guard), runs the AI job worker and the scheduler, answers every route itself and serves the SPA, the static files and the
+docs. It does not start, call or proxy to the Python original. The only Python it ever runs is the Garmin sidecar
+(`rust/sidecar/garmin_sidecar.py`), lazily, on the first Garmin call. The Python app (`app/`, `alembic/`, `tests/`) stays in
+the repository as the reference the proof harnesses start on the other side of every comparison.
 
-**Phase 2 (in progress) = what still goes to Python:** AI (chat POST, analyze, plan generate/adapt/realign,
-briefings), jobs worker, Garmin (sync, credentials, push-to-garmin, health-detail), threshold-estimate, JWT auth,
-the scheduler, web-push sending. Read PHASE2.md: the proof tooling is `rust/tools/ai_stub.py` (stand-in for
-Anthropic/Gemini) and `compare_routes.py --stubs`, which diffs both the HTTP answers and what each server sent
-upstream. Order: coach/context (prompt text) + providers/chat + auth/Fernet in parallel worktrees, then jobs,
-analyze, briefings, plans, then Garmin sidecar, scheduler, push. See the "Phase 2 plan" in tasks/todo.md.
+**What changed for a reader of the old notes:** every mention of the original child, the proxy fallback, `or_original`,
+the fallback log, `RC_ORIGINAL_<GROUP>`, `RC_PYTHON_JOBS` / `RC_PYTHON_SCHEDULER` and "handed to the original" is history.
+The inputs that used to be handed over now answer in Rust: ROUTES.md, "Lift: inputs that no longer match the original"
+(the few that differ from Python are in `rust/tools/known_after_lift.py`, which `compare_routes.py` prints).
+
+**Running it**
+- Server (repo root; needs `frontend/dist`, `static/`, the DB directory): `PORT=8000 DB_PATH=... rust/app/target/release/run_original`.
+  The binary keeps the name `run_original` (the harnesses and `app replay` use it). `BIND_HOST=0.0.0.0` needs
+  `AUTH_ENABLED=true` or `ALLOW_INSECURE_BIND=true` (the guard of ADR-015). `docker-compose.yml` maps `127.0.0.1:8080:8000`.
+- Garmin sidecar: `RC_SIDECAR_PYTHON` (else the venv of `RC_VENV`, else `python3`), `GARMIN_SIDECAR_SCRIPT` (else
+  `<cwd>/rust/sidecar/garmin_sidecar.py`, else `/app/sidecar/garmin_sidecar.py`), `GARMIN_SIDECAR_URL` for one run elsewhere,
+  `GARMIN_SIDECAR_SECRET`. The interpreter needs `garminconnect==0.3.2`.
+- Original under a pinned clock (reference side): `.venv2/Scripts/python rust/tools/run_original.py`; re-record ONLY via
+  `rust/tools/record.sh`; replay `rust/tools/replay.sh` (revert `rust/app-cases/replay-report.md` after; it says "Fallback
+  rate: not reported by this build": nothing can be proxied); route comparison
+  `.venv2/Scripts/python.exe rust/tools/compare_routes.py rust/tools/requests/<file>.txt [--stubs] [--mask-now] [--mask-window]`.
+- Worktrees: `frontend/dist` and `.venv2` are untracked: copy `frontend/dist`, set `RC_VENV` (and `RC_PYTHON` for `cargo test`).
+- Never rebuild `rust/app/target/debug/run_original.exe` while a compare run uses it (Windows keeps the file locked / the run
+  would test a different binary).
+
+**Open items (see tasks/todo.md)**: M `rust/Dockerfile` (node stage, rust stage, runtime = binary + python3 + garminconnect),
+N CI, the cutover script, O bench and the real-Garmin smoke test (needs the owner's account); the eight `rust/*-rs` crates
+are still in the tree (owner's decision); the binary's name.
 
 **Caveats to remember**
-- The recording has no AI/Garmin/push/weather traffic (ADR-010); phase 2 is proven with the stub and the compare
-  harnesses, not with `app replay`.
-- Known gaps (the validation-port merge and HEAD parity are done, see ROUTES.md traps 3 and 9): no `.env` file
-  support in Rust; inputs the ports cannot reproduce are handed to the original from inside the handler.
-- The Rust front door starts the Python original as a child; killing only the parent leaks it (the compare harness
-  now kills the process tree). Check for stray `run_original.py` processes if a run was interrupted.
-- Gemini (agy) and its Claude-model option ran out of quota earlier; ports were done by Claude subagents. agy needs
-  `--mode accept-edits`, no shell, never `-c`.
+- The recording has no AI/Garmin/push/weather traffic (ADR-010): those are proven with the stubs and the compare harnesses,
+  not with `app replay`.
+- No `.env` file support in Rust (the Python app reads one).
+- Gemini (agy) ran out of quota during the port; ports were done by Claude subagents. agy needs `--mode accept-edits`, no
+  shell, never `-c`.
 - Research notes: rust/research/*.md (Gemini-written; repo facts spot-checked, crate behaviour not).
 
-**How to run things:** original under a pinned clock: `.venv2/Scripts/python rust/tools/run_original.py`; re-record
-ONLY via `rust/tools/record.sh`; replay `rust/tools/replay.sh` (revert `rust/app-cases/replay-report.md` after);
-route comparison `.venv2/Scripts/python.exe rust/tools/compare_routes.py rust/tools/requests/<file>.txt [--stubs]`.
-Decisions: rust/DECISIONS.md (ADR-001..011). Plan: tasks/todo.md (bottom).
+Older phases of this file (checkpoint 3, 2026-11-28) said 9.2% of the cases still fell back to the Python original and listed
+AI, Garmin, jobs, auth, the scheduler and web push as "still Python"; all of that was ported before the lift (MAP.md).
+Decisions: rust/DECISIONS.md (ADR-001..016). Plan: tasks/todo.md (bottom).

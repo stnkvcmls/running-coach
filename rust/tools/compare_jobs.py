@@ -20,7 +20,7 @@ Typical flow: POST /activities/N/analyze (or SQL INSERT INTO ai_jobs ...), SLEEP
 Usage (repo root, project Python; RC_VENV as for compare_routes.py):
   .venv2/Scripts/python.exe rust/tools/compare_jobs.py rust/tools/requests/jobs-x.txt [--stub-rules RULES.json]
       [--mask-now] [--show 5] [--gap-tolerance 3] [--rust-bin PATH] [--setup-sql FILE] [--tables extra,tables]
-The Rust build runs the worker itself (ADR-012); the Python original runs its own. Exit code 1 on any difference.
+The Rust build runs the worker itself (ADR-012, ADR-016); the Python original (the reference) runs its own. Exit code 1 on any difference.
 """
 import argparse
 import json
@@ -216,20 +216,17 @@ def compare_timelines(py: Timeline, rs: Timeline, tolerance, show):
     return bad
 
 
-def check_worker(expect, py_out: Path, rs_out: Path):
-    """Exactly one process runs the job worker (ADR-012). The Rust front door and the Python app each log one line."""
+def check_worker(py_out: Path, rs_out: Path):
+    """The Rust build runs the job worker itself (ADR-012, ADR-016) and there is no other process to run one: its log says
+    "AI job worker: Rust" and never "AI job worker: Python". The Python original (the reference side) runs its own."""
     py_text = py_out.read_text(encoding="utf-8", errors="replace")
     rs_text = rs_out.read_text(encoding="utf-8", errors="replace")
     rust_runs = "AI job worker: Rust" in rs_text
-    rust_left = "AI job worker: Python (RC_ORIGINAL_JOBS" in rs_text
-    child_runs = "AI job worker: Python\n" in rs_text.replace("\r\n", "\n")
-    child_skips = "AI job worker: skipped (RC_PYTHON_JOBS=0" in rs_text
+    python_in_rust_build = "AI job worker: Python" in rs_text
     own = "AI job worker: Python" in py_text
-    ok = own and (
-        (expect == "rust" and rust_runs and child_skips and not child_runs and not rust_left)
-        or (expect == "python" and rust_left and child_runs and not rust_runs and not child_skips))
-    print(f"job worker owner: expected {expect}; rust build: rust worker={rust_runs}, python child worker={child_runs}, "
-          f"python child skipped={child_skips}; python original runs its own={own} -> {'ok' if ok else 'WRONG'}")
+    ok = own and rust_runs and not python_in_rust_build
+    print(f"job worker owner: rust build: rust worker={rust_runs}, python worker in it={python_in_rust_build}; "
+          f"python original runs its own={own} -> {'ok' if ok else 'WRONG'}")
     return 0 if ok else 1
 
 
@@ -249,8 +246,6 @@ def main():
     ap.add_argument("--python-env", default="", help="extra environment for the Python original only")
     ap.add_argument("--mask-recent-insights", action="store_true",
                     help="blank the 'Recent Insights' prompt section before diffing the stub logs (concurrent jobs)")
-    ap.add_argument("--expect-worker", choices=["rust", "python"], default="rust",
-                    help="who must run the job worker in the Rust build (ADR-012): checked from the processes' log lines")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
     args = ap.parse_args()
     reqs = parse(Path(args.requests), [d.split("=", 1) for d in args.define])
@@ -279,13 +274,12 @@ def main():
                                           + ([args.stub_rules] if args.stub_rules else []),
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         time.sleep(1)
-        fb_log = tmp / "fallbacks.log"
         py_out, rs_out = tmp / "py.out", tmp / "rs.out"
         py = subprocess.Popen([sys.executable, str(ROOT / "rust" / "tools" / "run_original.py")],
                               env={**cr.base_env(py_db, py_port, py_stub), "RC_DB_OVERRIDE": str(py_db), **envs(args.python_env)},
                               cwd=ROOT, stdout=open(py_out, "wb"), stderr=subprocess.STDOUT)
         procs.append(py)
-        rs = subprocess.Popen([args.rust_bin], env={**cr.base_env(rs_db, rs_port, rs_stub), "RUST_ANYTHING_FALLBACK_LOG": str(fb_log),
+        rs = subprocess.Popen([args.rust_bin], env={**cr.base_env(rs_db, rs_port, rs_stub),
                                                     "RC_DB_OVERRIDE": str(rs_db), **envs(args.rust_env)},
                               cwd=ROOT, stdout=open(rs_out, "wb"), stderr=subprocess.STDOUT)
         procs.append(rs)
@@ -293,7 +287,6 @@ def main():
         cr.wait_ready(rs_port, rs)
         t_py, t_rs = Timeline(py_db), Timeline(rs_db)
         begin = time.time()
-        fb_lines = lambda: len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0  # noqa: E731
         diffs, served, snapshots, snap_bad = [], 0, 0, 0
         both = (py_db, rs_db)
         for method, path, body in reqs:
@@ -322,9 +315,8 @@ def main():
                 snap_bad += diff_dumps(f"snapshot {path}", dump(py_db, extra_tables), dump(rs_db, extra_tables), args.show)
                 continue
             a = cr.send(py_port, method, path, body)
-            before = fb_lines()
             b = cr.send(rs_port, method, path, body)
-            served += fb_lines() == before
+            served += 1  # the binary has no proxy and starts no Python original (ADR-016)
             now = time.time() - begin
             t_py.poll(now)
             t_rs.poll(now)
@@ -334,7 +326,7 @@ def main():
                 diffs.append((method, path, body, a, b))
         total = sum(1 for r in reqs if r[0] not in ("SLEEP", "SQL", "SNAPSHOT"))
         print(f"{total} requests: {total - len(diffs)} identical, {len(diffs)} different; "
-              f"{served} answered by Rust itself, {total - served} proxied to the original")
+              f"{served} answered by Rust itself, {total - served} proxied to the original (none can be: ADR-016)")
         time.sleep(args.settle)
         t_py.poll(time.time() - begin)
         t_rs.poll(time.time() - begin)
@@ -351,7 +343,7 @@ def main():
                   f"python: ...{a[2][max(0, at - 150):at + 250]!r}\nrust:   ...{b[2][max(0, at - 150):at + 250]!r}")
         for method, path, *_ in diffs[args.show:]:
             print(f"also different: {method} {path}")
-        worker_bad = check_worker(args.expect_worker, py_out, rs_out)
+        worker_bad = check_worker(py_out, rs_out)
         sys.exit(1 if diffs or snap_bad or final_bad or timing_bad or ai_diffs or worker_bad else 0)
     finally:
         for p in procs:

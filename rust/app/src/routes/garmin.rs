@@ -1,8 +1,7 @@
 //! Garmin routes (`app/routers/settings.py` credentials + health-detail, `plan.py` and `races.py` pushes,
 //! `daily.py` sync trigger). The Garmin calls go through the sidecar (`garmin/`); design: `rust/GARMIN.md`.
 //!
-//! Request bodies that are not plainly valid (wrong types, odd JSON) are handed to the original, which owns the
-//! pydantic error text; only well-formed requests are answered here.
+//! Request bodies are validated like FastAPI/pydantic does it (`routes/pyval.rs`): the 422 / 400 answers are reproduced.
 //!
 //! `RC_GARMIN_TEST_HOOKS=1` additionally mounts `POST /__rc/garmin/call`, the Rust twin of the original's test hook
 //! (`rust/tools/garmin_fake/original_hooks.py`) used by `rust/tools/compare_garmin.py`.
@@ -17,10 +16,10 @@ use serde_json::{Value, json};
 use sqlx::Row;
 
 use super::activities::pyval::dumps;
-use super::plan::pyparse::{self, IntParse};
-use super::pyval::{Fail, PyVal, ReqBody, VErr, field, invalid, json_ok, key, missing, model_body, serve, v_str};
+
+use super::pyval::{Fail, PyVal, ReqBody, VErr, field, invalid, json_ok, key, missing, model_body, serve, v_float, v_int, v_literal, v_str};
 use super::races::pacing;
-use super::{or_original, races};
+use super::races;
 use crate::error::ApiError;
 use crate::fmt::iso_datetime;
 use crate::garmin::account::{self, GUser};
@@ -32,12 +31,12 @@ use crate::user::CurrentUser;
 
 pub fn routes() -> Router<AppState> {
     let router = Router::new()
-        .route("/api/v1/garmin-credentials/status", or_original(get(status)))
-        .route("/api/v1/garmin-credentials", or_original(post(connect).delete(disconnect)))
-        .route("/api/v1/garmin-credentials/mfa", or_original(post(connect_mfa)))
-        .route("/api/v1/health-detail", or_original(get(health_detail)))
-        .route("/api/v1/training-plan/days/{day_id}/push-to-garmin", or_original(post(push_to_garmin)))
-        .route("/api/v1/races/{race_id}/pacing/push", or_original(post(push_race_pacing)));
+        .route("/api/v1/garmin-credentials/status", get(status))
+        .route("/api/v1/garmin-credentials", post(connect).delete(disconnect))
+        .route("/api/v1/garmin-credentials/mfa", post(connect_mfa))
+        .route("/api/v1/health-detail", get(health_detail))
+        .route("/api/v1/training-plan/days/{day_id}/push-to-garmin", post(push_to_garmin))
+        .route("/api/v1/races/{race_id}/pacing/push", post(push_race_pacing));
     if std::env::var("RC_GARMIN_TEST_HOOKS").is_ok_and(|v| v == "1") {
         return router.route("/__rc/garmin/call", post(test_hook));
     }
@@ -90,7 +89,7 @@ fn is_value_error(f: &Fault) -> bool {
 
 async fn connect(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     serve(state, user, req, |ctx| async move {
-        let [email, password] = <[String; 2]>::try_from(string_fields(&ctx.body()?, &["email", "password"])?).map_err(|_| Fail::Delegate)?;
+        let [email, password] = <[String; 2]>::try_from(string_fields(&ctx.body()?, &["email", "password"])?).map_err(|_| Fail::Api(ApiError::Internal("a field went missing".into())))?;
         if !crate::crypto::is_configured(&ctx.state.settings.encryption_key) {
             return Err(http(StatusCode::BAD_REQUEST, "Server is missing ENCRYPTION_KEY; set it before connecting Garmin."));
         }
@@ -105,7 +104,7 @@ async fn connect(State(state): State<AppState>, user: CurrentUser, req: Request)
 
 async fn connect_mfa(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     serve(state, user, req, |ctx| async move {
-        let [code] = <[String; 1]>::try_from(string_fields(&ctx.body()?, &["code"])?).map_err(|_| Fail::Delegate)?;
+        let [code] = <[String; 1]>::try_from(string_fields(&ctx.body()?, &["code"])?).map_err(|_| Fail::Api(ApiError::Internal("a field went missing".into())))?;
         let guser = current(&ctx.state, &ctx.user).await?;
         match account::connect_mfa(&ctx.state, &guser, &code).await {
             Ok(status) => Ok(json_ok(&json!({"status": status}))),
@@ -205,14 +204,26 @@ fn path_segment(ctx: &super::pyval::Ctx, index_from_end: usize) -> String {
 
 const NOT_CONNECTED: &str = "Garmin account not connected. Connect in Settings first.";
 
+/// An `int` path parameter the way pydantic reads it: the pydantic error for a bad one, `Ok(None)` for a valid Python int
+/// beyond SQLite's range (an `OverflowError` where it reaches the database: a bare 500, see `overflow`).
+fn path_int(ctx: &super::pyval::Ctx, index_from_end: usize, name: &str) -> Result<Option<i64>, VErr> {
+    let raw = path_segment(ctx, index_from_end);
+    super::pyval::parse_int_str(&raw).map(|n| n.to_i64()).map_err(|f| super::pyval::int_error(&f, &[key("path"), key(name)], &raw))
+}
+
+fn overflow() -> Fail {
+    Fail::Api(ApiError::Internal("OverflowError: Python int too large to convert to SQLite INTEGER".into()))
+}
+
 async fn push_to_garmin(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     serve(state, user, req, |ctx| async move {
         // `.../days/{day_id}/push-to-garmin`
-        let IntParse::Ok(day_id) = pyparse::parse_int(&path_segment(&ctx, 1)) else { return Err(Fail::Delegate) };
+        let day_id = path_int(&ctx, 1, "day_id").map_err(|e| invalid(&[e]))?;
         let guser = current(&ctx.state, &ctx.user).await?;
         if guser.garmin_email.as_deref().is_none_or(str::is_empty) {
             return Err(http(StatusCode::UNPROCESSABLE_ENTITY, NOT_CONNECTED));
         }
+        let day_id = day_id.ok_or_else(overflow)?; // the original fails only when the id reaches SQLite
         match push::push_workout_to_garmin(&ctx.state, &guser, day_id).await {
             Ok(done) => Ok(json_ok(&done.to_json())),
             Err(PushError::Value(m)) => Err(http(StatusCode::UNPROCESSABLE_ENTITY, m)),
@@ -223,7 +234,8 @@ async fn push_to_garmin(State(state): State<AppState>, user: CurrentUser, req: R
     .await
 }
 
-/// `PacingPushRequest` when every field is plainly valid; anything else is the original's to judge.
+/// `PacingPushRequest` (`app/schemas.py`): `strategy: Literal["even", "negative_split"] = "even"`, `split_unit: str = "km"`,
+/// `target_time_sec: int | None`, `expected_temp_c` / `expected_dew_point_c: float | None`.
 struct PacingBody {
     negative_split: bool,
     mile: bool,
@@ -232,48 +244,96 @@ struct PacingBody {
     dew: Option<f64>,
 }
 
-fn pacing_body(body: &ReqBody) -> Result<PacingBody, Fail> {
-    let items = match body {
-        ReqBody::Json(PyVal::Dict(items)) => items.as_slice(),
-        _ => return Err(Fail::Delegate),
-    };
-    let optional = |name: &str| field(items, name).filter(|v| **v != PyVal::Null);
-    let strategy = match optional("strategy") {
+/// Why `pacing_body` has no body: pydantic's errors, or a value that is valid in Python but has no faithful answer here
+/// (an int beyond i64, a NaN or an infinity: the original goes on to compute with them; a bare 500 here).
+enum PacingFail {
+    Invalid(Vec<VErr>),
+    Unfit,
+}
+
+fn pacing_body(body: &ReqBody) -> Result<PacingBody, PacingFail> {
+    let items = model_body(body).map_err(PacingFail::Invalid)?;
+    let mut errors: Vec<VErr> = Vec::new();
+    let mut unfit = false;
+    let at = |name: &str| [key("body"), key(name)];
+    let negative_split = match field(items, "strategy") {
         None => false,
-        Some(PyVal::Str(s)) if s == "even" => false,
-        Some(PyVal::Str(s)) if s == "negative_split" => true,
-        _ => return Err(Fail::Delegate),
+        Some(v) => match v_literal(v, &at("strategy"), &["even", "negative_split"], "Input should be 'even' or 'negative_split'", "'even' or 'negative_split'") {
+            Ok(s) => s == "negative_split",
+            Err(e) => {
+                errors.push(e);
+                false
+            }
+        },
     };
     let mile = match field(items, "split_unit") {
         None => false,
-        Some(PyVal::Str(s)) => s == "mile",
-        _ => return Err(Fail::Delegate),
+        Some(v) => match v_str(v, &[key("body")], "split_unit") {
+            Ok(s) => s == "mile",
+            Err(e) => {
+                errors.push(e);
+                false
+            }
+        },
     };
-    let target = match optional("target_time_sec") {
+    let optional = |name: &str| field(items, name).filter(|v| **v != PyVal::Null);
+    let target_time_sec = match optional("target_time_sec").map(|v| v_int(v, &at("target_time_sec"))) {
         None => None,
-        Some(PyVal::Int(d)) => Some(d.parse::<i64>().map_err(|_| Fail::Delegate)?),
-        _ => return Err(Fail::Delegate),
-    };
-    let float = |name: &str| -> Result<Option<f64>, Fail> {
-        match optional(name) {
-            None => Ok(None),
-            Some(PyVal::Float(f)) if f.is_finite() => Ok(Some(*f)),
-            Some(PyVal::Int(d)) => d.parse::<i64>().map(|i| Some(i as f64)).map_err(|_| Fail::Delegate),
-            _ => Err(Fail::Delegate),
+        Some(Ok(Some(n))) => Some(n),
+        Some(Ok(None)) => {
+            unfit = true;
+            None
+        }
+        Some(Err(e)) => {
+            errors.push(e);
+            None
         }
     };
-    Ok(PacingBody { negative_split: strategy, mile, target_time_sec: target, temp: float("expected_temp_c")?, dew: float("expected_dew_point_c")? })
+    let mut float = |name: &str| match optional(name).map(|v| v_float(v, &at(name))) {
+        None => None,
+        Some(Ok(f)) if f.is_finite() => Some(f),
+        Some(Ok(_)) => {
+            unfit = true;
+            None
+        }
+        Some(Err(e)) => {
+            errors.push(e);
+            None
+        }
+    };
+    let (temp, dew) = (float("expected_temp_c"), float("expected_dew_point_c"));
+    if !errors.is_empty() {
+        return Err(PacingFail::Invalid(errors));
+    }
+    if unfit {
+        return Err(PacingFail::Unfit);
+    }
+    Ok(PacingBody { negative_split, mile, target_time_sec, temp, dew })
 }
 
 async fn push_race_pacing(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     serve(state, user, req, |ctx| async move {
-        // `/races/{race_id}/pacing/push`
-        let IntParse::Ok(race_id) = pyparse::parse_int(&path_segment(&ctx, 2)) else { return Err(Fail::Delegate) };
-        let body = pacing_body(&ctx.body()?)?;
+        // `/races/{race_id}/pacing/push`: FastAPI reports the path and the body errors together (path first)
+        let parsed = ctx.body()?;
+        let race_id = path_int(&ctx, 2, "race_id");
+        let body = pacing_body(&parsed);
+        let (race_id, body) = match (race_id, body) {
+            (Ok(id), Ok(body)) => (id, Some(body)),
+            (Ok(id), Err(PacingFail::Unfit)) => (id, None),
+            (id, body) => {
+                let mut errors: Vec<VErr> = id.err().into_iter().collect();
+                if let Err(PacingFail::Invalid(more)) = body {
+                    errors.extend(more);
+                }
+                return Err(invalid(&errors));
+            }
+        };
         let guser = current(&ctx.state, &ctx.user).await?;
         if guser.garmin_email.as_deref().is_none_or(str::is_empty) {
             return Err(http(StatusCode::UNPROCESSABLE_ENTITY, NOT_CONNECTED));
         }
+        // The original fails only where these reach SQLite or the pacing maths: after the connection check.
+        let (race_id, body) = (race_id.ok_or_else(overflow)?, body.ok_or_else(overflow)?);
         let row = sqlx::query(
             "SELECT title, CAST(date AS TEXT) AS date, distance_m, goal_time_sec FROM garmin_calendar_events \
              WHERE id = ? AND user_id = ? AND event_type = 'race' LIMIT 1",

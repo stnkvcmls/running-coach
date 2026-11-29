@@ -2,17 +2,12 @@
 //!
 //! Threshold estimates live in `threshold.rs`. Not ported here: `GET /health-detail` and the Garmin
 //! credential routes (see `routes/garmin.rs`).
-//!
-//! Request bodies follow FastAPI/pydantic exactly (see `pybody`); a body this module cannot
-//! judge byte for byte (a NaN, an odd numeric string, a non-JSON content type, ...) is handed
-//! to the original untouched, before anything is written, so its answer stands.
 
 mod pybody;
 mod threshold;
 
-use axum::body::{Body, Bytes};
+
 use axum::extract::{Request, State};
-use axum::http::request::Parts;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -20,35 +15,30 @@ use chrono::{Datelike, NaiveDate, TimeZone};
 use sqlx::sqlite::SqliteArguments;
 use sqlx::{Row, SqlitePool};
 
-use self::pybody::{Delegate, Kind, Loaded, Loc, PyError, Spec, Val, V};
+use self::pybody::{Unfit, Kind, Loaded, Loc, PyError, Spec, Val, V};
 use super::pyval::PyVal;
 use super::account::ai_config_body;
-use super::or_original;
 use crate::config::Settings;
 use crate::error::ApiError;
 use crate::fmt::{iso_date, iso_datetime};
 use crate::state::AppState;
 use crate::user::CurrentUser;
-use crate::{clock, original};
+use crate::clock;
 
 use axum::Router;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/v1/ai-config", ai_config_post())
-        .route("/api/v1/athlete-profile", or_original(get(get_profile).post(set_profile)))
-        .route("/api/v1/zones", or_original(get(get_zones).put(put_zones)))
-        .route("/api/v1/threshold-estimate", or_original(get(threshold::get_estimate)))
-        .route("/api/v1/threshold-estimate/apply", or_original(post(threshold::apply_estimate)))
+        .route("/api/v1/athlete-profile", get(get_profile).post(set_profile))
+        .route("/api/v1/zones", get(get_zones).put(put_zones))
+        .route("/api/v1/threshold-estimate", get(threshold::get_estimate))
+        .route("/api/v1/threshold-estimate/apply", post(threshold::apply_estimate))
 }
 
-/// `GET /ai-config` lives in `account`, whose route already carries the proxy fallback, and axum
-/// refuses to merge two method routers that both have one. So this route has none while the
-/// account group is mounted; with the account group sent back to the original
-/// (`RC_ORIGINAL_ACCOUNT`) it needs its own so GET is not answered 405.
+/// `GET /ai-config` lives in `account`; axum merges the two method routers of the path.
 fn ai_config_post() -> axum::routing::MethodRouter<AppState> {
-    let route = post(set_ai_config);
-    if super::killed("account") { or_original(route) } else { route }
+    post(set_ai_config)
 }
 
 // ---------------------------------------------------------------- request bodies
@@ -58,30 +48,27 @@ fn reply(status: StatusCode, body: String) -> Response {
 }
 
 fn unprocessable(errors: &[PyError]) -> Response {
+    if errors.iter().any(PyError::echoes_non_finite) {
+        // the 422 would echo a NaN / infinity, which `JSONResponse` (allow_nan=False) cannot write
+        return unfit(Unfit);
+    }
     reply(StatusCode::UNPROCESSABLE_ENTITY, pybody::detail(errors))
 }
 
-/// A body FastAPI would hand to pydantic as JSON, with the request kept in case it must go to
-/// the original after all.
+/// What the original does with a value it accepts but cannot store or print (NaN, an infinity, an int beyond SQLite's
+/// range, a lone surrogate): in nearly every case an unhandled exception, a bare 500.
+fn unfit(_: Unfit) -> Response {
+    ApiError::Internal("a value the original cannot store or print".into()).into_response()
+}
+
+/// A body FastAPI would hand to pydantic: the decoded JSON, or for a non-JSON `Content-Type` the raw text (which no model accepts).
 struct Incoming {
     json: PyVal,
-    parts: Parts,
-    bytes: Bytes,
 }
 
-async fn hand_over(state: &AppState, parts: Parts, bytes: Bytes) -> Response {
-    original::proxy(State(state.original.clone()), Request::from_parts(parts, Body::from(bytes))).await
-}
-
-impl Incoming {
-    async fn delegate(self, state: &AppState) -> Response {
-        hand_over(state, self.parts, self.bytes).await
-    }
-}
-
-/// Read the body the way FastAPI does. `Err` is the final response: a 422 for an empty or
-/// unparseable body, or the original's answer for what this port does not judge.
-async fn incoming(state: &AppState, req: Request) -> Result<Incoming, Box<Response>> {
+/// Read the body the way FastAPI does. `Err` is the final response: a 422 for an empty or unparseable body, a 400 for an
+/// undecodable one.
+async fn incoming(req: Request) -> Result<Incoming, Box<Response>> {
     let (parts, body) = req.into_parts();
     let Ok(bytes) = axum::body::to_bytes(body, usize::MAX).await else {
         return Err(Box::new(StatusCode::BAD_REQUEST.into_response()));
@@ -89,20 +76,20 @@ async fn incoming(state: &AppState, req: Request) -> Result<Incoming, Box<Respon
     if bytes.is_empty() {
         return Err(Box::new(unprocessable(&[PyError::body_missing()])));
     }
-    let content_type = match parts.headers.get(header::CONTENT_TYPE).map(|v| v.to_str()) {
-        None => None,
-        Some(Ok(text)) => Some(text),
-        Some(Err(_)) => return Err(Box::new(hand_over(state, parts, bytes).await)),
-    };
-    if !pybody::is_json_content_type(content_type) {
-        return Err(Box::new(hand_over(state, parts, bytes).await));
+    let content_type = parts.headers.get(header::CONTENT_TYPE).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned());
+    if !pybody::is_json_content_type(content_type.as_deref()) {
+        // Not JSON: FastAPI validates the raw bytes, which are no model; echoing them needs valid UTF-8 (else a 500).
+        return match String::from_utf8(bytes.to_vec()) {
+            Ok(text) => Ok(Incoming { json: PyVal::Str(text) }),
+            Err(_) => Err(Box::new(unfit(Unfit))),
+        };
     }
     match pybody::loads(&bytes) {
-        Err(Delegate) => Err(Box::new(hand_over(state, parts, bytes).await)),
+        Err(Unfit) => Err(Box::new(unfit(Unfit))),
         Ok(Loaded::Invalid { pos, msg }) => Err(Box::new(reply(StatusCode::UNPROCESSABLE_ENTITY, PyError::json_invalid(pos, msg)))),
         Ok(Loaded::BadBody) => Err(Box::new(ApiError::bad_request("There was an error parsing the body").into_response())),
         Ok(Loaded::Json(PyVal::Null)) => Err(Box::new(unprocessable(&[PyError::body_missing()]))),
-        Ok(Loaded::Json(json)) => Ok(Incoming { json, parts, bytes }),
+        Ok(Loaded::Json(json)) => Ok(Incoming { json }),
     }
 }
 
@@ -111,15 +98,16 @@ fn body_loc() -> Vec<Loc> {
 }
 
 /// The body as one pydantic model's fields; `Err` is the final response.
-async fn model_body(state: &AppState, req: Request, specs: &[Spec]) -> Result<Vec<Option<Val>>, Box<Response>> {
-    let inc = incoming(state, req).await?;
+async fn model_body(req: Request, specs: &[Spec]) -> Result<Vec<Option<Val>>, Box<Response>> {
+    let inc = incoming(req).await?;
     let mut errors = Vec::new();
     let vals = match pybody::validate_model(&inc.json, &body_loc(), specs, &mut errors) {
         Ok(vals) => vals,
-        Err(Delegate) => return Err(Box::new(inc.delegate(state).await)),
+        Err(Unfit) => return Err(Box::new(unfit(Unfit))),
     };
     if errors.is_empty() { Ok(vals) } else { Err(Box::new(unprocessable(&errors))) }
 }
+
 
 // ---------------------------------------------------------------- shared helpers
 
@@ -165,7 +153,7 @@ const AI_CONFIG: [Spec; 2] = [
 ];
 
 async fn set_ai_config(State(state): State<AppState>, user: CurrentUser, req: Request) -> Result<Response, ApiError> {
-    let vals = match model_body(&state, req, &AI_CONFIG).await {
+    let vals = match model_body(req, &AI_CONFIG).await {
         Ok(vals) => vals,
         Err(response) => return Ok(*response),
     };
@@ -345,7 +333,7 @@ async fn get_profile(State(state): State<AppState>, user: CurrentUser) -> Result
 }
 
 async fn set_profile(State(state): State<AppState>, user: CurrentUser, req: Request) -> Result<Response, ApiError> {
-    let vals = match model_body(&state, req, &PROFILE).await {
+    let vals = match model_body(req, &PROFILE).await {
         Ok(vals) => vals,
         Err(response) => return Ok(*response),
     };
@@ -356,6 +344,9 @@ async fn set_profile(State(state): State<AppState>, user: CurrentUser, req: Requ
         .filter(|(spec, _)| !GARMIN_MANAGED.contains(&spec.name))
         .filter_map(|(spec, val)| val.as_ref().map(|v| (spec, v)))
         .collect();
+    if updates.iter().any(|(_, v)| v.is_infinite()) {
+        return Ok(unfit(Unfit)); // the original stores the infinity, then cannot print the response: see `Val::is_infinite`
+    }
 
     let now = || clock::db_timestamp(clock::utc_now());
     match load_profile(&state.db, user.id).await? {
@@ -561,15 +552,19 @@ fn parse_zone_updates(json: &PyVal) -> V<Result<Vec<ZoneUpdate>, Vec<PyError>>> 
 }
 
 async fn put_zones(State(state): State<AppState>, user: CurrentUser, req: Request) -> Result<Response, ApiError> {
-    let inc = match incoming(&state, req).await {
+    let inc = match incoming(req).await {
         Ok(inc) => inc,
         Err(response) => return Ok(*response),
     };
     let updates = match parse_zone_updates(&inc.json) {
         Ok(Ok(updates)) => updates,
         Ok(Err(errors)) => return Ok(unprocessable(&errors)),
-        Err(Delegate) => return Ok(inc.delegate(&state).await),
+        Err(Unfit) => return Ok(unfit(Unfit)),
     };
+    let infinite = |pct: Option<Option<f64>>| pct.flatten().is_some_and(f64::is_infinite);
+    if updates.iter().any(|zu| infinite(zu.min_pct) || infinite(zu.max_pct)) {
+        return Ok(unfit(Unfit)); // the original stores the infinity, then cannot print the response: see `Val::is_infinite`
+    }
 
     let mut tx = state.db.begin().await?;
     for zu in &updates {

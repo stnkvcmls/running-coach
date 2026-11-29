@@ -17,9 +17,8 @@ use tokio::sync::mpsc;
 use super::activities::pyval::dumps_py;
 use super::pyval::{
     BigInt, Ctx, Fail, Loc, PyVal, VErr, field, int_bound_errors, int_error, invalid, json_ok, key, missing,
-    model_body, parse, parse_int_str, serve, v_bool, v_str,
+    model_body, parse, parse_int_str, serve, v_bool, v_int, v_str,
 };
-use super::or_original;
 use crate::clock;
 use crate::coach::chat::{self, ChatEvent, StreamError};
 use crate::error::ApiError;
@@ -29,11 +28,11 @@ use crate::user::CurrentUser;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/chat", or_original(get(chat_history).delete(clear_chat).post(post_chat)))
-        .route("/api/v1/coach-memory", or_original(get(list_memory).post(create_memory)))
+        .route("/api/v1/chat", get(chat_history).delete(clear_chat).post(post_chat))
+        .route("/api/v1/coach-memory", get(list_memory).post(create_memory))
         .route(
             "/api/v1/coach-memory/{memory_id}",
-            or_original(put(update_memory).delete(delete_memory)),
+            put(update_memory).delete(delete_memory),
         )
 }
 
@@ -76,29 +75,33 @@ fn timestamp(stored: Option<String>) -> Result<Value, ApiError> {
 
 // --- chat -------------------------------------------------------------------------------------
 
-/// `ChatAction` list from the stored `actions_json`; shapes pydantic would coerce (strings as
-/// ints, bools, ...) are left to the original.
+/// `ChatAction` list from the stored `actions_json` (`list[ChatAction] | None`, the response model): a stored document the
+/// model rejects makes the original's response validation fail, a bare 500 (the app itself never stores one).
 fn actions(stored: Option<String>) -> Result<Value, Fail> {
     let Some(text) = stored.filter(|t| !t.is_empty()) else { return Ok(Value::Null) };
+    let broken = || Fail::Api(ApiError::Internal("actions_json does not fit the ChatAction model".into()));
     let (parsed, surrogate) = match parse(&text) {
         Ok(ok) => ok,
         Err(_) => return Err(Fail::Api(ApiError::Internal("actions_json is not JSON".into()))),
     };
     if surrogate {
-        return Err(Fail::Delegate);
+        return Err(broken()); // a lone surrogate cannot be written out as UTF-8
     }
-    let PyVal::List(items) = parsed else { return Err(Fail::Delegate) };
+    let PyVal::List(items) = parsed else { return Err(broken()) };
     let mut out = Vec::new();
     for item in &items {
         let (Some(PyVal::Str(kind)), Some(PyVal::Str(status)), Some(PyVal::Str(summary))) =
             (item.get("type"), item.get("status"), item.get("summary"))
         else {
-            return Err(Fail::Delegate);
+            return Err(broken());
         };
+        // `job_id: int | None`: pydantic's lax int (`"7"`, `7.0` and `true` are accepted)
         let job_id = match item.get("job_id") {
             None | Some(PyVal::Null) => Value::Null,
-            Some(PyVal::Int(digits)) => digits.parse::<i64>().map(Value::from).map_err(|_| Fail::Delegate)?,
-            Some(_) => return Err(Fail::Delegate),
+            Some(v) => match v_int(v, &[]) {
+                Ok(Some(n)) => Value::from(n),
+                _ => return Err(broken()),
+            },
         };
         out.push(json!({ "type": kind, "status": status, "job_id": job_id, "summary": summary }));
     }
@@ -441,8 +444,9 @@ fn validate_update(items: &[(String, PyVal)], errors: &mut Vec<VErr>) -> MemoryU
 fn memory_id(ctx: &Ctx) -> Result<Result<Option<i64>, VErr>, Fail> {
     let raw = ctx.last_segment();
     if raw.contains('/') {
-        // An encoded slash: Starlette decodes it before routing and answers 404 "Not Found".
-        return Err(Fail::Delegate);
+        // An encoded slash: `route_like_starlette` (routes/head.rs) has already answered such paths from the original's
+        // route table, so this is only a safety net.
+        return Err(ApiError::not_found("Not Found").into());
     }
     let at = [key("path"), key("memory_id")];
     Ok(parse_int_str(&raw).map(|b| b.to_i64()).map_err(|f| int_error(&f, &at, &raw)))
@@ -537,7 +541,6 @@ mod tests {
     fn shaped(text: &str) -> Result<Value, &'static str> {
         match actions(Some(text.to_string())) {
             Ok(v) => Ok(v),
-            Err(Fail::Delegate) => Err("delegate"),
             Err(_) => Err("error"),
         }
     }
@@ -568,8 +571,10 @@ mod tests {
         assert_eq!(one.to_string(), "[{\"type\":\"t\",\"status\":\"ok\",\"job_id\":null,\"summary\":\"s\"}]");
         let job = shaped("[{\"type\":\"t\",\"status\":\"s\",\"job_id\":7,\"summary\":\"x\"}]").unwrap();
         assert_eq!(job[0]["job_id"], 7);
-        assert_eq!(shaped("[{\"type\":\"t\"}]"), Err("delegate"));
-        assert_eq!(shaped("{\"type\":\"t\"}"), Err("delegate"));
+        let coerced = shaped("[{\"type\":\"t\",\"status\":\"s\",\"job_id\":\"7\",\"summary\":\"x\"}]").unwrap();
+        assert_eq!(coerced[0]["job_id"], 7);
+        assert_eq!(shaped("[{\"type\":\"t\"}]"), Err("error"));
+        assert_eq!(shaped("{\"type\":\"t\"}"), Err("error"));
         assert_eq!(shaped("not json"), Err("error"));
     }
 }

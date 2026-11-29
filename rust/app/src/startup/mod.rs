@@ -6,9 +6,8 @@
 //! token directory. The schema comes from `migrations.sql`, generated from the real alembic migrations
 //! (`rust/tools/gen_migrations.py`); `rust/tools/compare_schema.py` proves the result byte for byte against Python.
 //!
-//! Who runs it: this process, before it starts the original child, unless `RC_ORIGINAL_STARTUP=1` (kill switch: the
-//! original does all of it, as before and Rust skips it). Either way the
-//! child's own `init_db` finds an up-to-date database and changes nothing.
+//! Who runs it: this process, before it serves anything (`main.rs`). `RC_STARTUP_ONLY=1` (test hook) makes the binary run
+//! it and exit.
 
 mod migrate;
 mod seed;
@@ -24,10 +23,6 @@ use crate::config::Settings;
 /// Python's `_LOOPBACK_HOSTS`.
 const LOOPBACK_HOSTS: [&str; 3] = ["127.0.0.1", "::1", "localhost"];
 
-/// Does THIS process do the startup work? `RC_ORIGINAL_STARTUP=1` gives all of it back to the Python original.
-pub fn rust_startup_enabled() -> bool {
-    !std::env::var("RC_ORIGINAL_STARTUP").is_ok_and(|v| matches!(v.trim().to_lowercase().as_str(), "1" | "true" | "yes" | "on"))
-}
 
 /// The startup failed: print `message` on stderr and exit with `code` (3 = uvicorn's "Application startup failed",
 /// 1 = an exception while importing the app).

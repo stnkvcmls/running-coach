@@ -8,8 +8,8 @@ and sends the same requests to both, diffing status, content-type and body bytes
 database tables of the two servers (the `users` rows above all).
 
 Phases (each starts a fresh pair of servers):
-  matrix   every token against GET /api/v1/me; a route x token matrix of reads and writes (ported and
-           proxied); header oddities (empty, duplicate, latin-1, lower-case name, cookie, Authorization);
+  matrix   every token against GET /api/v1/me; a route x token matrix of reads and writes (all Rust now
+           ); header oddities (empty, duplicate, latin-1, lower-case name, cookie, Authorization);
            bad-JSON bodies; then the database diff
   jwks     JWKS fetch failures (500, bad JSON, redirect, [] / {} refetched every time), the 1 h cache
            (no negative caching, no refresh on an unknown kid after a rotation) and the fetch counts
@@ -47,7 +47,7 @@ _TS = re.compile(r"(\d{4}-\d\d-\d\d)([T ])(\d\d:\d\d:\d\d)(\.\d+)?")
 
 
 # ---------------------------------------------------------------------------------------------
-# The JWKS stub: /py/certs for the Python server, /rs/certs for the Rust one (and its child original).
+# The JWKS stub: /py/certs for the Python server, /rs/certs for the Rust one ().
 
 class Stub:
     def __init__(self):
@@ -112,13 +112,12 @@ class Pair:
         for db in self.db.values():
             CR.make_db(db)
         self.port = {"py": CR.free_port(), "rs": CR.free_port()}
-        self.fb_log = self.tmp / "fallbacks.log"
         auth_env = {"AUTH_ENABLED": "true", "RC_AUTH_ENABLED": "true", "CF_ACCESS_TEAM_DOMAIN": T.TEAM, "CF_ACCESS_AUD": T.AUD}
         env = {who: {**CR.base_env(self.db[who], self.port[who]), **auth_env, "RC_DB_OVERRIDE": str(self.db[who]),
                      "RC_CF_JWKS_URL": f"http://127.0.0.1:{stub.port}/{who}/certs"} for who in ("py", "rs")}
         self.procs.append(subprocess.Popen([sys.executable, str(ROOT / "rust" / "tools" / "run_original.py")], env=env["py"], cwd=ROOT,
                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        self.procs.append(subprocess.Popen([rust_bin], env={**env["rs"], "RUST_ANYTHING_FALLBACK_LOG": str(self.fb_log)}, cwd=ROOT,
+        self.procs.append(subprocess.Popen([rust_bin], env=env["rs"], cwd=ROOT,
                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         for who, proc in zip(("py", "rs"), self.procs):
             self._wait(self.port[who], proc)
@@ -133,9 +132,6 @@ class Pair:
                 return
             time.sleep(0.5)
         raise SystemExit(f"server on :{port} never became ready")
-
-    def fallbacks(self):
-        return len(self.fb_log.read_text(encoding="utf-8").splitlines()) if self.fb_log.exists() else 0
 
     def close(self):
         for p in self.procs:
@@ -201,9 +197,8 @@ class Run:
 
     def both(self, name, method, path, body=None, headers=()):
         a = mask(send(self.pair.port["py"], method, path, body, headers))
-        before = self.pair.fallbacks()
         b = mask(send(self.pair.port["rs"], method, path, body, headers))
-        proxied = self.pair.fallbacks() != before
+        proxied = False  # the lifted binary has no proxy: every answer is the Rust one (ADR-016)
         self.total += 1
         self.by_original += proxied
         self.by_rust += not proxied
@@ -214,7 +209,7 @@ class Run:
 
     def report(self, label):
         print(f"[{label}] {self.total} requests: {self.total - len(self.diffs)} identical, {len(self.diffs)} different; "
-              f"{self.by_rust} answered by Rust itself, {self.by_original} proxied to the original; python statuses {dict(sorted(self.status_counts.items(), key=lambda kv: str(kv[0])))}")
+              f"{self.by_rust} answered by Rust itself, {self.by_original} proxied (none can be: ADR-016); python statuses {dict(sorted(self.status_counts.items(), key=lambda kv: str(kv[0])))}")
         for name, method, path, body, a, b, by_rust in self.diffs[: self.show]:
             print(f"\n--- {name}: {method} {path} {(body or '')[:120]} (rust answered itself: {by_rust})")
             print(f"python: {a[0]} {a[1]} {a[2][:400]!r}")
@@ -390,7 +385,7 @@ def phase_jwks(stub, rust_bin, show):
         run.both("500: missing header (no fetch)", "GET", "/api/v1/me")
         run.both("500: garbage token still needs the JWKS", "GET", "/api/v1/me", headers=H("garbage"))
         run.both("500: valid token", "GET", "/api/v1/me", headers=H(good))
-        run.both("500: proxied route", "GET", "/api/v1/health-detail", headers=H(good))
+        run.both("500: health-detail (used to be proxied)", "GET", "/api/v1/health-detail", headers=H(good))
         for mode in ("badjson", "empty", "302", "201"):
             stub.set(mode)
             run.both(f"{mode}: valid token", "GET", "/api/v1/me", headers=H(good))
@@ -411,7 +406,7 @@ def phase_jwks(stub, rust_bin, show):
         run.both("rotation: unknown kid, no refresh (1 h cache)", "GET", "/api/v1/me", headers=H(new_kid))
         run.both("rotation: old key still served from the cache", "GET", "/api/v1/me", headers=H(good))
         failures = run.report("jwks")
-        print(f"[jwks] fetches: python {stub.hits['py']}, rust(+child) {stub.hits['rs']}")
+        print(f"[jwks] fetches: python {stub.hits['py']}, rust {stub.hits['rs']}")
         if stub.hits["py"] != stub.hits["rs"]:
             print("FETCH COUNT DIFFERS")
             failures += 1
@@ -435,7 +430,7 @@ def phase_broken(stub, rust_bin, show):
         stub.set("ok", K.jwks())
         run.both("endpoint fixed, but the broken JWKS is cached", "GET", "/api/v1/me", headers=[(HEADER, good)])
         failures = run.report("broken")
-        print(f"[broken] fetches: python {stub.hits['py']}, rust(+child) {stub.hits['rs']}")
+        print(f"[broken] fetches: python {stub.hits['py']}, rust {stub.hits['rs']}")
         if stub.hits["py"] != stub.hits["rs"]:
             print("FETCH COUNT DIFFERS")
             failures += 1

@@ -2,7 +2,7 @@
 //!
 //! Ported: GET /today, POST /daily-checkin, GET /daily-summaries, GET /daily-summaries/{id},
 //! GET /insights, GET /jobs/{id}, POST /jobs/{id}/retry, and the 400 of POST /sync/{type}.
-//! Left to the original: POST /sync/{activities,daily,calendar} (they start Garmin syncs).
+//! POST /sync/{activities,daily,calendar} start the Garmin syncs (`routes/garmin.rs`).
 
 use axum::Json;
 use axum::extract::{Request, State};
@@ -12,7 +12,6 @@ use axum::routing::{get, post};
 use chrono::{Datelike, Duration, NaiveDate};
 use serde_json::{Value, json};
 
-use super::or_original;
 use crate::clock;
 use crate::error::ApiError;
 use crate::state::AppState;
@@ -34,14 +33,14 @@ use validate::{
 
 pub fn routes() -> axum::Router<AppState> {
     axum::Router::new()
-        .route("/api/v1/today", or_original(get(today)))
-        .route("/api/v1/daily-checkin", or_original(post(post_checkin)))
-        .route("/api/v1/daily-summaries", or_original(get(daily_summaries)))
-        .route("/api/v1/daily-summaries/{summary_id}", or_original(get(daily_detail)))
-        .route("/api/v1/insights", or_original(get(insights)))
-        .route("/api/v1/jobs/{job_id}", or_original(get(get_job)))
-        .route("/api/v1/jobs/{job_id}/retry", or_original(post(retry_job)))
-        .route("/api/v1/sync/{sync_type}", or_original(post(trigger_sync)))
+        .route("/api/v1/today", get(today))
+        .route("/api/v1/daily-checkin", post(post_checkin))
+        .route("/api/v1/daily-summaries", get(daily_summaries))
+        .route("/api/v1/daily-summaries/{summary_id}", get(daily_detail))
+        .route("/api/v1/insights", get(insights))
+        .route("/api/v1/jobs/{job_id}", get(get_job))
+        .route("/api/v1/jobs/{job_id}/retry", post(retry_job))
+        .route("/api/v1/sync/{sync_type}", post(trigger_sync))
 }
 
 /// `_parse_date` (`app/routers/_shared.py:27`): an unparseable value means today.
@@ -351,11 +350,7 @@ async fn post_checkin(State(state): State<AppState>, user: CurrentUser, req: Req
         return ApiError::bad_request("There was an error parsing the body").into_response();
     };
     match submit_checkin(&state, &user, &parts, &bytes).await {
-        Ok(Some(v)) => Json(v).into_response(),
-        Ok(None) => {
-            let req = Request::from_parts(parts, axum::body::Body::from(bytes));
-            crate::original::proxy(State(state.original.clone()), req).await
-        }
+        Ok(v) => Json(v).into_response(),
         Err(r) => r.into_response(),
     }
 }
@@ -365,12 +360,11 @@ async fn submit_checkin(
     user: &CurrentUser,
     parts: &axum::http::request::Parts,
     bytes: &[u8],
-) -> Result<Option<Value>, Reject> {
+) -> Result<Value, Reject> {
     let content_type = parts.headers.get("content-type").and_then(|v| v.to_str().ok());
     let body = match parse_checkin_body(bytes, content_type) {
         BodyOutcome::Ok(b) => b,
         BodyOutcome::Reject(r) => return Err(r),
-        BodyOutcome::Proxy => return Ok(None),
     };
     let db = &state.db;
     let uid = user.id;
@@ -429,7 +423,7 @@ async fn submit_checkin(
         .fetch_one(db)
         .await?;
     maybe_record_soreness_niggle(db, uid, &row).await?;
-    Ok(Some(checkin_value(&row)?))
+    checkin_value(&row)
 }
 
 const SORENESS_NIGGLE_THRESHOLD: i64 = 2;
@@ -514,7 +508,7 @@ async fn daily_summaries(State(state): State<AppState>, user: CurrentUser, uri: 
     Ok(Json(Value::Array(rows.iter().map(summary_value).collect::<Result<Vec<_>, _>>()?)))
 }
 
-/// Validate a path id as FastAPI does; `Ok(None)` means hand the request to the original.
+/// Validate a path id as FastAPI does; `Ok(None)`: the path has an encoded slash (see `unrouted`).
 fn path_id(name: &'static str, segment: Option<String>) -> Result<Option<i64>, Reject> {
     let Some(seg) = segment else { return Ok(None) };
     match int_param("path", name, &seg, None, None) {
@@ -526,8 +520,10 @@ fn path_id(name: &'static str, segment: Option<String>) -> Result<Option<i64>, R
     }
 }
 
-async fn proxy(state: &AppState, req: Request) -> Response {
-    crate::original::proxy(State(state.original.clone()), req).await
+/// What the original's router answers for a path the handler cannot take (an encoded slash in the id: `route_like_starlette`
+/// already sent such requests to the table, so this is only a safety net).
+async fn unrouted(state: AppState, req: Request) -> Response {
+    super::statics::fallback(State(state), req).await
 }
 
 async fn daily_detail(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
@@ -652,7 +648,7 @@ async fn get_job(State(state): State<AppState>, user: CurrentUser, req: Request)
 async fn retry_job(State(state): State<AppState>, user: CurrentUser, req: Request) -> Response {
     let id = match path_id("job_id", path_segment_before_last(req.uri())) {
         Ok(Some(id)) => id,
-        Ok(None) => return proxy(&state, req).await,
+        Ok(None) => return unrouted(state, req).await,
         Err(r) => return r.into_response(),
     };
     let result: Result<Value, Reject> = async {
@@ -691,7 +687,7 @@ async fn trigger_sync(State(state): State<AppState>, user: CurrentUser, req: Req
             ApiError::bad_request(format!("Unknown sync type: {t}")).into_response()
         }
         Some(t) => super::garmin::trigger_sync(&state, user, &t),
-        None => proxy(&state, req).await,
+        None => unrouted(state, req).await,
     }
 }
 

@@ -9,11 +9,9 @@
 //! - FastAPI's documentation routes (`docs.rs`);
 //! - the 405 / 404 answers of the original's router for what none of these takes.
 //!
-//! This is the router's FALLBACK: a request reaches it only when no ported API route took it. `head::walk` replays
-//! the original's route table over the decoded path; a request that table gives to an API route which Rust has not
-//! ported (or whose group is switched back with `RC_ORIGINAL_<GROUP>=1`) is proxied to the Python original, as before.
-//! Mount order and precedence are the table's (documentation routes, mounts, API routes, `sw.js`, catch-all).
-//! Kill switch: `RC_ORIGINAL_STATICS=1` hands all of it back to the original.
+//! This is the router's FALLBACK (and its 405 handler): a request reaches it when no API route took the path or the method.
+//! `head::walk` replays the original's route table over the decoded path; nothing is proxied (ADR-016). Mount order and
+//! precedence are the table's (documentation routes, mounts, API routes, `sw.js`, catch-all).
 
 use axum::extract::{Request, State};
 use axum::http::{HeaderMap, Method, StatusCode};
@@ -28,17 +26,8 @@ use crate::state::AppState;
 
 const NOT_FOUND_API: &str = "Not found";
 
-/// Kill switch: `RC_ORIGINAL_STATICS=1` sends everything this module answers back to the Python original.
-fn original_serves_statics() -> bool {
-    static KILLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *KILLED.get_or_init(|| super::killed("statics"))
-}
-
 /// The router's fallback (`units::router`).
 pub async fn fallback(State(state): State<AppState>, req: Request) -> Response {
-    if original_serves_statics() {
-        return crate::original::proxy(State(state.original.clone()), req).await;
-    }
     let path = head::decode_path(req.uri().path());
     let method = req.method().clone();
     let settings = &state.settings;
@@ -62,7 +51,8 @@ pub async fn fallback(State(state): State<AppState>, req: Request) -> Response {
         Entry::Api(_, "/sw.js") => service_worker(&state, head_request, req.headers()).await,
         Entry::Api(_, "/{full_path:path}") => spa(&state, &path, head_request, req.headers()).await,
         // An API route of the original that is not served by Rust (yet, or by choice): the original answers.
-        Entry::Api(..) => crate::original::proxy(State(state.original.clone()), req).await,
+        // An API route of the table that no handler serves: cannot happen while `rust/tools/audit_routes.py` is clean.
+        Entry::Api(method, template) => ApiError::Internal(format!("{method} {template} has no handler")).into_response(),
     }
 }
 

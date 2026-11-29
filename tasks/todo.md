@@ -488,7 +488,7 @@ Done and merged: A-H (tooling, AI core, context, chat, jobs, plans, auth, Garmin
 HEAD parity, scheduler + web push). Replay 120/120, fallback 2.5% (3/120).
 - [ ] J. Static/SPA/sw.js/docs served by Rust (agent port/static)
 - [ ] K. Startup in Rust: migrations (21 alembic revisions), seeds, security guard, engine pragmas (agent port/startup)
-- [ ] L. Lift: remove `original.rs` child + proxy fallback (`app lift`, manual steps likely), sidecar launcher without
+- [x] L. Lift (branch port/lift, ADR-016, review at the bottom): remove `original.rs` child + proxy fallback (`app lift`, manual steps likely), sidecar launcher without
       hardcoded Windows paths (`garmin/sidecar.rs` DEFAULT_PYTHON/ROOT, `original.rs` program list), `RC_ORIGINAL_*` switches become no-ops
 - [ ] M. `rust/Dockerfile` (node frontend stage, rust build stage, runtime = rust binary + python3 + garminconnect==0.3.2
       sidecar only), PORT=8000, same volume layout; NOT wired into docker-publish.yml (that publishes :latest)
@@ -500,3 +500,10 @@ HEAD parity, scheduler + web push). Replay 120/120, fallback 2.5% (3/120).
 - [x] `rust/tools/compare_schema.py`: 59 starting states + 14 guard cases against Python `init_db` / uvicorn lifespan (idempotence, interop both ways)
 - [x] cargo test, clippy -D warnings, replay 120/120, compare_auth all identical, compare_routes --rust-migrated
 - Review: Python result is not deterministic about the index order after c3d4 (PYTHONHASHSEED and memory layout), so only that order is excused for starts that run c3d4; everything else is byte-exact. See ADR-014 known limits.
+## Lift (branch port/lift, 2026-11-29) - ADR-016
+- [x] removed `original.rs`, the proxy, the fallback log, every `or_original`, every `RC_ORIGINAL_*` / `RC_PYTHON_*` switch and every delegation to the original (`Fail::Delegate`, `Decoded::Delegate`, profile `Delegate`, `BodyOutcome::Proxy`, the activity re-mine)
+- [x] 405 / unknown paths / escapes answered from Starlette's route table (`method_not_allowed_fallback`, `route_like_starlette`)
+- [x] sidecar launch from settings (`RC_SIDECAR_PYTHON`, `GARMIN_SIDECAR_SCRIPT`, `GARMIN_SIDECAR_URL`), supervised, stopped on shutdown; `PORT` (8000) and `BIND_HOST` honoured
+- [x] harnesses keep working (compare_routes / jobs / garmin / scheduler / auth / schema, replay.sh, audit_routes.py), `known_after_lift.py`
+- [x] docs: ADR-016, MAP, HANDOFF, ROUTES ("Lift: inputs that no longer match the original"), PHASE2, GARMIN, GLOSSARY
+- Review: see the final report of the lift session; results of the proof suite are in the commit message and ROUTES.md. Left for the owner: the `rust/*-rs` crates, the binary name `run_original`, M (Dockerfile), N (CI), O (bench, real-Garmin smoke test).
