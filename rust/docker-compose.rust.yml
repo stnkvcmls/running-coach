@@ -1,0 +1,6 @@
+# Override that swaps the Python image for the Rust build: same volume, port mapping and environment.
+#   docker compose -f docker-compose.yml -f rust/docker-compose.rust.yml up -d
+# Build the image first:  docker build -f rust/Dockerfile -t running-coach-rust:local .
+services:
+  running-coach:
+    image: running-coach-rust:local

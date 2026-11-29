@@ -1,0 +1,62 @@
+name: Rust
+
+# Builds and tests the Rust rewrite (rust/app). Does NOT publish anything: docker-publish.yml still builds the
+# Python image. Written without the ability to run GitHub Actions locally: the first run on a branch may need small fixes.
+
+on:
+  push:
+    branches: ['**']
+    paths: ['rust/**', 'app/**', 'alembic/**', 'static/**', '.github/workflows/rust.yml']
+  pull_request:
+    paths: ['rust/**', 'app/**', 'alembic/**', 'static/**', '.github/workflows/rust.yml']
+  workflow_dispatch:
+
+jobs:
+  rust-app:
+    runs-on: ubuntu-latest
+    env:
+      RC_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Python reference app (the differential tests run it)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt freezegun
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/app
+
+      - name: Frontend build (served by the Rust app, needed by the tests)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: clippy
+        working-directory: rust/app
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: cargo test
+        working-directory: rust/app
+        run: cargo test --locked
+
+  docker-smoke:
+    # Proves the Rust image builds. Never pushes.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f rust/Dockerfile -t running-coach-rust:ci .
