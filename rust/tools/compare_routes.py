@@ -233,6 +233,9 @@ def main():
                          "is compared as a set of methods")
     ap.add_argument("--mask-db-floats", action="store_true", help="with --dump-sql: decimals with 7+ digits inside text cells may differ by 1e-6")
     ap.add_argument("--rust-bin", default=str(ROOT / "rust" / "app" / "target" / "debug" / "run_original.exe"))
+    ap.add_argument("--rust-migrated", action="store_true",
+                    help="migrate the ORIGINAL's database copy with the Rust startup (RC_STARTUP_ONLY) before it starts: "
+                         "the Python app then opens a Rust-migrated DB (rust/tools/compare_schema.py covers the schema itself)")
     args = ap.parse_args()
     EXTRA_HEADERS[:] = [h.strip().lower() for h in args.headers.split(",") if h.strip()]
     reqs = parse_requests(Path(args.requests))
@@ -242,6 +245,9 @@ def main():
         py_db, rs_db = tmp / "py" / "running_coach.db", tmp / "rs" / "running_coach.db"
         make_db(py_db)
         make_db(rs_db)
+        if args.rust_migrated:
+            subprocess.run([args.rust_bin], check=True, cwd=ROOT, stderr=subprocess.DEVNULL,
+                           env={**base_env(py_db, 0), "RC_STARTUP_ONLY": "1"})
         py_port, rs_port = free_port(), free_port()
         py_stub = rs_stub = None
         py_log, rs_log = tmp / "py-ai.jsonl", tmp / "rs-ai.jsonl"

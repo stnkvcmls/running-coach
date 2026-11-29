@@ -12,6 +12,11 @@ pub struct Settings {
     /// `{provider: [models]}` in the order the original lists them.
     pub available_models: Map<String, Value>,
     pub auth_enabled: bool,
+    /// `BIND_HOST` (default `127.0.0.1`): what the startup security guard checks (`startup::check_security_config`). The
+    /// original reads it as the address uvicorn was told to bind (`--host`); the Docker image sets `0.0.0.0`.
+    pub bind_host: String,
+    /// `ALLOW_INSECURE_BIND`: downgrade the guard's refusal to a warning.
+    pub allow_insecure_bind: bool,
     pub dev_user_email: String,
     pub garmin_email: String,
     /// `GARMIN_PASSWORD`: the env fallback of a user with no stored encrypted password (`_user_credentials`).
@@ -96,6 +101,8 @@ impl Settings {
             ai_model: env("AI_MODEL").unwrap_or_else(|| "claude-sonnet-4-6".to_string()),
             available_models,
             auth_enabled: env("AUTH_ENABLED").and_then(|v| parse_bool(&v)).unwrap_or(false),
+            bind_host: env("BIND_HOST").unwrap_or_else(|| "127.0.0.1".to_string()),
+            allow_insecure_bind: env("ALLOW_INSECURE_BIND").and_then(|v| parse_bool(&v)).unwrap_or(false),
             dev_user_email: env("DEV_USER_EMAIL").unwrap_or_default(),
             garmin_email: env("GARMIN_EMAIL").unwrap_or_default(),
             garmin_password: env("GARMIN_PASSWORD").unwrap_or_default(),

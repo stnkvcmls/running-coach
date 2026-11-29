@@ -482,3 +482,10 @@ auth header) between Python and Rust. Same prompt bytes + same answers = same be
 - [~] G. Garmin sidecar interface + sync/credentials/push; health-detail; threshold-estimate.
 - [ ] H. Scheduler (7 jobs) + web-push sending.
 - [ ] I. Shared validation module refactor, HEAD parity, `app lift`, Docker, CI, cutover.sh.
+
+## Startup port (branch port/startup, 2026-11-29) - ADR-014
+- [x] `startup/` (mod, migrate, seed) + `migrations.sql` generated from the real alembic migrations by `rust/tools/gen_migrations.py`
+- [x] engine options shared with `state.rs`, security guard, `RC_ORIGINAL_STARTUP=1` kill switch, `RC_STARTUP_ONLY=1` test hook
+- [x] `rust/tools/compare_schema.py`: 59 starting states + 14 guard cases against Python `init_db` / uvicorn lifespan (idempotence, interop both ways)
+- [x] cargo test, clippy -D warnings, replay 120/120, compare_auth all identical, compare_routes --rust-migrated
+- Review: Python result is not deterministic about the index order after c3d4 (PYTHONHASHSEED and memory layout), so only that order is excused for starts that run c3d4; everything else is byte-exact. See ADR-014 known limits.

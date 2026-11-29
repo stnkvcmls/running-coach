@@ -10,3 +10,5 @@ rust/app/tests/fixtures/** -text
 # Prompt text embedded with include_str!: the proof diffs these bytes against the original.
 rust/app/src/coach/plans/*.txt -text
 rust/app/src/coach/plans/*.json -text
+# Embedded migrations: the SQL text is compared byte for byte with what alembic leaves in sqlite_master (trailing spaces after commas and tabs are part of it).
+rust/app/src/startup/migrations.sql -text
