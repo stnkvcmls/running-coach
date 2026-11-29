@@ -3,6 +3,8 @@
 //! Not replicated: the `.env` file the Python app also reads (the deployed image sets real
 //! environment variables; record/replay set them explicitly).
 
+use std::path::PathBuf;
+
 use serde_json::{Map, Value, json};
 
 #[derive(Clone, Debug)]
@@ -50,6 +52,24 @@ pub struct Settings {
     /// TEST ONLY, `RC_CF_JWKS_URL`: fetch the JWKS from this URL instead of Cloudflare. The Python side of the
     /// harness honours the same variable (`rust/tools/run_original.py`). Empty in every real deployment.
     pub cf_jwks_url_override: String,
+    /// `STATIC_DIR`: the directory behind `/static` and the service worker (`app/main.py`: `<repo root>/static`).
+    /// The default is `<cwd>/static`: the app runs from the repo root, `/app` in Docker.
+    pub static_dir: PathBuf,
+    /// `FRONTEND_DIST`: the React build (`index.html` for the SPA, `assets/` behind `/assets`); default
+    /// `<cwd>/frontend/dist`.
+    pub frontend_dist: PathBuf,
+    /// Is `/assets` mounted? The original mounts it only when `<frontend_dist>/assets` exists AT STARTUP; decided once
+    /// here, like there.
+    pub assets_mounted: bool,
+}
+
+fn default_dir(env_name: &str, default_tail: &[&str]) -> PathBuf {
+    if let Some(dir) = env(env_name).filter(|v| !v.is_empty()) {
+        return std::path::absolute(&dir).unwrap_or_else(|_| PathBuf::from(dir));
+    }
+    let mut dir = std::env::current_dir().unwrap_or_default();
+    dir.extend(default_tail);
+    dir
 }
 
 fn env(name: &str) -> Option<String> {
@@ -91,7 +111,12 @@ impl Settings {
                 _ => None,
             })
             .unwrap_or_else(default_models);
+        let frontend_dist = default_dir("FRONTEND_DIST", &["frontend", "dist"]);
+        let assets_mounted = frontend_dist.join("assets").is_dir();
         Self {
+            static_dir: default_dir("STATIC_DIR", &["static"]),
+            frontend_dist,
+            assets_mounted,
             db_path: env("DB_PATH").unwrap_or_else(|| "/data/running_coach.db".to_string()),
             ai_model: env("AI_MODEL").unwrap_or_else(|| "claude-sonnet-4-6".to_string()),
             available_models,

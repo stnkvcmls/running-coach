@@ -46,14 +46,6 @@ REASONS = {
     ("POST", "/api/v1/races/{race_id}/pacing/push"): "a non-integer id: the original's 422 text is not reproduced, on purpose",
     ("POST", "/api/v1/sync/{sync_type}"): "an unknown sync type / non-integer input: the original answers (405 / 422), on purpose",
     ("POST", "/api/v1/training-plan/days/{day_id}/push-to-garmin"): "a non-integer id: the original's 422 text is not reproduced, on purpose",
-    ("GET", "/openapi.json"): "FastAPI's generated documentation: served by the original only, goes away at the lift",
-    ("GET", "/docs"): "FastAPI's generated documentation (see /openapi.json)",
-    ("GET", "/docs/oauth2-redirect"): "FastAPI's generated documentation (see /openapi.json)",
-    ("GET", "/redoc"): "FastAPI's generated documentation (see /openapi.json)",
-    ("GET", "/static/{file}"): "static files of the Python app (static/): no Rust file server yet",
-    ("GET", "/assets/{file}"): "React build assets (frontend/dist/assets): no Rust file server yet",
-    ("GET", "/sw.js"): "service worker file served from static/: no Rust file server yet",
-    ("GET", "/{full_path:path}"): "SPA catch-all (index.html or 404): no Rust file server yet",
 }
 ODD_BY_KIND = {"int": "abc", "date": "not-a-date", "str": "%2F"}
 

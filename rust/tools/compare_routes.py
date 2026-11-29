@@ -7,7 +7,8 @@ which requests the Rust build really answered itself (those missing from its fal
 route that silently still proxies cannot pass for ported.
 
 Requests file: one per line, `METHOD /path` or `METHOD /path {json body}`; blank lines and lines
-starting with # are ignored. State-changing requests run in file order against BOTH servers on
+starting with # are ignored. `HEADER Name: value` lines add a request header to the NEXT request only (Range,
+If-None-Match, ...; `{etag:/some/path}` and `{last-modified:/some/path}` in a value stand for that header of that path). State-changing requests run in file order against BOTH servers on
 their own DB copies, so a sequence like POST then GET compares like for like.
 
 Usage (from the repo root, project Python):
@@ -95,11 +96,13 @@ def _type_field(headers) -> str:
     return f"{ctype}|" + "|".join(parts)
 
 
-def send(port: int, method: str, path: str, body):
+def send(port: int, method: str, path: str, body, headers=()):
     data = body.encode("utf-8") if body is not None else None
     req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, method=method)
     if data is not None:
         req.add_header("content-type", "application/json")
+    for name, value in headers:  # `HEADER Name: value` lines of the requests file
+        req.add_header(name, value)
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             return r.status, _type_field(r.headers), r.read()
@@ -111,19 +114,51 @@ def send(port: int, method: str, path: str, body):
 
 def parse_requests(path: Path):
     out = []
+    headers = []  # `HEADER Name: value` applies to the next request only
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
+            continue
+        if line.split(None, 1)[0].upper() == "HEADER":
+            name, _, value = line.split(None, 1)[1].partition(":")
+            headers.append((name.strip(), value.strip()))
             continue
         parts = line.split(None, 2)
         if parts[0].upper() == "SLEEP":  # `SLEEP 2`: let background jobs finish before the next request
             out.append(("SLEEP", parts[1], None))
             continue
-        out.append((parts[0].upper(), parts[1], parts[2] if len(parts) > 2 else None))
+        entry = (parts[0].upper(), parts[1], parts[2] if len(parts) > 2 else None)
+        out.append(entry + (tuple(headers),) if headers else entry)
+        headers = []
     return out
 
 
 _TS = re.compile(rb"(\d{4}-\d\d-\d\d)([T ])(\d\d:\d\d:\d\d)(\.\d+)?")
+
+
+_PLACEHOLDER = re.compile(r"\{(etag|last-modified):([^}]*)\}")
+
+
+def resolve_placeholders(port: int, headers):
+    """`{etag:/static/sw.js}` / `{last-modified:/sw.js}` in a HEADER value: that response header of that path, asked of
+    the server on `port` (both servers serve the same files, so the value is the same for both)."""
+    def one(match):
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{match.group(2)}", timeout=60) as r:
+            return r.headers[match.group(1)]
+    return tuple((name, _PLACEHOLDER.sub(one, value)) for name, value in headers)
+
+
+_BOUNDARY = re.compile(rb"[0-9a-f]{26}")
+
+
+def mask_multipart(answer):
+    """A multipart/byteranges answer carries a random boundary (`secrets.token_hex(13)`, 26 hex digits) in its
+    content-range header and between the parts: replace it, the two servers draw their own."""
+    status, ctype, body = answer
+    if ctype and "boundary=" in ctype:
+        ctype = re.sub(r"boundary=[0-9a-f]{26}", "boundary=[b]", ctype)
+        body = re.sub(rb"--[0-9a-f]{26}", b"--[b]", body)
+    return status, ctype, body
 
 
 def mask_now(answer):
@@ -221,6 +256,8 @@ def main():
     ap.add_argument("--mask-now", action="store_true",
                     help="treat timestamps within an hour after the pinned clock as equal: both servers tick "
                          "from the pin but started at different moments, so 'now' differs by seconds")
+    ap.add_argument("--mask-multipart", action="store_true",
+                    help="treat the random boundary of multipart/byteranges answers as equal")
     ap.add_argument("--stubs", action="store_true",
                     help="start an AI stub (rust/tools/ai_stub.py) per server and diff what each sent upstream")
     ap.add_argument("--stub-rules", default="", help="rules file for the AI stubs (see ai_stub.py)")
@@ -264,24 +301,33 @@ def main():
         wait_ready(py_port, py)
         wait_ready(rs_port, rs)
         fb_before = fb_log.read_text(encoding="utf-8") if fb_log.exists() else ""
-        diffs, rust_served = [], 0
-        for method, path, body in reqs:
+        diffs, rust_served, unanswered = [], 0, []
+        for method, path, body, *extra in reqs:
             if method == "SLEEP":
                 time.sleep(float(path))
                 continue
-            a = send(py_port, method, path, body)
+            sent = resolve_placeholders(py_port, extra[0]) if extra else ()
+            a = send(py_port, method, path, body, sent)
             before = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
-            b = send(rs_port, method, path, body)
+            b = send(rs_port, method, path, body, sent)
             after = len(fb_log.read_text(encoding="utf-8").splitlines()) if fb_log.exists() else 0
             served_by_rust = after == before
             rust_served += served_by_rust
+            if a[0] is None:  # the client failed (or the connection was cut): identical failures prove little
+                unanswered.append(f"{method} {path} -> {a[2][:70]!r}")
             if args.mask_now:
                 a, b = mask_now(a), mask_now(b)
+            if args.mask_multipart:
+                a, b = mask_multipart(a), mask_multipart(b)
             if a != b:
-                diffs.append((method, path, body, a, b, served_by_rust))
+                diffs.append((method, path + "".join(f"  [{n}: {v}]" for n, v in sent), body, a, b, served_by_rust))
         total = sum(1 for r in reqs if r[0] != "SLEEP")
         print(f"{total} requests: {total - len(diffs)} identical, {len(diffs)} different; "
               f"{rust_served} answered by Rust itself, {total - rust_served} proxied to the original")
+        if unanswered:
+            print(f"{len(unanswered)} request(s) got no HTTP answer from the original (client error or cut connection):")
+            for line in unanswered[:5]:
+                print("  " + line)
         ai_diffs = 0
         if args.stubs:
             time.sleep(args.settle)

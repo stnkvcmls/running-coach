@@ -355,6 +355,19 @@ def phase_matrix(stub, rust_bin, show):
         run.both("wrong method", "DELETE", "/api/v1/me", headers=[(HEADER, good)])
         run.both("wrong method, no token", "DELETE", "/api/v1/me")
         run.both("openapi (no auth in the original)", "GET", "/openapi.json")
+        # Static files, the service worker, the SPA and the docs need no token (Rust serves them: routes/statics.rs)
+        assets = sorted((ROOT / "frontend" / "dist" / "assets").glob("*.css"))[:1]
+        open_paths = ["/", "/calendar", "/sw.js", "/static/sw.js", "/static/manifest.json", "/static/nope", "/static/", "/assets/nope",
+                      "/docs", "/redoc", "/docs/oauth2-redirect", "/api/nope", "/api/v1/today/"]
+        open_paths += [f"/assets/{p.name}" for p in assets]
+        for path in open_paths:
+            run.both("open path, no token", "GET", path)
+            run.both("open path, garbage token", "GET", path, headers=[(HEADER, "garbage")])
+            run.both("open path, expired token", "GET", path, headers=[(HEADER, tok["expired"])])
+        run.both("open path, POST", "POST", "/static/sw.js", headers=[(HEADER, good)])
+        run.both("open path, POST", "POST", "/calendar")
+        run.both("open path, HEAD", "HEAD", "/static/sw.js")
+        run.both("open path, HEAD", "HEAD", "/docs")
         failures = run.report("matrix")
         pair.close()
         failures += diff_databases(pair, show)

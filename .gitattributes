@@ -10,3 +10,5 @@ rust/app/tests/fixtures/** -text
 # Prompt text embedded with include_str!: the proof diffs these bytes against the original.
 rust/app/src/coach/plans/*.txt -text
 rust/app/src/coach/plans/*.json -text
+# The documentation snapshots are served byte for byte (rust/tools/gen_openapi.py checks them).
+rust/app/src/routes/docs/** -text
