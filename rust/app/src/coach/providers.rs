@@ -843,7 +843,8 @@ fn gemini_key(settings: &Settings) -> Result<String, AiError> {
     if key.is_empty() { Err(AiError::Other(GEMINI_NO_KEY.to_string())) } else { Ok(key) }
 }
 
-/// `{base}/{version}/models/{model}:{method}`; `GOOGLE_GENAI_API_VERSION` as the SDK reads it (`v1` by default).
+/// `{base}/{version}/models/{model}:{method}`; `GOOGLE_GENAI_API_VERSION` as the SDK reads it. Default `v1beta`, NOT the SDK's `v1`: the chat uses function calling,
+/// which the real API rejects on `v1` ("Function calling is not enabled for api version v1"); older SDKs defaulted to v1beta.
 fn gemini_url(settings: &Settings, model: &str, method: &str) -> Result<String, AiError> {
     // `t_model`
     if model.is_empty() {
@@ -860,7 +861,7 @@ fn gemini_url(settings: &Settings, model: &str, method: &str) -> Result<String, 
     let version = match std::env::var("GOOGLE_GENAI_API_VERSION").ok().filter(|v| !v.is_empty()) {
         Some(v) if v == "beta" => "v1beta".to_string(),
         Some(v) => v,
-        None => "v1".to_string(),
+        None => "v1beta".to_string(),
     };
     let query = if method == "streamGenerateContent" { "?alt=sse" } else { "" };
     Ok(format!("{}/{version}/{path}:{method}{query}", settings.gemini_base_url.trim_end_matches('/')))

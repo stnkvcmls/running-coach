@@ -65,7 +65,8 @@ def base_env(db: Path, port: int, stub_port: int | None = None):
     )
     if stub_port:  # point both AI providers at this server's own stub (rust/tools/ai_stub.py)
         env.update(RC_AI_STUB="1", ANTHROPIC_API_KEY="test-key", GEMINI_API_KEY="test-key",
-                   ANTHROPIC_BASE_URL=f"http://127.0.0.1:{stub_port}", GOOGLE_GEMINI_BASE_URL=f"http://127.0.0.1:{stub_port}")
+                   ANTHROPIC_BASE_URL=f"http://127.0.0.1:{stub_port}", GOOGLE_GEMINI_BASE_URL=f"http://127.0.0.1:{stub_port}",
+                   GOOGLE_GENAI_API_VERSION="v1beta")  # the SDK in .venv2 defaults to v1, which the real API refuses for tools
     return env
 
 
