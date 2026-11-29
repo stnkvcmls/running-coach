@@ -63,7 +63,11 @@ from freezegun import freeze_time  # noqa: E402  (dev-only; lives in .venv2, not
 # The seed DB ends 2026-06-23 (ADR-007): pin the clock there so cases never go stale.
 # tick=True keeps time moving from the pinned instant so timeouts/schedulers still work.
 PINNED_NOW = os.environ.get("RC_FAKE_NOW", "2026-06-23 18:30:00")
-with freeze_time(PINNED_NOW, tick=True, ignore=["uvicorn", "asyncio", "anyio", "watchfiles"]):
+# RC_NO_FREEZE=1 (rust/tools/bench.py --real-clock): no freezegun, which slows the original down and would flatter Rust.
+from contextlib import nullcontext  # noqa: E402
+
+with (nullcontext() if os.environ.get("RC_NO_FREEZE") == "1"
+      else freeze_time(PINNED_NOW, tick=True, ignore=["uvicorn", "asyncio", "anyio", "watchfiles"])):
     _target = "app.main:app"
     # The Rust file server reproduces the Docker image (Linux): on Windows the original's static files are made to
     # answer like there (rust/tools/linux_static.py), so `compare_routes.py requests/static.txt` can prove the port.
