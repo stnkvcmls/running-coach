@@ -12,7 +12,7 @@ for the pattern: `rust/app/src/routes/account.rs`.
   `fmt::iso_datetime`, `clock::utc_now()` / `clock::db_timestamp`, `config::Settings`.
 - Kill switch: `RC_ORIGINAL_<GROUP>=1` sends the group back to Python. Never remove it.
 - Add dependencies to `rust/app/Cargo.toml` only when needed; no ORM; plain `sqlx::query*` with bound
-  parameters. The schema is whatever `alembic/` produces; the Python app owns migrations.
+  parameters. The schema is whatever `alembic/` produces; since ADR-015 the Rust startup applies the migrations (`startup/migrations.sql`, GENERATED from `alembic/versions/` by `rust/tools/gen_migrations.py`: a new migration means regenerate it, `--check` tells if it is stale, and `rust/tools/compare_schema.py` proves Rust and Python leave the same database).
 - The eight `rust/*-rs` crates are PyO3 libraries for the old Python-callers path: do NOT depend on them
   from `rust/app` yet. If a route needs one of their functions, port the function privately inside the
   route group's module (cite the Python source line) and keep it covered by a unit test.

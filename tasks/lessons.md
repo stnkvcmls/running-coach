@@ -343,3 +343,9 @@ T4 (a 90-day lookback against a fixed seed), fixed with a perf-only clock pin.
 **Symptom:** I planned the rewrite branch off `feat/colour-pass` because the local `main` looked behind; the owner had already merged it on the remote (PR #157).
 
 **Rule:** `git fetch` and compare with `origin/main` before deciding what to branch from.
+
+## alembic batch output is not deterministic: do not diff statement order against one recorded run
+
+**Symptom:** The embedded migrations matched Python on the schema but `sqlite_master` row order and `PRAGMA index_list` order differed from run to run; the same `init_db()` on an empty file gave a different order under another `PYTHONHASHSEED`, and even with the seed pinned for a zero-byte file vs an absent file.
+
+**Rule:** When a proof diffs the output of alembic batch operations, compare objects as sets (name -> exact SQL) and treat creation order as a separate, explicitly excused check; pin `PYTHONHASHSEED=0` only to make a generator reproducible.

@@ -494,3 +494,9 @@ HEAD parity, scheduler + web push). Replay 120/120, fallback 2.5% (3/120).
       sidecar only), PORT=8000, same volume layout; NOT wired into docker-publish.yml (that publishes :latest)
 - [ ] N. CI `.github/workflows/rust.yml` (cargo test, clippy, replay, compare harness smoke), `app drift`, `rust/cutover.sh`
 - [ ] O. Bench vs Python (perf/), report, PR (needs the user's go-ahead), real-Garmin smoke test (needs the owner's account)
+## Startup port (branch port/startup, 2026-11-29) - ADR-014
+- [x] `startup/` (mod, migrate, seed) + `migrations.sql` generated from the real alembic migrations by `rust/tools/gen_migrations.py`
+- [x] engine options shared with `state.rs`, security guard, `RC_ORIGINAL_STARTUP=1` kill switch, `RC_STARTUP_ONLY=1` test hook
+- [x] `rust/tools/compare_schema.py`: 59 starting states + 14 guard cases against Python `init_db` / uvicorn lifespan (idempotence, interop both ways)
+- [x] cargo test, clippy -D warnings, replay 120/120, compare_auth all identical, compare_routes --rust-migrated
+- Review: Python result is not deterministic about the index order after c3d4 (PYTHONHASHSEED and memory layout), so only that order is excused for starts that run c3d4; everything else is byte-exact. See ADR-014 known limits.

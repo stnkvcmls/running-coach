@@ -12,3 +12,5 @@ rust/app/src/coach/plans/*.txt -text
 rust/app/src/coach/plans/*.json -text
 # The documentation snapshots are served byte for byte (rust/tools/gen_openapi.py checks them).
 rust/app/src/routes/docs/** -text
+# Embedded migrations: the SQL text is compared byte for byte with what alembic leaves in sqlite_master (trailing spaces after commas and tabs are part of it).
+rust/app/src/startup/migrations.sql -text
